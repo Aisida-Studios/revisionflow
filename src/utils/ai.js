@@ -9,6 +9,7 @@ import { targetGradeForPrompt } from './gradeTargets'
 import { advisorSystemPrompt } from './advisorContext'
 import { buildDistractorPrompt, parseDistractorReply, distractorTokens } from './distractors'
 import { isTransientAIError, withOneRetry, aiFailure } from './aiErrors'
+import { paperPromptText } from './attemptText'
 
 const AI_ENDPOINT = '/api/tutor'
 
@@ -280,7 +281,7 @@ export async function analyseWeaknesses(paperAttempts, subject, uid) {
   const recent = paperAttempts?.slice(0, 8) || []
   const prompt = `Analyse this student's past paper performance:
 Subject: ${subject || 'All subjects'}
-Recent attempts: ${JSON.stringify(recent.map(a => ({ subject: a.subject, paper: a.paper, year: a.year, score: a.score, maxMarks: a.maxMarks, percentage: a.percentage, grade: a.grade })))}
+Recent attempts: ${JSON.stringify(recent.map(a => ({ subject: a.subject, paper: paperPromptText(a), score: a.score, maxMarks: a.maxMarks, percentage: a.percentage, grade: a.grade })))}
 
 Provide:
 1. Pattern analysis — which topics/question types are consistently weak
@@ -333,7 +334,11 @@ Give:
 4. A reminder about their most urgent weak area
 
 Keep it short, punchy, and encouraging. Max 150 words total.`
-  return callAI(prompt, SYSTEM, 1024, uid)
+  // The Dashboard calls this by itself when it opens, so it passes NO uid: callAI records the study streak for any call that
+  // is given one, and merely opening the app must not extend the streak. (uid stays in the signature so the call site is
+  // unchanged.) AI features the student starts, such as the Tutor, the answer marker, flashcards and quiz options, do pass
+  // their uid and do count as study.
+  return callAI(prompt, SYSTEM, 1024, null)
 }
 
 // userContext: { subjects, context } as the Advisor page builds it. `context` is the minimised text from
