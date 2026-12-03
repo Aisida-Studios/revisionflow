@@ -52,7 +52,7 @@
   flex-shrink: 0;
 }
 .lp-logo-word { font-weight: 800; font-size: 1.1rem; color: var(--text-primary); white-space: nowrap; }
-.lp-logo-word span { color: var(--accent-light); }
+.lp-logo-word span { color: var(--accent-text); }
 
 .lp-nav-links { display: flex; align-items: center; gap: 30px; }
 .lp-nav-links a { font-size: 0.88rem; font-weight: 600; color: var(--text-secondary); }
@@ -106,7 +106,7 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--accent-light);
+  color: var(--accent-text);
   margin-bottom: 18px;
 }
 .lp-hero-title {
@@ -170,7 +170,7 @@
   .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
 }
 .lp-stat { text-align: center; min-width: 0; }
-.lp-stat-value { font-size: 1.5rem; font-weight: 800; color: var(--accent-light); line-height: 1.15; }
+.lp-stat-value { font-size: 1.5rem; font-weight: 800; color: var(--accent-text); line-height: 1.15; }
 .lp-stat-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
 
 /* ── Features: three tiers, not one repeated grid ────────────────────── */
@@ -207,7 +207,7 @@
 .lp-feature-hero-visual { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 20px; }
 .lp-mock-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
 .lp-mock-score { display: flex; align-items: baseline; gap: 6px; margin-bottom: 16px; }
-.lp-mock-score-num { font-size: 2.1rem; font-weight: 800; color: var(--accent-light); line-height: 1; }
+.lp-mock-score-num { font-size: 2.1rem; font-weight: 800; color: var(--accent-text); line-height: 1; }
 .lp-mock-score-total { font-size: 0.98rem; color: var(--text-muted); font-weight: 600; }
 .lp-mock-bars { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
 .lp-mock-bar-row { display: grid; grid-template-columns: 30px 1fr 28px; align-items: center; gap: 8px; font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
@@ -222,7 +222,7 @@
 .lp-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; border-top: 1px solid var(--border); margin-top: 32px; }
 @media (max-width: 640px) { .lp-list { grid-template-columns: 1fr; } }
 .lp-list-item { display: flex; align-items: flex-start; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--border); }
-.lp-list-icon { color: var(--accent-light); flex-shrink: 0; margin-top: 2px; }
+.lp-list-icon { color: var(--accent-text); flex-shrink: 0; margin-top: 2px; }
 .lp-list-title { font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
 .lp-list-desc { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.55; }
 
@@ -258,10 +258,10 @@
   font-weight: 600;
   color: var(--text-secondary);
 }
-.lp-badge-accent svg { color: var(--accent-light); flex-shrink: 0; }
+.lp-badge-accent svg { color: var(--accent-text); flex-shrink: 0; }
 
 .lp-about-copy { font-size: 1.02rem; line-height: 1.8; color: var(--text-secondary); }
-.lp-about-copy a { color: var(--accent-light); font-weight: 600; }
+.lp-about-copy a { color: var(--accent-text); font-weight: 600; }
 
 /* ── Trust / data section ────────────────────────────────────────────── */
 .lp-trust-section { padding: 56px 24px; background: var(--bg-surface); border-top: 1px solid var(--border); }
