@@ -47,7 +47,7 @@ function BoardRow({ entry, rank, isMe, xp }) {
       <Avatar icon={entry.profileIcon} name={name} avatarUrl={entry.hideNameFromLeaderboard ? '' : entry.avatarUrl} />
       <div className="ap-person-main">
         <div className="ap-person-name" style={{ fontWeight: isMe ? 800 : 700 }}>
-          {name} {isMe && <span style={{ fontSize: '0.7rem', color: 'var(--accent-text)', fontWeight: 700 }}>(you)</span>}
+          <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span> {isMe && <span style={{ fontSize: '0.7rem', color: 'var(--accent-text)', fontWeight: 700, flexShrink: 0 }}>(you)</span>}
         </div>
         <div className="ap-person-meta">{entry.streak || 0} day streak</div>
       </div>
