@@ -35,7 +35,7 @@ export default function StreakCelebration({ streak, onClose }) {
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}>
           <LazyIllustration name="streak" width={200} />
         </div>
-        <div style={{ fontSize: '3.5rem', fontWeight: 800, lineHeight: 1, letterSpacing: '-0.03em', color: 'var(--accent-light)' }}>{streak}</div>
+        <div style={{ fontSize: '3.5rem', fontWeight: 800, lineHeight: 1, letterSpacing: '-0.03em', color: 'var(--accent-text)' }}>{streak}</div>
         <h3 id="streak-title" style={{ margin: '6px 0 4px' }}>Day streak</h3>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.6, margin: '0 0 18px' }}>{lineFor(streak)}</p>
         {next && (
