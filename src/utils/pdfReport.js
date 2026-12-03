@@ -5,6 +5,8 @@ import { format } from 'date-fns'
 import { filterToCurrentSubjectInstance } from './subjectKey'
 import { daysUntilExam, parseLocalDate } from './examUtils'
 import { resolveTargetGrade } from './gradeTargets'
+import { paperYearText } from './paperLabel'
+import { paperNumberText } from './attemptText'
 
 const ACCENT  = [20, 83, 45]
 const DARK    = [20, 28, 24]
@@ -180,7 +182,7 @@ export async function generateProgressReport(profile, paperAttempts, topics, mis
     doc.autoTable({
       startY:y,
       head:[['Subject','Paper','Board','Year','Score','%','Grade']],
-      body:activePapers.slice(0,20).map(a=>[a.subject,`P${a.paper}`,a.board,String(a.year),`${a.score}/${a.maxMarks}`,`${a.percentage}%`,a.grade||'–']),
+      body:activePapers.slice(0,20).map(a=>[a.subject,paperNumberText(a)||'–',a.board,paperYearText(a)||'–',`${a.score}/${a.maxMarks}`,`${a.percentage}%`,a.grade||'–']),
       margin:{left:M,right:M},
       styles:{fontSize:7.5,cellPadding:2.5,textColor:[32,36,33]},
       headStyles:{fillColor:MID,textColor:WHITE,fontStyle:'bold',fontSize:7.5},
