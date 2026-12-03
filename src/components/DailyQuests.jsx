@@ -92,7 +92,7 @@ export default function DailyQuests() {
               }}>
                 {quest.desc}
               </span>
-              <span style={{ fontSize: '0.75rem', color: 'var(--accent-light)', fontWeight: 600, flexShrink: 0 }}>
+              <span style={{ fontSize: '0.75rem', color: 'var(--accent-text)', fontWeight: 600, flexShrink: 0 }}>
                 +{quest.xp} XP
               </span>
               {done
