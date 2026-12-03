@@ -22,6 +22,8 @@ import { daysUntilExam } from './examUtils'
 import { parseLocalDate } from './localDate'
 import { targetGradeForPrompt } from './gradeTargets'
 import { getSubjectQualification } from '../data/subjects'
+import { isUnofficial } from './paperLabel'
+import { cleanPaperName } from './attemptText'
 
 export const ADVISOR_CONTEXT_MAX_CHARS = 2500
 export const ADVISOR_CONTEXT_LIMITS = Object.freeze({ subjects: 12, exams: 6, weakTopics: 8, papers: 5, mistakes: 5 })
@@ -96,7 +98,11 @@ export function buildAdvisorContext(profile, { topics = [], papers = [], mistake
     .sort((a, b) => attemptMs(b) - attemptMs(a))
     .slice(0, L.papers)
     .map(p => {
-      const name = [oneLine(p.subject), p.paper ? 'paper ' + oneLine(p.paper, 10) : '', oneLine(p.year, 10)].filter(Boolean).join(' ')
+      // An unofficial paper (a mock or practice paper) has no number or year: it is named the way the student named it, flattened
+      // to one line like every other label, and said to be unofficial.
+      const name = isUnofficial(p)
+        ? [oneLine(p.subject), oneLine(cleanPaperName(p.paperName) || 'paper'), '(unofficial)'].filter(Boolean).join(' ')
+        : [oneLine(p.subject), p.paper ? 'paper ' + oneLine(p.paper, 10) : '', oneLine(p.year, 10)].filter(Boolean).join(' ')
       return `${name}: ${Math.round(paperPercent(p))}%${p.grade ? ` (grade ${oneLine(p.grade, 6)})` : ''}`
     })
   if (recent.length) lines.push('Recent papers, newest first: ' + recent.join('; '))
