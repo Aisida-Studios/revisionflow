@@ -12,6 +12,7 @@ import { toLocalDateStr, parseLocalDate } from '../utils/localDate'
 import { ALL_TIME, resolveAnalyticsStart, earliestRecordDay, inAnalyticsWindow, currentOrUnstamped, analyticsRangeStart, analyticsRangeDays } from '../utils/analyticsWindow'
 import { filterToCurrentSubjectInstance } from '../utils/subjectKey'
 import { filterTopicsByOptions } from '../utils/courseOptions'
+import { paperShort } from '../utils/paperLabel'
 import { format, subDays, eachDayOfInterval, getDay } from 'date-fns'
 import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
@@ -247,7 +248,7 @@ export default function Analytics() {
     return currentAttempts
       .filter(a => a.subject === gradeSub && a.percentage != null)
       .sort((a, b) => attemptTime(a) - attemptTime(b))
-      .map((a, i) => ({ attempt: i + 1, label: `P${a.paper} ${a.year}`, percentage: Math.round(a.percentage), grade: a.grade || '' }))
+      .map((a, i) => ({ attempt: i + 1, label: paperShort(a) || '–', percentage: Math.round(a.percentage), grade: a.grade || '' }))
   }, [currentAttempts, gradeSub])
 
   const gradeTrend = useMemo(() => {
