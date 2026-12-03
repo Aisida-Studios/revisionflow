@@ -191,7 +191,7 @@ export default function Signup() {
                 style={{ marginTop: 2, width: 16, height: 16, accentColor: 'var(--accent)', flexShrink: 0 }} />
               <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                 I have read and agree to the{' '}
-                <a href="/privacy" target="_blank" rel="noreferrer" style={{ color: 'var(--accent-light)', fontWeight: 600 }}>Privacy Policy</a>
+                <a href="/privacy" target="_blank" rel="noreferrer" style={{ color: 'var(--accent-text)', fontWeight: 600 }}>Privacy Policy</a>
                 {' '}and confirm I am aged 13 or over.
               </span>
             </label>
@@ -295,7 +295,7 @@ export default function Signup() {
 
           <p style={{ textAlign: 'center', marginTop: 16, fontSize: '0.875rem' }}>
             Already have an account?{' '}
-            <Link to="/login" style={{ color: 'var(--accent-light)', fontWeight: 600, padding: '13px 6px', margin: '0 -6px', whiteSpace: 'nowrap' }}>Sign in</Link>
+            <Link to="/login" style={{ color: 'var(--accent-text)', fontWeight: 600, padding: '14px 6px', margin: '0 -6px', whiteSpace: 'nowrap' }}>Sign in</Link>
           </p>
         </div>
       </div>
