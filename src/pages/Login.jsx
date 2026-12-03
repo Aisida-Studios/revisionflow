@@ -123,7 +123,7 @@ export default function Login() {
             <div className="form-group" style={{marginBottom:0}}>
               <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end'}}>
                 <label className="label">Password</label>
-                <button type="button" style={{fontSize:'0.78rem',color:'var(--accent-light)',background:'none',border:'none',cursor:'pointer',minHeight:44,padding:'12px 12px 0',margin:'-16px -12px -2px 0'}} onClick={() => setResetMode(true)}>Forgot password?</button>
+                <button type="button" style={{fontSize:'0.78rem',color:'var(--accent-text)',background:'none',border:'none',cursor:'pointer',minHeight:44,padding:'12px 12px 0',margin:'-16px -12px -2px 0'}} onClick={() => setResetMode(true)}>Forgot password?</button>
               </div>
               <div style={{position:'relative'}}>
                 <Lock size={16} style={{position:'absolute',left:12,top:'50%',transform:'translateY(-50%)',color:'var(--text-muted)'}}/>
@@ -140,7 +140,7 @@ export default function Login() {
 
           <p style={{textAlign:'center',marginTop:20,fontSize:'0.875rem'}}>
             Don't have an account?{' '}
-            <Link to="/signup" style={{color:'var(--accent-light)',fontWeight:600,padding:'13px 6px',margin:'0 -6px',whiteSpace:'nowrap'}}>Sign up free</Link>
+            <Link to="/signup" style={{color:'var(--accent-text)',fontWeight:600,padding:'14px 6px',margin:'0 -6px',whiteSpace:'nowrap'}}>Sign up free</Link>
           </p>
         </div>
 
