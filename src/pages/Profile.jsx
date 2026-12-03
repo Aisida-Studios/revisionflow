@@ -447,7 +447,7 @@ export default function Profile() {
                 <div className={`ap-badge-tile-name${unlocked ? '' : ' ap-badge-tile-name--locked'}`}>{b.name}</div>
                 <div className="ap-badge-tile-desc">{b.desc}</div>
                 {unlocked
-                  ? <div className="ap-badge-tile-status" style={{ color: 'var(--accent-light)' }}>+{b.xp} XP <Check size={11} /></div>
+                  ? <div className="ap-badge-tile-status" style={{ color: 'var(--accent-text)' }}>+{b.xp} XP <Check size={11} /></div>
                   : <div className="ap-badge-tile-status" style={{ color: 'var(--text-muted)' }}><Lock size={10} /> {b.hint || 'Keep going!'}</div>}
               </div>
             )
