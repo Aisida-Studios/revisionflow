@@ -42,7 +42,7 @@ export default function DailyQuests() {
       setLoading(false)
     })
     return () => unsub()
-  }, [user])
+  }, [user, today])
 
   const completedCount = quests.filter(q => progress[q.id]).length
 
