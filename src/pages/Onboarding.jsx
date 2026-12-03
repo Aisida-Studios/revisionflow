@@ -72,7 +72,7 @@ function XPPill({ xp }) {
       borderRadius:999, border:'1px solid rgba(34,197,94,0.3)',
       background: flash ? 'rgba(34,197,94,0.18)' : 'rgba(34,197,94,0.08)',
       transition:'background 0.3s', fontSize:'0.82rem', fontWeight:700,
-      color:'var(--accent-light)',
+      color:'var(--accent-text)',
     }}>
       <Zap size={13} /> +{xp} XP preview
     </div>
@@ -309,7 +309,7 @@ export default function Onboarding() {
                     style={{ marginTop:2, width:16, height:16, accentColor:'var(--accent)', flexShrink:0 }} />
                   <span style={{ fontSize:'0.82rem', color:'var(--text-secondary)', lineHeight:1.5 }}>
                     I have read and agree to the{' '}
-                    <a href="/privacy" target="_blank" rel="noreferrer" style={{ color:'var(--accent-light)', fontWeight:600 }}>Privacy Policy</a>
+                    <a href="/privacy" target="_blank" rel="noreferrer" style={{ color:'var(--accent-text)', fontWeight:600 }}>Privacy Policy</a>
                     {' '}and confirm I am aged 13 or over.
                   </span>
                 </label>
@@ -648,7 +648,7 @@ export default function Onboarding() {
                 ))}
               </div>
               <div style={{ padding:'10px 14px', background:'rgba(34,197,94,0.06)', borderRadius:10, border:'1px solid rgba(34,197,94,0.2)', fontSize:'0.8rem', color:'var(--text-muted)' }}>
-                Your profile link: <strong style={{ color:'var(--accent-light)' }}>www.revisionflow.co.uk/u/{username || user?.uid?.slice(0,8)}</strong>
+                Your profile link: <strong style={{ color:'var(--accent-text)' }}>www.revisionflow.co.uk/u/{username || user?.uid?.slice(0,8)}</strong>
               </div>
               <p style={{ fontSize:'0.75rem', color:'var(--text-muted)', marginTop:10 }}>Add friends from the Friends page after setup.</p>
             </div>
@@ -662,7 +662,7 @@ export default function Onboarding() {
               <h2 style={{ marginBottom:8, position:'relative', zIndex:1 }}>You&apos;re all set!</h2>
               <div style={{ display:'inline-flex', alignItems:'center', gap:6, padding:'6px 16px', borderRadius:999, background:'rgba(34,197,94,0.12)', border:'1px solid rgba(34,197,94,0.3)', marginBottom:20, position:'relative', zIndex:1 }}>
                 <Zap size={15} color="var(--accent-light)" />
-                <span style={{ fontWeight:800, color:'var(--accent-light)', fontSize:'0.9rem' }}>+{xpPreview} XP waiting for you</span>
+                <span style={{ fontWeight:800, color:'var(--accent-text)', fontSize:'0.9rem' }}>+{xpPreview} XP waiting for you</span>
               </div>
               <div style={{ display:'flex', flexDirection:'column', gap:7, marginBottom:20, textAlign:'left', position:'relative', zIndex:1 }}>
                 {[
