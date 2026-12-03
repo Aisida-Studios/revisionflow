@@ -35,14 +35,17 @@ export default function Friends() {
   const [searchResults, setSearchResults] = useState([])
   const [searching,     setSearching]     = useState(false)
   const [tab,           setTab]           = useState('friends')
+  const [loadFailed,    setLoadFailed]    = useState(false)
+  const [attempt,       setAttempt]       = useState(0)
 
   useEffect(() => {
     if (!profile || !user) return
 
     // profile.friends is an array of UIDs (fixed — no longer a number)
     const friendUids = Array.isArray(profile.friends) ? profile.friends : []
+    setLoadFailed(false)
     if (friendUids.length) {
-      getFriendProfiles(friendUids).then(setFriends)
+      getFriendProfiles(friendUids).then(setFriends).catch(() => setLoadFailed(true))
     } else {
       setFriends([])
     }
@@ -52,8 +55,8 @@ export default function Friends() {
       // Filter out requests from people already friends (compare r.from against friend UIDs)
       const active = allReqs.filter(r => !friendUids.includes(r.from))
       setRequests(active)
-    })
-  }, [profile, user])
+    }).catch(() => setLoadFailed(true))
+  }, [profile, user, attempt])
 
   async function handleSearch(e) {
     e.preventDefault()
@@ -168,7 +171,7 @@ export default function Friends() {
               <div key={u.uid} className="ap-person-row">
                 <PersonAvatar name={u.displayName} avatarUrl={u.avatarUrl} size="sm" />
                 <div className="ap-person-main">
-                  <div className="ap-person-name">{u.displayName || 'Anonymous'}</div>
+                  <div className="ap-person-name"><span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.displayName || 'Anonymous'}</span></div>
                   <div className="ap-person-meta">Level {u.level || 1}</div>
                 </div>
                 {isAlreadyFriend(u.uid) ? (
@@ -202,7 +205,14 @@ export default function Friends() {
       </div>
 
       {tab === 'friends' && (
-        friends.length === 0 ? (
+        loadFailed && friends.length === 0 ? (
+          <EmptyState
+            art="notFound"
+            title="Could not load your friends"
+            body="Check your connection and try again."
+            action={<button className="btn btn-primary btn-sm" onClick={() => setAttempt(a => a + 1)}>Try again</button>}
+          />
+        ) : friends.length === 0 ? (
           <EmptyState
             art="friends"
             title="No friends yet"
@@ -218,7 +228,7 @@ export default function Friends() {
                   <div key={f.uid} className="ap-person-row">
                     <PersonAvatar name={f.displayName} avatarUrl={f.avatarUrl} />
                     <div className="ap-person-main">
-                      <div className="ap-person-name">{f.displayName}</div>
+                      <div className="ap-person-name"><span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.displayName}</span></div>
                       <div className="ap-person-meta">
                         Level {f.level || 1}{lvl ? ` · ${lvl.title}` : ''} · {f.streak || 0} day streak · {(f.xp || 0).toLocaleString()} XP
                       </div>
@@ -244,7 +254,7 @@ export default function Friends() {
                 <div key={req.id} className="ap-person-row">
                   <PersonAvatar name={req.fromName || req.from} avatarUrl={req.fromAvatarUrl} />
                   <div className="ap-person-main">
-                    <div className="ap-person-name">{req.fromName || 'RevisionFlow user'}</div>
+                    <div className="ap-person-name"><span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{req.fromName || 'RevisionFlow user'}</span></div>
                     <div className="ap-person-meta">Wants to be your study buddy</div>
                   </div>
                   <div className="ap-person-actions">
