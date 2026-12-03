@@ -26,7 +26,7 @@ const FEATURES_LIST = [
   { icon:CheckSquare,   title:'Tasks & Deadlines',  desc:"Add tasks with due dates and priorities — dated ones show right on your calendar, undated ones sit in a backlog until you're ready." },
   { icon:Trophy,        title:'Gamification',       desc:'Earn XP, level up, unlock 30 badges, and keep a streak going — without it getting in the way of revising.' },
   { icon:Users,         title:'Social Features',    desc:'Add friends, compare streaks and XP, and keep each other accountable.' },
-  { icon:GraduationCap, title:'AI Tutor', pro:true, desc:"A Maths step-by-step solver and structured English essay feedback, built around how each subject is actually marked." },
+  { icon:GraduationCap, title:'AI Tutor', desc:"A Maths step-by-step solver and structured English essay feedback, built around how each subject is actually marked. A few free tries, more on Pro." },
 ]
 
 const STATS = [
@@ -100,7 +100,7 @@ export default function Landing() {
 
             <h1 className="lp-hero-title">
               Your revision,<br/>
-              <span style={{color:'var(--accent-light)'}}>finally organised.</span>
+              <span style={{color:'var(--accent-text)'}}>finally organised.</span>
             </h1>
 
             <p className="lp-hero-sub">
@@ -154,7 +154,7 @@ export default function Landing() {
 
         <div className="lp-feature-hero">
           <div>
-            <div className="lp-feature-hero-icon"><ClipboardCheck size={21} color="var(--accent-light)"/></div>
+            <div className="lp-feature-hero-icon"><ClipboardCheck size={21} color="var(--accent-text)"/></div>
             <h3>Answer Marker</h3>
             <p>Type your answer, or photograph your handwritten working, and get an AI marking estimate
               in seconds — likely marks against your mark scheme, an AO breakdown, and what would
@@ -178,7 +178,7 @@ export default function Landing() {
         <div className="grid-3">
           {FEATURES_MAJOR.map(f=>(
             <div key={f.title} className="card lp-feature-card">
-              <div className="lp-feature-icon"><f.icon size={18} color="var(--accent-light)"/></div>
+              <div className="lp-feature-icon"><f.icon size={18} color="var(--accent-text)"/></div>
               <h4>{f.title}</h4>
               <p className="lp-feature-desc">{f.desc}</p>
             </div>
@@ -243,11 +243,11 @@ export default function Landing() {
           </div>
           <p className="lp-trust-foot">
             Read our full{' '}
-            <Link to="/privacy" style={{color:'var(--accent-light)',fontWeight:600}}>Privacy Policy</Link>
+            <Link to="/privacy" style={{color:'var(--accent-text)',fontWeight:600}}>Privacy Policy</Link>
             {' '}· Complaints to the{' '}
-            <a href="https://ico.org.uk" target="_blank" rel="noopener noreferrer" style={{color:'var(--accent-light)'}}>ICO</a>
+            <a href="https://ico.org.uk" target="_blank" rel="noopener noreferrer" style={{color:'var(--accent-text)'}}>ICO</a>
             {' '}· Contact:{' '}
-            <a href="mailto:admin@revisionflow.co.uk" style={{color:'var(--accent-light)'}}>admin@revisionflow.co.uk</a>
+            <a href="mailto:admin@revisionflow.co.uk" style={{color:'var(--accent-text)'}}>admin@revisionflow.co.uk</a>
           </p>
         </div>
       </section>
