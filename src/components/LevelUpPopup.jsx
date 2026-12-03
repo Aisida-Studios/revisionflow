@@ -10,7 +10,7 @@ export default function LevelUpPopup({ level, title, onClose }) {
           <LazyIllustration name="achievement" width={200} />
         </div>
         <h3 style={{ marginBottom: 4 }}>Level {level}!</h3>
-        <p style={{ color: 'var(--accent-light)', fontWeight: 700, marginBottom: 4 }}>{title}</p>
+        <p style={{ color: 'var(--accent-text)', fontWeight: 700, marginBottom: 4 }}>{title}</p>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: 22 }}>
           Your consistency is paying off — keep it up.
         </p>
