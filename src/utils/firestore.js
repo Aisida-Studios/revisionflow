@@ -38,6 +38,7 @@ import { createNotification } from './notificationFeed'
 import { submitContentForReview } from './adminApi'
 import { todayLocalStr, localWeekStartStr, localMonthStartStr } from './localDate'
 import { actualSessionPatch } from './sessionRecord'
+import { paperGroupKey } from './paperLabel'
 
 export { auth, db }
 
@@ -1135,7 +1136,8 @@ export async function runBadgeAudit(uid) {
   if (streak >= 100) checks.push('streak_100')
 
   // ── Improvement ──────────────────────────────────────────────────────────────
-  // grade_up: improved grade on same subject+paper vs earlier attempt
+  // grade_up: improved grade on same subject+paper vs earlier attempt. An official paper is the same paper by its number; an
+  // unofficial one only under the same name (paperGroupKey), so two different mocks are never counted as one paper.
   const gradeOrder = ['U','G','F','E','D','C','B','A','A*','9','8','7','6','5','4','3','2','1']
   // Sort lowest grade first
   const gradeIndex = g => {
@@ -1144,7 +1146,7 @@ export async function runBadgeAudit(uid) {
   }
   const bySubjectPaper = {}
   papers.forEach(p => {
-    const key = `${p.subject}|${p.paper}`
+    const key = paperGroupKey(p)
     if (!bySubjectPaper[key]) bySubjectPaper[key] = []
     bySubjectPaper[key].push(p)
   })
