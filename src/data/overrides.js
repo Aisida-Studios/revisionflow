@@ -16,6 +16,7 @@ import { getAllTopicsFlat as getStaticTopics } from './topics'
 import { getExamDates as getStaticExamDates, getAllSubjectsForBoard as getStaticSubjectsForBoard } from './examDates2026'
 import { getPaperSpec as getStaticPaperSpec, getBoundaries as getStaticBoundaries } from './paperDatabase'
 import { canonicalBoard } from './boards'
+import { getBoundaryYears } from './boundaryYears'
 
 function sanitize(str) {
   return String(str || '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '')
@@ -178,4 +179,18 @@ export async function getMergedBoundaries(board, subject, tier, year, level) {
     }
   }
   return getStaticBoundaries(board, subject, tier, year, level)
+}
+
+// The exam years that REALLY have boundary figures for this board, subject, tier and level, newest first: the years a student
+// may choose to grade a paper against. Where an admin override exists its figures answer for every requested year (see
+// getMergedBoundaries), so the only real year is the one the override records, and none when it records no year; otherwise
+// the bundled data decides. A year that is not listed is never offered, because asking for it would hand back another year.
+export async function getBoundaryYearOptions(board, subject, tier, level) {
+  let override = null
+  try { override = await getBoundaryOverride(board, level, subject) } catch (e) { override = null }
+  if (override && override.verified !== false) {
+    const y = Number(override.year)
+    return Number.isInteger(y) && y > 0 ? [y] : []
+  }
+  return getBoundaryYears(board, subject, tier, level)
 }
