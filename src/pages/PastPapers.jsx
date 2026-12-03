@@ -7,8 +7,10 @@ import { buildQuestions, distributionTotal, validateDistribution, validateScores
 import { analyseWeaknesses } from '../utils/ai'
 import { gradeColour } from '../utils/calendar'
 import { scaleBoundariesToPaper, AVAILABLE_YEARS } from '../data/paperDatabase'
-import { gradePaper, staleGradeFix, customBoundarySetFor } from '../utils/attemptGrade'
-import { getMergedPaperSpec, getMergedBoundaries } from '../data/overrides'
+import { gradePaper, staleGradeFix, customBoundarySetFor, boundarySourceOf, boundaryLookupYear, regradePlan, otherBoundaryYears, pickBoundarySource, validateOwnBoundaries } from '../utils/attemptGrade'
+import { paperTitle, paperShort, paperYearText, isUnofficial } from '../utils/paperLabel'
+import { paperNumberText, paperKindMatches, cleanPaperName, PAPER_NAME_MAX } from '../utils/attemptText'
+import { getMergedPaperSpec, getMergedBoundaries, getBoundaryYearOptions } from '../data/overrides'
 import { isTiered } from '../data/examDates2026'
 import { SUBJECT_COLOURS, getGradeOptions, getSubjectQualification } from '../data/subjects'
 import { canonicalBoard, boardLabel } from '../data/boards'
@@ -36,6 +38,7 @@ export default function PastPapers() {
   const [sortCol,    setSortCol]    = useState('attemptDate')
   const [sortDir,    setSortDir]    = useState('desc')
   const [editEntry,  setEditEntry]  = useState(null)
+  const [kindFilter, setKindFilter] = useState('all')   // all | official | unofficial (chips appear once there is an unofficial paper)
 
   const subjects = profile?.subjects?.map(s=>s.name) || []
 
@@ -55,17 +58,20 @@ export default function PastPapers() {
     getPaperStructures({}).then(setStructures)
   }, [user, selSubject])
 
-  // Re-grade an attempt after its score, total or year was edited. A grade comes from the same
-  // boundaries it was first given: the student's own (if they entered any and they were saved),
-  // otherwise the board boundaries for the (possibly changed) year. If the student's own boundaries
-  // were never saved (older entries) the grade is left as it was rather than guessed.
+  // Re-grade an attempt after its score, total or year was edited. regradePlan (utils/attemptGrade.js) decides what the grade
+  // may be measured against: an official paper follows its own (possibly changed) year; a paper graded with a year the student
+  // chose keeps that year whatever the paper's own year is edited to; the student's own boundaries are used again when they were
+  // saved; and where there is nothing to measure against (an unofficial paper with no figures of its own, or an older entry whose
+  // own figures were not kept) the grade is left as it was rather than guessed.
   async function regradeEdited(att, updated) {
-    const own = customBoundarySetFor(att)
-    if (own) return gradePaper({ score: updated.score, maxMarks: updated.maxMarks, boundarySet: own, custom: true, year: updated.year })
-    if (att.gradeProvenance?.source === 'Student-entered boundaries') return {}
-    const set = await getMergedBoundaries(att.board, att.subject, att.tier, updated.year, att.qualification || 'GCSE')
-    const r = gradePaper({ score: updated.score, maxMarks: updated.maxMarks, boundarySet: set, year: updated.year })
-    return r.grade ? r : {}
+    const plan = regradePlan(att, updated)
+    if (plan.mode === 'custom') return gradePaper({ score: updated.score, maxMarks: updated.maxMarks, boundarySet: plan.set, custom: true, year: updated.year })
+    if (plan.mode === 'lookup') {
+      const set = await getMergedBoundaries(att.board, att.subject, att.tier, plan.year, att.qualification || 'GCSE')
+      const r = gradePaper({ score: updated.score, maxMarks: updated.maxMarks, boundarySet: set, year: plan.year, source: plan.source, chosenYear: plan.source === 'year' ? plan.year : null })
+      return r.grade ? r : {}
+    }
+    return {}
   }
 
   // Repairs grades saved by the old behaviour, which compared a paper's raw mark with boundaries for
@@ -83,13 +89,17 @@ export default function PastPapers() {
       const cache = new Map()
       const fixes = []
       for (const a of todo) {
+        // Only a grade measured against the official boundaries of the paper's own year can have been made by the old behaviour.
+        // A paper graded with a year the student chose, their own figures, or no year at all is never looked up by its own year.
+        const year = boundaryLookupYear(a)
+        if (boundarySourceOf(a) !== 'official' || year == null) continue
         const level = a.qualification || 'GCSE'
-        const key = [a.board, level, a.subject, a.tier, a.year].join('|')
-        if (!cache.has(key)) cache.set(key, await getMergedBoundaries(a.board, a.subject, a.tier, a.year, level).catch(() => null))
+        const key = [a.board, level, a.subject, a.tier, year].join('|')
+        if (!cache.has(key)) cache.set(key, await getMergedBoundaries(a.board, a.subject, a.tier, year, level).catch(() => null))
         const set = cache.get(key)
         const fix = staleGradeFix(a, set)
         if (!fix) continue
-        const r = gradePaper({ score: a.score, maxMarks: a.maxMarks, boundarySet: set, year: a.year })
+        const r = gradePaper({ score: a.score, maxMarks: a.maxMarks, boundarySet: set, year })
         fixes.push({ id: a.id, grade: fix.grade, ...(r.gradeProvenance ? { gradeProvenance: r.gradeProvenance } : {}) })
       }
       if (!fixes.length) return
@@ -126,8 +136,12 @@ export default function PastPapers() {
   // reads from this, not the raw attempts fetch, so nothing here can accidentally skip the check
   // the way the old "only filter when a subject is selected" logic used to.
   const currentAttempts = filterToCurrentSubjectInstance(attempts, profile)
+  // The Official / Unofficial chips only exist once there is an unofficial paper to tell apart; with none, everything shows.
+  const hasUnofficial = currentAttempts.some(isUnofficial)
+  const kindShown = hasUnofficial ? kindFilter : 'all'
+  const byKind = currentAttempts.filter(a => paperKindMatches(a, kindShown))
 
-  const filtered = (selSubject ? currentAttempts.filter(a=>a.subject===selSubject) : [...currentAttempts])
+  const filtered = (selSubject ? byKind.filter(a=>a.subject===selSubject) : [...byKind])
     .sort((a, b) => {
       const dir = sortDir === 'asc' ? 1 : -1
       const map = {
@@ -142,15 +156,16 @@ export default function PastPapers() {
         attemptDate: [a.attemptDate, b.attemptDate],
       }
       const [av, bv] = map[sortCol] || [a[sortCol], b[sortCol]]
+      if (av == null && bv == null) return 0     // e.g. two unofficial papers sorted by year: no year to compare
       if (av == null) return 1
       if (bv == null) return -1
       if (typeof av === 'number') return (av - bv) * dir
       return String(av).localeCompare(String(bv)) * dir
     })
-  const chartData = [...filtered].reverse().map(a=>({ name:`${a.subject} P${a.paper} ${a.year}`, percentage:a.percentage, grade:a.grade }))
+  const chartData = [...filtered].reverse().map(a=>({ name:`${a.subject} ${paperShort(a)}`.trim(), percentage:a.percentage, grade:a.grade }))
 
   const subjectAverages = subjects.map(s=>{
-    const sub = currentAttempts.filter(a=>a.subject===s)
+    const sub = byKind.filter(a=>a.subject===s)
     const avg = sub.length ? Math.round(sub.reduce((sum,a)=>sum+a.percentage,0)/sub.length) : null
     return { subject:s, avg, count:sub.length, latest:sub[0] }
   })
@@ -180,6 +195,13 @@ export default function PastPapers() {
         <button className={`btn btn-sm ${!selSubject?'btn-primary':'btn-secondary'}`} onClick={()=>setSelSubject('')}>All</button>
         {subjects.map(s=><button key={s} className={`btn btn-sm ${selSubject===s?'btn-primary':'btn-secondary'}`} onClick={()=>setSelSubject(s)}>{s}</button>)}
       </div>
+      {hasUnofficial && (
+        <div role="group" aria-label="Paper type" style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:16}}>
+          {[['all','All papers'],['official','Official'],['unofficial','Unofficial']].map(([id,label])=>(
+            <button key={id} type="button" aria-pressed={kindShown===id} className={`btn btn-sm ${kindShown===id?'btn-primary':'btn-secondary'}`} onClick={()=>setKindFilter(id)}>{label}</button>
+          ))}
+        </div>
+      )}
 
       {tab==='attempts' && (
         <>
@@ -228,19 +250,19 @@ export default function PastPapers() {
                       <td><input type="checkbox" checked={selected.includes(a.id)} onChange={()=>toggleSelect(a.id)} style={{accentColor:'var(--accent)'}}/></td>
                       <td><div style={{display:'flex',alignItems:'center',gap:6}}><div style={{width:7,height:7,borderRadius:'50%',background:SUBJECT_COLOURS[a.subject]||'var(--accent)',flexShrink:0}}/>{a.subject}</div></td>
                       <td><span className="badge badge-accent" style={{fontSize:'0.68rem'}}>{a.qualification||'GCSE'}</span></td>
-                      <td>P{a.paper}</td>
+                      <td title={paperTitle(a)}>{paperNumberText(a) || '–'}</td>
                       <td>{boardLabel(a.board)}</td>
-                      <td>{a.year}</td>
+                      <td>{paperYearText(a) || '–'}</td>
                       <td>{a.score}/{a.maxMarks}</td>
                       <td>{a.percentage}%</td>
-                      <td><span style={{fontWeight:800,color:gradeColour(a.grade||''),fontSize:'1rem'}}>{a.grade||'–'}</span></td>
+                      <td><span title={a.gradeProvenance?.label || undefined} style={{fontWeight:800,color:gradeColour(a.grade||''),fontSize:'1rem'}}>{a.grade||'–'}</span></td>
                       <td style={{fontSize:'0.78rem',color:'var(--text-muted)'}}>{a.attemptDate||'–'}</td>
                       <td style={{display:'flex',gap:4}}>
                         <button className="btn btn-ghost btn-sm" style={{fontSize:'0.72rem',whiteSpace:'nowrap'}}
                           onClick={()=> a.questionMarks?.length ? setExpandedId(expandedId===a.id?null:a.id) : setShowQPrompt(a)}>
                           {a.questionMarks?.length ? (expandedId===a.id?'Hide questions':'Questions') : 'Add questions'}
                         </button>
-                        <button className="btn btn-ghost btn-icon btn-sm" style={{color:'var(--accent-light)'}} onClick={()=>setEditEntry(a)} title="Edit"><Edit2 size={13}/></button>
+                        <button className="btn btn-ghost btn-icon btn-sm" style={{color:'var(--accent-text)'}} onClick={()=>setEditEntry(a)} title="Edit" aria-label="Edit"><Edit2 size={13}/></button>
                         <button className="btn btn-ghost btn-icon btn-sm" style={{color:'var(--danger)'}} onClick={()=>handleDelete(a.id)} title="Delete"><Trash2 size={14}/></button>
                       </td>
                     </tr>
@@ -297,7 +319,7 @@ export default function PastPapers() {
       {tab==='analyse' && (
         <div className="card">
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16}}>
-            <h4 style={{display:'flex',alignItems:'center',gap:8}}><Brain size={18} color="var(--accent-light)"/> Analysis</h4>
+            <h4 style={{display:'flex',alignItems:'center',gap:8}}><Brain size={18} color="var(--accent-text)"/> Analysis</h4>
             <button className="btn btn-primary btn-sm" onClick={handleAnalyse} disabled={aiLoading||filtered.length===0}>
               {aiLoading?'Analysing…':'Analyse'}
             </button>
@@ -356,9 +378,11 @@ export default function PastPapers() {
 
 function AddAttemptModal({ user, profile, structures, onClose, onSave }) {
   const subjects = profile?.subjects || []
-  const [form, setForm] = useState({ subject:'', board:'AQA', tier:'N/A', year:2024, paper:1, score:'', maxMarks:'', attemptDate:todayLocalStr() })
+  // 'official' is a past paper of an exam board (a year and a paper number). 'unofficial' is a mock, a practice paper or one a
+  // teacher set: it has a name the student gives it and no year, and no paper spec is looked up for it.
+  const [kind, setKind] = useState('official')
+  const [form, setForm] = useState({ subject:'', board:'AQA', tier:'N/A', year:2024, paper:1, paperName:'', score:'', maxMarks:'', attemptDate:todayLocalStr() })
   const [autoSpec, setAutoSpec] = useState(null)
-  const [autoBoundary, setAutoBoundary] = useState(null)
   // One id per open modal: a double click or a retry after a network error re-saves the SAME
   // attempt document and can never create a second record or a second XP award.
   const attemptIdRef = useRef(null)
@@ -367,7 +391,15 @@ function AddAttemptModal({ user, profile, structures, onClose, onSave }) {
   const [questionMarks, setQMarks] = useState([])
   const [useQ, setUseQ] = useState(false)
   const [customBoundaries, setCustomBoundaries] = useState([])
-  const [useCustom, setUseCustom] = useState(false)
+  // Where the grade boundaries come from. These two are only the student's preference: what is really used is worked out
+  // below, so a choice that stops being possible (another subject, another year) quietly falls back to a sensible default.
+  const [pickedSource, setPickedSource] = useState(null)
+  const [pickedYear, setPickedYear] = useState(null)
+  // Boundary figures are loaded for one board, subject, tier, level and year. Each answer is kept with the key it was loaded
+  // for and used only while that key is still the current one, so a slow answer can never show under another paper.
+  const [ownLoaded, setOwnLoaded] = useState(null)
+  const [optionsLoaded, setOptionsLoaded] = useState(null)
+  const [yearLoaded, setYearLoaded] = useState(null)
 
   const selSubjMeta = subjects.find(s=>s.name===form.subject)
   const defaultQual = getSubjectQualification(selSubjMeta, profile)
@@ -379,46 +411,140 @@ function AddAttemptModal({ user, profile, structures, onClose, onSave }) {
   const formQual = levelOverride || defaultQual
   useEffect(() => { setLevelOverride(null) }, [form.subject]) // reset override when subject changes
 
+  const official = kind === 'official'
+  const courseKey = [form.board, form.subject, form.tier, formQual].join('|')
+  const ownKey = courseKey + '|' + form.year
+  // The paper's OWN official boundaries (official papers only), offered only when its own year has real figures rather than
+  // another year standing in for it.
+  const autoBoundary = official && ownLoaded && ownLoaded.key === ownKey ? ownLoaded.set : null
+  const officialOwn = !!autoBoundary && !autoBoundary.provenance?.fallback
+  const yearOptions = optionsLoaded && optionsLoaded.key === courseKey ? optionsLoaded.years : []
+  const otherYears = otherBoundaryYears(yearOptions, officialOwn, official ? form.year : null)
+  const chosen = pickBoundarySource({ officialOwn, otherYears, pickedSource, pickedYear })
+  const source = chosen.source
+  const yearKey = courseKey + '|' + chosen.year
+  const yearSet = source === 'year' && yearLoaded && yearLoaded.key === yearKey && yearLoaded.set?.provenance?.sourceYear === chosen.year ? yearLoaded.set : null
+  const yearFailed = source === 'year' && !!yearLoaded && yearLoaded.key === yearKey && !yearSet
+  const shownSet = source === 'official' ? autoBoundary : yearSet
+  const paperMax = parseInt(form.maxMarks) || (official ? autoSpec?.maxMarks : 0) || 0
+  // Boundary sets are usually for the whole subject (e.g. out of 240); show them in this paper's marks.
+  const gridBoundary = shownSet ? scaleBoundariesToPaper(shownSet, paperMax) : null
+  const gradeLabels = autoBoundary?.grades || yearSet?.grades || getGradeOptions(form.subject, formQual, form.tier)
+  const ownLabels = gradeLabels.filter(g => g !== 'U')
+  const sourceChoices = [
+    ...(officialOwn ? [{ id: 'official', label: 'Official ' + form.year }] : []),
+    ...(otherYears.length ? [{ id: 'year', label: 'Another year' }] : []),
+    { id: 'custom', label: 'My own' },
+  ]
+  const totalScored = questionMarks.reduce((s,q)=>s+parseInt(q.scored||0),0)
+
+  // The subject's own tier is where the paper's tier starts; the student can then change it.
   useEffect(() => {
-    if (!form.subject || !form.board || !form.paper) return
-    const subj = subjects.find(s=>s.name===form.subject)
-    const tier = subj?.tier||'N/A'
-    setForm(f=>({...f,tier}))
+    const subj = subjects.find(s => s.name === form.subject)
+    setForm(f => ({ ...f, tier: subj?.tier || 'N/A' }))
+  }, [form.subject]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Own boundary figures belong to one course: another subject, level or tier starts from empty boxes.
+  useEffect(() => { setCustomBoundaries([]) }, [form.subject, formQual, form.tier])
+
+  // An official paper's marks and question structure (never looked up for an unofficial paper).
+  useEffect(() => {
+    if (!official || !form.subject || !form.board || !form.paper) { setAutoSpec(null); return }
     let cancelled = false
-    ;(async () => {
-      const spec = await getMergedPaperSpec(form.board, form.subject, tier, form.paper, formQual)
+    getMergedPaperSpec(form.board, form.subject, form.tier, form.paper, formQual).then(spec => {
       if (cancelled) return
       setAutoSpec(spec)
-      if (spec) {
-        setForm(f=>({...f, maxMarks: spec.maxMarks || f.maxMarks}))
-        if (spec.questions) { setQMarks(spec.questions.map(q=>({...q,scored:0}))); setUseQ(true) }
-      }
-      const bounds = await getMergedBoundaries(form.board, form.subject, tier, form.year, formQual)
-      if (!cancelled) setAutoBoundary(bounds)
-    })()
+      if (spec) setForm(f => ({ ...f, maxMarks: spec.maxMarks || f.maxMarks }))
+      if (spec && spec.questions) { setQMarks(spec.questions.map(q => ({ ...q, scored: 0 }))); setUseQ(true) }
+      else { setQMarks([]); setUseQ(false) }
+    }).catch(() => { if (!cancelled) setAutoSpec(null) })
     return () => { cancelled = true }
-  }, [form.subject, form.board, form.paper, form.year, formQual])
+  }, [official, form.subject, form.board, form.tier, form.paper, formQual])
 
-  const totalScored = questionMarks.reduce((s,q)=>s+parseInt(q.scored||0),0)
-  // Boundary sets are usually for the whole subject (e.g. out of 240); show them in this paper's marks.
-  const gridBoundary = scaleBoundariesToPaper(autoBoundary, parseInt(form.maxMarks) || autoSpec?.maxMarks || 0)
+  // The official boundaries for the paper's own year.
+  useEffect(() => {
+    if (!official || !form.subject || !form.board) return
+    let cancelled = false
+    getMergedBoundaries(form.board, form.subject, form.tier, form.year, formQual)
+      .then(set => { if (!cancelled) setOwnLoaded({ key: ownKey, set }) })
+      .catch(() => { if (!cancelled) setOwnLoaded({ key: ownKey, set: null }) })
+    return () => { cancelled = true }
+  }, [official, form.subject, form.board, form.tier, form.year, formQual]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The years that really have figures, for "Another year".
+  useEffect(() => {
+    if (!form.subject || !form.board) return
+    let cancelled = false
+    getBoundaryYearOptions(form.board, form.subject, form.tier, formQual)
+      .then(years => { if (!cancelled) setOptionsLoaded({ key: courseKey, years }) })
+      .catch(() => { if (!cancelled) setOptionsLoaded({ key: courseKey, years: [] }) })
+    return () => { cancelled = true }
+  }, [form.subject, form.board, form.tier, formQual]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The boundaries of the year the student chose.
+  useEffect(() => {
+    if (source !== 'year' || !chosen.year) return
+    let cancelled = false
+    getMergedBoundaries(form.board, form.subject, form.tier, chosen.year, formQual)
+      .then(set => { if (!cancelled) setYearLoaded({ key: yearKey, set }) })
+      .catch(() => { if (!cancelled) setYearLoaded({ key: yearKey, set: null }) })
+    return () => { cancelled = true }
+  }, [source, chosen.year, form.subject, form.board, form.tier, formQual]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  function chooseKind(next) {
+    if (next === kind) return
+    setKind(next)
+    setPickedSource(null); setPickedYear(null)
+    if (next === 'unofficial') {
+      // Nothing from an official paper applies: drop the total marks and question structure that were filled in from one.
+      if (autoSpec) setForm(f => ({ ...f, maxMarks: '' }))
+      setAutoSpec(null); setQMarks([]); setUseQ(false)
+    }
+  }
+
+  function chooseSource(id) {
+    if (id === 'custom' && !customBoundaries.some(b => b !== '' && b != null) && gridBoundary && paperMax > 0) {
+      // Start from the figures on show, in this paper's marks, so the student only has to adjust them.
+      const setLabels = shownSet?.grades || ['9','8','7','6','5','4','3','2','1']
+      setCustomBoundaries(ownLabels.map(g => { const i = setLabels.indexOf(g); return (i >= 0 && gridBoundary.boundaries[i]) || '' }))
+    }
+    setPickedSource(id)
+  }
 
   async function submit(e) {
     e.preventDefault()
     if (saving) return
+    const unofficial = kind === 'unofficial'
+    const name = cleanPaperName(form.paperName)
+    if (unofficial && !name) { toast.error('Give the paper a name, for example "Mock 3".'); return }
     const score   = useQ ? totalScored : parseInt(form.score)
     const max     = parseInt(form.maxMarks)
+    if (!(max > 0) || !Number.isFinite(score) || score < 0) { toast.error('Enter your score and the total marks for the paper.'); return }
+    if (score > max) { toast.error('Your score is higher than the total marks.'); return }
     const pct     = Math.round((score/max)*100)
-    const grades  = autoBoundary?.grades || getGradeOptions(form.subject, formQual, form.tier)
-    // A blank custom box means "no boundary for this grade", not a boundary of 0 marks.
-    const customSet = customBoundaries.map(b => (b === '' || b == null ? null : Number(b)))
-    const bounds  = useCustom ? { boundaries: customSet, maxMarks: max, grades } : autoBoundary
+    // A blank box means "no boundary for this grade", not a boundary of 0 marks.
+    const own     = validateOwnBoundaries(customBoundaries.slice(0, ownLabels.length), max)
+    if (source === 'custom' && !own.ok) { toast.error(own.message); return }
+    if (source === 'year' && !yearSet) { toast.error('The ' + chosen.year + ' boundaries have not loaded. Try again in a moment, or choose another source.'); return }
+    // No figures entered means no grade, never an automatic "U".
+    const noGrade = source === 'custom' && !own.hasAny
+    const bounds  = source === 'custom' ? { boundaries: own.set, maxMarks: max, grades: ownLabels } : (source === 'year' ? yearSet : autoBoundary)
     // Graded by PERCENTAGE of this paper: whole-subject boundaries are converted to the paper's total.
-    const { grade, gradeProvenance } = gradePaper({ score, maxMarks: max, boundarySet: bounds, custom: useCustom, year: form.year })
+    const { grade, gradeProvenance } = noGrade
+      ? { grade: null, gradeProvenance: null }
+      : gradePaper({ score, maxMarks: max, boundarySet: bounds, custom: source === 'custom', source, chosenYear: chosen.year, year: unofficial ? null : form.year })
     const subjectKey = buildSubjectKey({ board: form.board, qualification: formQual, subject: form.subject, tier: form.tier })
+    // An unofficial paper keeps its name and no year or paper number; an official one never stores a name.
+    const { paperName: typedName, ...rest } = form
+    const identity = unofficial ? { ...rest, year: null, paper: null, unofficial: true, paperName: name } : rest
     setSaving(true)
     try {
-      await onSave({ ...form, attemptId: attemptIdRef.current, score, maxMarks:max, percentage:pct, grade, gradeProvenance, qualification:formQual, subjectKey, ...(useCustom ? { customBoundaries: customSet, customBoundariesMax: max, customGrades: grades } : {}), questionMarks: useQ?questionMarks:[], ...(useQ && autoSpec?.questions ? { questionStructure: { source: 'verified', verified: true } } : {}) }, !(useQ && questionMarks.length > 0))
+      await onSave({
+        ...identity, attemptId: attemptIdRef.current, score, maxMarks:max, percentage:pct, grade, gradeProvenance, qualification:formQual, subjectKey,
+        boundarySource: source, boundaryYear: source === 'year' ? chosen.year : null,
+        ...(source === 'custom' && own.hasAny ? { customBoundaries: own.set, customBoundariesMax: max, customGrades: ownLabels } : {}),
+        questionMarks: useQ?questionMarks:[], ...(useQ && autoSpec?.questions ? { questionStructure: { source: 'verified', verified: true } } : {}),
+      }, !(useQ && questionMarks.length > 0))
     } catch (err) {
       toast.error('Could not save the paper: ' + (err?.message || 'unknown error'))
     } finally {
@@ -426,11 +552,19 @@ function AddAttemptModal({ user, profile, structures, onClose, onSave }) {
     }
   }
 
+  const mutedNote = { gridColumn:'1 / -1', fontSize:'0.72rem', margin:'4px 0 0', color:'var(--text-muted)' }
+
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" style={{maxWidth:580}} onClick={e=>e.stopPropagation()}>
-        <div className="modal-header"><span className="modal-title">Log paper attempt</span><button className="btn btn-ghost btn-icon" onClick={onClose}><X size={18}/></button></div>
+        <div className="modal-header"><span className="modal-title">Log paper attempt</span><button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Close"><X size={18}/></button></div>
         <form onSubmit={submit} style={{display:'flex',flexDirection:'column',gap:12}}>
+          <div role="group" aria-label="Paper type" style={{display:'flex',gap:6,flexWrap:'wrap'}}>
+            {[['official','Official past paper'],['unofficial',"Unofficial paper (mock, practice, teacher's)"]].map(([id,label])=>(
+              <button key={id} type="button" aria-pressed={kind===id} className={`btn btn-sm ${kind===id?'btn-primary':'btn-secondary'}`}
+                style={{whiteSpace:'normal',textAlign:'center'}} onClick={()=>chooseKind(id)}>{label}</button>
+            ))}
+          </div>
           <div className="grid-2" style={{gap:10}}>
             <div><label className="label">Subject</label>
               <select className="select" value={form.subject} onChange={e=>setForm(f=>({...f,subject:e.target.value}))} required>
@@ -451,17 +585,33 @@ function AddAttemptModal({ user, profile, structures, onClose, onSave }) {
                   <option value="Higher">Higher</option><option value="Foundation">Foundation</option>
                 </select></div>
             )}
-            <div><label className="label">Year</label>
-              <select className="select" value={form.year} onChange={e=>setForm(f=>({...f,year:parseInt(e.target.value)}))}>
-                {AVAILABLE_YEARS.map(y=><option key={y} value={y}>{y}</option>)}
-              </select></div>
-            <div><label className="label">Paper</label>
-              <select className="select" value={form.paper} onChange={e=>setForm(f=>({...f,paper:parseInt(e.target.value)}))}>
-                {[1,2,3,4].map(p=><option key={p} value={p}>Paper {p}</option>)}
-              </select></div>
+            {official ? (
+              <>
+                <div><label className="label">Year</label>
+                  <select className="select" value={form.year} onChange={e=>setForm(f=>({...f,year:parseInt(e.target.value)}))}>
+                    {AVAILABLE_YEARS.map(y=><option key={y} value={y}>{y}</option>)}
+                  </select></div>
+                <div><label className="label">Paper</label>
+                  <select className="select" value={form.paper} onChange={e=>setForm(f=>({...f,paper:parseInt(e.target.value)}))}>
+                    {[1,2,3,4].map(p=><option key={p} value={p}>Paper {p}</option>)}
+                  </select></div>
+              </>
+            ) : (
+              <div style={{gridColumn:'1 / -1'}}>
+                <label className="label" htmlFor="paper-name">Paper name</label>
+                <input id="paper-name" className="input" value={form.paperName} maxLength={PAPER_NAME_MAX} required
+                  placeholder="For example: Mock 3, or Hodder practice paper 2"
+                  onChange={e=>setForm(f=>({...f,paperName:e.target.value}))}/>
+              </div>
+            )}
             <div><label className="label">Date attempted</label>
               <input className="input" type="date" value={form.attemptDate} onChange={e=>setForm(f=>({...f,attemptDate:e.target.value}))}/></div>
           </div>
+          {!official && (
+            <p style={{fontSize:'0.78rem',color:'var(--text-muted)',margin:0}}>
+              For mocks, practice papers and papers your teacher set. You choose the grade boundaries below, and a grade from another year's boundaries or your own is an estimate.
+            </p>
+          )}
 
           {/* Auto-filled spec info */}
           {autoSpec && (
@@ -471,61 +621,75 @@ function AddAttemptModal({ user, profile, structures, onClose, onSave }) {
             </div>
           )}
 
-          {/* Grade boundaries — show both marks and % */}
-          {(autoBoundary || useCustom) && (
+          {/* Grade boundaries: where the grade comes from. Always shown once a subject is chosen. */}
+          {form.subject && (
             <div style={{padding:'10px 12px',background:'rgba(34,197,94,0.06)',border:'1px solid var(--border)',borderRadius:'var(--radius-md)',fontSize:'0.8rem'}}>
-              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}>
-                <span style={{fontWeight:600}}>
-                  Grade boundaries ({form.year}){useCustom?' — custom':' — auto-filled'}
-                </span>
-                {!useCustom ? (
-                  <button type="button" style={{background:'none',border:'none',fontSize:'0.75rem',color:'var(--accent-light)',cursor:'pointer'}}
-                    onClick={()=>{setUseCustom(true);setCustomBoundaries((gridBoundary?.boundaries||[]).map(b=>b||''))}}>
-                    Edit
-                  </button>
-                ) : (
-                  <button type="button" style={{background:'none',border:'none',fontSize:'0.75rem',color:'var(--text-muted)',cursor:'pointer'}}
-                    onClick={()=>setUseCustom(false)}>
-                    Reset to auto
-                  </button>
-                )}
+              <div style={{fontWeight:600,marginBottom:8}}>Grade boundaries</div>
+              <div role="group" aria-label="Where the grade boundaries come from" style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:8}}>
+                {sourceChoices.map(c=>(
+                  <button key={c.id} type="button" aria-pressed={source===c.id} className={`btn btn-sm ${source===c.id?'btn-primary':'btn-secondary'}`}
+                    style={{whiteSpace:'normal',textAlign:'center'}} onClick={()=>chooseSource(c.id)}>{c.label}</button>
+                ))}
               </div>
 
-              {!useCustom && autoBoundary ? (
-                <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(60px,1fr))',gap:4}}>
-                  {(autoBoundary.grades || ['9','8','7','6','5','4','3','2','1']).map((g,i)=>{
-                    const marks = gridBoundary.boundaries[i]
-                    if (marks === null || marks === undefined) return null
-                    const pct = Math.round((autoBoundary.boundaries[i] / autoBoundary.maxMarks)*100)
-                    return (
-                      <div key={g} style={{textAlign:'center',padding:'4px 2px',background:'var(--bg-surface)',borderRadius:'var(--radius-md)',border:'1px solid var(--border)'}}>
-                        <div style={{fontWeight:800,color:gradeColour(g),fontSize:'0.9rem'}}>{g.startsWith('G') || g.includes('-') || g.includes('*') || /^[A-Z]$/.test(g) ? g : `G${g}`}</div>
-                        <div style={{fontSize:'0.72rem',fontWeight:600}}>{marks}/{gridBoundary.maxMarks}</div>
-                        <div style={{fontSize:'0.68rem',color:'var(--text-muted)'}}>{pct}%</div>
-                      </div>
-                    )
-                  })}
-                  {gridBoundary.scaledFrom && (
-                    <p style={{gridColumn:'1 / -1',fontSize:'0.72rem',margin:'4px 0 0',color:'var(--text-muted)'}}>
-                      These are whole-subject boundaries (out of {gridBoundary.scaledFrom}) converted to this paper (out of {gridBoundary.maxMarks}) by percentage.
-                    </p>
-                  )}
-                  {autoBoundary.provenance && (
-                    <p style={{gridColumn:'1 / -1',fontSize:'0.72rem',margin:'4px 0 0',color:autoBoundary.provenance.verified?'var(--text-muted)':'var(--warning)'}}>
-                      {autoBoundary.provenance.label}
-                    </p>
-                  )}
+              {source === 'year' && (
+                <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:8,flexWrap:'wrap'}}>
+                  <label className="label" htmlFor="boundary-year" style={{margin:0}}>Use the boundaries from</label>
+                  <select id="boundary-year" className="select" style={{width:'auto'}} value={chosen.year} onChange={e=>setPickedYear(parseInt(e.target.value))}>
+                    {otherYears.map(y=><option key={y} value={y}>{y}</option>)}
+                  </select>
                 </div>
+              )}
+
+              {source !== 'custom' ? (
+                shownSet && gridBoundary ? (
+                  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(60px,1fr))',gap:4}}>
+                    {(shownSet.grades || ['9','8','7','6','5','4','3','2','1']).map((g,i)=>{
+                      const marks = gridBoundary.boundaries[i]
+                      if (marks === null || marks === undefined) return null
+                      const pct = Math.round((shownSet.boundaries[i] / shownSet.maxMarks)*100)
+                      return (
+                        <div key={g} style={{textAlign:'center',padding:'4px 2px',background:'var(--bg-surface)',borderRadius:'var(--radius-md)',border:'1px solid var(--border)'}}>
+                          <div style={{fontWeight:800,color:gradeColour(g),fontSize:'0.9rem'}}>{g.startsWith('G') || g.includes('-') || g.includes('*') || /^[A-Z]$/.test(g) ? g : `G${g}`}</div>
+                          {paperMax > 0 && <div style={{fontSize:'0.72rem',fontWeight:600}}>{marks}/{gridBoundary.maxMarks}</div>}
+                          <div style={{fontSize:'0.68rem',color:'var(--text-muted)'}}>{pct}%</div>
+                        </div>
+                      )
+                    })}
+                    {paperMax > 0 && gridBoundary.scaledFrom && (
+                      <p style={mutedNote}>
+                        These are whole-subject boundaries (out of {gridBoundary.scaledFrom}) converted to this paper (out of {gridBoundary.maxMarks}) by percentage.
+                      </p>
+                    )}
+                    {!(paperMax > 0) && (
+                      <p style={mutedNote}>Enter the paper's total marks to see these boundaries in its own marks.</p>
+                    )}
+                    {source === 'official' && shownSet.provenance && (
+                      <p style={{...mutedNote,color:shownSet.provenance.verified?'var(--text-muted)':'var(--warning)'}}>
+                        {shownSet.provenance.label}
+                      </p>
+                    )}
+                    {source === 'year' && (
+                      <p style={{...mutedNote,color:'var(--warning)'}}>
+                        An estimate: the grade will come from the {chosen.year} boundaries, not an official result for this paper.
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <p style={{fontSize:'0.75rem',color:'var(--text-muted)',margin:0}}>
+                    {yearFailed ? `No boundaries were found for ${chosen.year}. Choose another source.` : 'Loading the boundaries…'}
+                  </p>
+                )
               ) : (
                 <div>
                   <p style={{fontSize:'0.75rem',color:'var(--text-muted)',marginBottom:6}}>
-                    Enter the minimum marks needed for each grade (out of {form.maxMarks||autoSpec?.maxMarks||80}):
+                    Enter the minimum marks needed for each grade (out of {form.maxMarks||autoSpec?.maxMarks||80}). Leave every box empty to save the paper without a grade.
                   </p>
                   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(60px,1fr))',gap:4}}>
-                    {(autoBoundary?.grades || getGradeOptions(form.subject, profile?.qualification || 'GCSE', form.tier)).map((g,i)=>(
+                    {ownLabels.map((g,i)=>(
                       <div key={g} style={{textAlign:'center'}}>
                         <div style={{fontSize:'0.68rem',color:gradeColour(g),fontWeight:700,marginBottom:2}}>{g}</div>
-                        <input className="input" type="number" min={0} max={form.maxMarks||80}
+                        <input className="input" type="number" min={0} max={form.maxMarks||80} aria-label={'Marks needed for grade ' + g}
                           style={{padding:'3px',textAlign:'center',fontSize:'0.75rem'}}
                           value={customBoundaries[i]||''} onChange={e=>{const b=[...customBoundaries];b[i]=e.target.value;setCustomBoundaries(b)}}/>
                         {customBoundaries[i] && form.maxMarks && (
@@ -546,7 +710,7 @@ function AddAttemptModal({ user, profile, structures, onClose, onSave }) {
             <div style={{background:'var(--bg-surface)',padding:12,borderRadius:'var(--radius-md)',border:'1px solid var(--border)'}}>
               <div style={{display:'flex',justifyContent:'space-between',marginBottom:8,fontSize:'0.875rem'}}>
                 <span style={{fontWeight:600}}>Marks per question{autoSpec?.questions ? <span style={{marginLeft:8,fontSize:'0.72rem',fontWeight:600,color:'var(--success)'}}>Verified structure</span> : null}</span>
-                <span style={{color:'var(--accent-light)',fontWeight:700}}>{totalScored}/{form.maxMarks||autoSpec?.maxMarks}</span>
+                <span style={{color:'var(--accent-text)',fontWeight:700}}>{totalScored}/{form.maxMarks||autoSpec?.maxMarks}</span>
               </div>
               <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(72px,1fr))',gap:6}}>
                 {questionMarks.map((q,i)=>(
@@ -635,7 +799,7 @@ function QuestionMarksModal({ attempt, user, profile, onClose, onSave }) {
           <button className="btn btn-ghost btn-icon" onClick={onClose}><X size={18}/></button>
         </div>
         <p style={{marginBottom:14,fontSize:'0.875rem'}}>
-          {attempt.subject} paper {attempt.paper}: {attempt.score}/{attempt.maxMarks}. Add the questions to see where marks were lost. You can skip this and add it later.
+          {attempt.subject}, {paperTitle(attempt)}: {attempt.score}/{attempt.maxMarks}. Add the questions to see where marks were lost. You can skip this and add it later.
         </p>
 
         {step === 'structure' && (
@@ -787,20 +951,42 @@ function BoundaryEditorModal({ profile, onClose }) {
 
 // ── Edit Entry Modal ──────────────────────────────────────────────────────────
 function EditEntryModal({ attempt, onClose, onSave }) {
+  const unofficial = isUnofficial(attempt)
   const [form, setForm] = useState({
     score:       attempt.score || 0,
     maxMarks:    attempt.maxMarks || 80,
     year:        attempt.year || 2024,
+    paperName:   attempt.paperName || '',
     attemptDate: attempt.attemptDate || '',
     notes:       attempt.notes || '',
   })
+  // Any year the app knows of, plus the one already saved, so an older paper is never quietly changed to another year.
+  const yearChoices = [...new Set([...AVAILABLE_YEARS, 2018, 2017, Number(attempt.year)].filter(y => Number.isInteger(y) && y > 0))].sort((a, b) => b - a)
+  // What the grade is measured against decides what happens to it when the score, total or year is edited (regradePlan).
+  const source = boundarySourceOf(attempt)
+  const ownFigures = !!customBoundarySetFor(attempt)
+  const gradeNote = source === 'custom'
+    ? (ownFigures ? 'The grade is worked out again from the boundaries you entered.'
+        : attempt.grade ? 'The grade stays as it is: the boundaries you entered were not saved with this paper.'
+        : 'This paper has no grade because no boundaries were entered.')
+    : source === 'year'
+      ? `The grade is worked out again from the ${attempt.boundaryYear} boundaries you chose (an estimate).`
+      : unofficial ? 'The grade stays as it is.' : 'The grade is worked out again from the official boundaries for the paper year.'
 
   function submit(e) {
     e.preventDefault()
     const score      = parseInt(form.score)
     const maxMarks   = parseInt(form.maxMarks)
     const percentage = Math.round((score / maxMarks) * 100)
-    onSave({ ...form, score, maxMarks, percentage })
+    const { year, paperName, ...rest } = form
+    if (unofficial) {
+      // An unofficial paper keeps no year: only its name can change.
+      const name = cleanPaperName(paperName)
+      if (!name) { toast.error('Give the paper a name.'); return }
+      onSave({ ...rest, paperName: name, score, maxMarks, percentage })
+    } else {
+      onSave({ ...rest, year, score, maxMarks, percentage })
+    }
   }
 
   return (
@@ -808,9 +994,9 @@ function EditEntryModal({ attempt, onClose, onSave }) {
       <div className="modal" onClick={e=>e.stopPropagation()}>
         <div className="modal-header">
           <span className="modal-title">
-            Edit entry — {attempt.subject} ({attempt.qualification||'GCSE'}) P{attempt.paper} {attempt.year}
+            Edit entry — {attempt.subject} ({attempt.qualification||'GCSE'}) {paperShort(attempt)}
           </span>
-          <button className="btn btn-ghost btn-icon" onClick={onClose}><X size={18}/></button>
+          <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Close"><X size={18}/></button>
         </div>
         <form onSubmit={submit} style={{display:'flex',flexDirection:'column',gap:12}}>
           <div className="grid-2" style={{gap:10}}>
@@ -824,12 +1010,20 @@ function EditEntryModal({ attempt, onClose, onSave }) {
               <input className="input" type="number" min={1}
                 value={form.maxMarks} onChange={e=>setForm(f=>({...f,maxMarks:e.target.value}))} required/>
             </div>
-            <div>
-              <label className="label">Year (paper year)</label>
-              <select className="select" value={form.year} onChange={e=>setForm(f=>({...f,year:parseInt(e.target.value)}))}>
-                {[2024,2023,2022,2021,2020,2019,2018,2017].map(y=><option key={y} value={y}>{y}</option>)}
-              </select>
-            </div>
+            {unofficial ? (
+              <div>
+                <label className="label" htmlFor="edit-paper-name">Paper name</label>
+                <input id="edit-paper-name" className="input" value={form.paperName} maxLength={PAPER_NAME_MAX} required
+                  onChange={e=>setForm(f=>({...f,paperName:e.target.value}))}/>
+              </div>
+            ) : (
+              <div>
+                <label className="label">Year (paper year)</label>
+                <select className="select" value={form.year} onChange={e=>setForm(f=>({...f,year:parseInt(e.target.value)}))}>
+                  {yearChoices.map(y=><option key={y} value={y}>{y}</option>)}
+                </select>
+              </div>
+            )}
             <div>
               <label className="label">Date attempted</label>
               <input className="input" type="date" value={form.attemptDate}
@@ -844,7 +1038,7 @@ function EditEntryModal({ attempt, onClose, onSave }) {
           </div>
           {form.score && form.maxMarks && (
             <div style={{padding:'6px 12px',background:'rgba(34,197,94,0.08)',borderRadius:'var(--radius-md)',fontSize:'0.82rem'}}>
-              {Math.round((form.score/form.maxMarks)*100)}% — this will update the percentage. The grade will remain unless the paper had grade boundaries set during entry.
+              {Math.round((form.score/form.maxMarks)*100)}%. The percentage is updated when you save. {gradeNote}
             </div>
           )}
           <div style={{display:'flex',gap:8,justifyContent:'flex-end'}}>
