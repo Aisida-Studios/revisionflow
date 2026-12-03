@@ -6,6 +6,7 @@ import { addMistake, getMistakes, getPaperAttempts, resolveMistake } from '../ut
 import { subjectIdentityForName, filterToCurrentSubjectInstance } from '../utils/subjectKey'
 import { summariseMistakes } from '../utils/mistakeStats'
 import { lostMarks } from '../utils/paperQuestions'
+import { paperTitle } from '../utils/paperLabel'
 import { doc, deleteDoc } from 'firebase/firestore'
 import { db } from '../firebase'
 import toast from 'react-hot-toast'
@@ -106,7 +107,7 @@ export default function Mistakes() {
       payload.paperAttemptId = linked.id
       // Denormalised so the mistake list can show where this came from without a join --
       // same pattern firestore.js already uses for friend requests (fromName/fromAvatarUrl).
-      payload.paperLabel = `${linked.board||''} ${linked.subject} Paper ${linked.paper} (${linked.year})`.replace(/\s+/g,' ').trim()
+      payload.paperLabel = `${linked.board||''} ${linked.subject} ${paperTitle(linked)}`.replace(/\s+/g,' ').trim()
     }
     setSaving(true)
     try {
@@ -283,7 +284,7 @@ export default function Mistakes() {
                   <select className="select" value={form.paperAttemptId} onChange={e=>setForm(f=>({...f,paperAttemptId:e.target.value,questionNumber:''}))}>
                     <option value="">None</option>
                     {paperOptionsForSubject.map(a=>(
-                      <option key={a.id} value={a.id}>{a.board} Paper {a.paper} ({a.year}) — {a.percentage}%</option>
+                      <option key={a.id} value={a.id}>{a.board} {paperTitle(a)} — {a.percentage}%</option>
                     ))}
                   </select>
                 </div>
