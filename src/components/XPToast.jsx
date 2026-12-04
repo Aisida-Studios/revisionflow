@@ -45,6 +45,7 @@ export default function XPToast() {
       position: 'fixed',
       '--fixed-bottom-offset': '80px',
       right: 24,
+      maxWidth: 'calc(100vw - 48px)',
       zIndex: 9999,
       display: 'flex',
       flexDirection: 'column-reverse',
@@ -57,6 +58,7 @@ export default function XPToast() {
           style={{
             display: 'flex',
             alignItems: 'center',
+            flexWrap: 'wrap',
             gap: 7,
             padding: '9px 16px',
             borderRadius: 999,
@@ -70,14 +72,13 @@ export default function XPToast() {
               ? '0 4px 20px rgba(8,145,178,0.5)'
               : '0 4px 20px rgba(34,197,94,0.5)',
             animation: 'xpFloatUp 2.2s ease forwards',
-            whiteSpace: 'nowrap',
             userSelect: 'none',
           }}
         >
           {t.kind === 'freeze' ? (
             <>
               <Snowflake size={16} color="#fff" />
-              Streak freeze used
+              <span style={{ whiteSpace: 'nowrap' }}>Streak freeze used</span>
               <span style={{ fontWeight: 400, fontSize: '0.82rem', opacity: 0.85 }}>
                 · your {t.streak}-day streak is safe
               </span>
@@ -85,7 +86,7 @@ export default function XPToast() {
           ) : (
             <>
               <Zap size={16} color="#fff" fill="#fff" />
-              +{t.amount} XP
+              <span style={{ whiteSpace: 'nowrap' }}>+{t.amount} XP</span>
               {t.reason && (
                 <span style={{ fontWeight: 400, fontSize: '0.82rem', opacity: 0.85 }}>
                   · {t.reason}
