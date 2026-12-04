@@ -387,7 +387,7 @@ export default function TopicDetail() {
           <div className="topic-stat-label">Sub-topics</div>
         </div>
         <div className="card topic-stat-card">
-          <div className="topic-stat-val" style={{ color: 'var(--accent-light)' }}>{notes.length}</div>
+          <div className="topic-stat-val" style={{ color: 'var(--accent-text)' }}>{notes.length}</div>
           <div className="topic-stat-label">Notes</div>
         </div>
         <div className="card topic-stat-card">
