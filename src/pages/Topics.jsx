@@ -771,7 +771,7 @@ function TopicResourcesPanel({ subject, topicName, board, level }) {
   return (
     <div style={{ marginTop: 10, padding: '12px 14px', borderRadius: 16,
       background: 'var(--bg-card)', border: '2px solid var(--border)' }}>
-      <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent-light)',
+      <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent-text)',
         letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 8 }}>
         Resources for "{displayTopicName(topicName)}"
       </div>
@@ -855,7 +855,7 @@ function ResourcesPanel({ subject, allSubjects }) {
       {/* Subject-specific resources */}
       {resources.length > 0 && (
         <div style={{marginBottom:20}}>
-          <h4 style={{marginBottom:10,fontSize:'0.9rem',color:'var(--accent-light)'}}>
+          <h4 style={{marginBottom:10,fontSize:'0.9rem',color:'var(--accent-text)'}}>
             Best resources for {selSubj}
           </h4>
           <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(240px,1fr))',gap:10}}>
