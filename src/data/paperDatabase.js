@@ -2122,25 +2122,28 @@ export const PAST_PAPER_SOURCES = {
   Edexcel: {
     pastPapers:     'https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html',
     gradeBoundaries:'https://qualifications.pearson.com/en/support/support-topics/results-certification/grade-boundaries.html',
-    examTimetables: 'https://qualifications.pearson.com/en/support/support-topics/exams/examination-timetables.html',
+    examTimetables: 'https://qualifications.pearson.com/en/support/support-topics/exams/exam-timetables.html',
   },
   OCR: {
     pastPapers:     'https://www.ocr.org.uk/qualifications/past-paper-finder/',
     gradeBoundaries:'https://www.ocr.org.uk/qualifications/grade-boundaries/',
-    examTimetables: 'https://www.ocr.org.uk/administration/dates-and-timetables/',
+    examTimetables: 'https://www.ocr.org.uk/administration/key-dates-and-timetables/',
     note: 'OCR (Oxford Cambridge and RSA) was renamed "Cambridge OCR" in September 2025 — same board, same site, new name. Left as "OCR" here since that\'s still the board key used throughout this app\'s data files.',
   },
   WJEC: {
     pastPapers:     'https://www.wjec.co.uk/home/past-papers/',
-    gradeBoundaries:'https://www.wjec.co.uk/home/exam-administration/results-and-certification/grade-boundaries/',
-    examTimetables: 'https://www.wjec.co.uk/home/exam-administration/exam-timetables/',
+    // WJEC publishes grade boundaries as dated PDFs, so this is the stable landing page that lists them, not one PDF.
+    gradeBoundaries:'https://www.wjec.co.uk/ed/home/administration/results-grade-boundaries-and-prs/grade-boundaries/',
+    examTimetables: 'https://www.wjec.co.uk/ed/home/administration/key-dates-and-timetables/',
     eduqasPastPapers: 'https://www.eduqas.co.uk/home/past-papers-and-mark-schemes/',
     note: 'WJEC and Eduqas are the same organisation (WJEC = Welsh-medium/Wales-focused specs, Eduqas = the England-focused equivalent brand); this app treats them as one board internally. Most subjects students in England actually sit are Eduqas-branded — use eduqasPastPapers for those.',
   },
   CCEA: {
     pastPapersGCSE: 'https://ccea.org.uk/key-stage-4/gcse/past-papers-mark-schemes',
     pastPapersGCE:  'https://ccea.org.uk/post-16/gce/past-papers-mark-schemes',
-    examTimetables: 'https://ccea.org.uk/learning-hub/timetables',
+    // Like the past-paper finders, CCEA's timetables are separate GCSE and GCE pages: examTimetables is the GCSE page.
+    examTimetables: 'https://ccea.org.uk/key-stage-4/gcse/timetables',
+    examTimetablesGCE: 'https://ccea.org.uk/post-16/gce/timetables',
     note: 'CCEA has no single combined past-papers page — GCSE and GCE (AS/A-level) are separate finder tools. Use pastPapersGCE for both AS-Level and A-Level lookups.',
   },
 }
