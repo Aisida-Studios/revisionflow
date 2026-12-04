@@ -480,11 +480,11 @@ function ResourcesTab({ email }) {
           <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 12, lineHeight: 1.6 }}>
             One link per line, fields separated by <code>|</code>:<br />
             <code style={{ display: 'block', marginTop: 4, padding: '6px 10px', background: 'var(--bg-hover)', borderRadius: 6 }}>
-              Subject | keyword1,keyword2 | Link name | https://url.com | Site name (optional)
+              Subject | keyword1,keyword2 | Link name | https://example.com | Site name (optional)
             </code>
           </p>
           <textarea className="textarea" rows={8}
-            placeholder={'Mathematics | bidmas,order of operations | Corbett Maths — BIDMAS | https://corbettmaths.com/2013/06/08/order-of-operations/ | Corbett Maths\nBiology | photosynthesis | Cognito — Photosynthesis | https://www.cognitoedu.org/topics/photosynthesis-gcse | Cognito'}
+            placeholder={'Mathematics | bidmas,order of operations | Corbett Maths — BIDMAS | https://corbettmaths.com/2013/06/08/order-of-operations/ | Corbett Maths\nBiology | photosynthesis | Example Site — Photosynthesis | https://example.com/photosynthesis | Example Site'}
             value={bulkText} onChange={e => handleBulkChange(e.target.value)} />
 
           {bulkErrors.length > 0 && (
