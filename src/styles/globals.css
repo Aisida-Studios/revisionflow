@@ -50,6 +50,7 @@
   --danger:         #dc2626;
   --danger-pale:    #fee2e2;
   --danger-border:  #fca5a5;
+  --danger-text:    #b91c1c;   /* red TEXT: --danger is for fills and borders (about 3.8:1 on pale red), this is 5.1:1 or more on white and on pale red */
   --info:           #2563eb;
   --info-pale:      #dbeafe;
 
@@ -150,6 +151,7 @@
   --success-border: rgba(134,239,172,0.3);
   --warning-border: rgba(252,211,77,0.3);
   --danger-border:  rgba(252,165,165,0.3);
+  --danger-text:    #f87171;   /* red TEXT on the dark surfaces and their red tints: 5.4:1 or more */
 
   --shadow-xs: 0 1px 3px rgba(0,0,0,0.3);
   --shadow-sm: 0 2px 6px rgba(0,0,0,0.35);
@@ -394,7 +396,7 @@ code {
   text-transform: uppercase;
 }
 .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
-.form-error { font-size: 0.78rem; color: var(--danger); margin-top: 5px; font-weight: 600; }
+.form-error { font-size: 0.78rem; color: var(--danger-text); margin-top: 5px; font-weight: 600; }
 
 /* ── Badges — chunky pills (kept: project rule is pill-shaped, not bouncy-shadowed) ── */
 .badge {
@@ -410,7 +412,7 @@ code {
 .badge-accent { background: var(--accent-pale); color: var(--accent); border-color: var(--border-strong); }
 .badge-green  { background: var(--success-pale); color: var(--success); border-color: var(--success-border); }
 .badge-amber  { background: var(--warning-pale); color: var(--warning); border-color: var(--warning-border); }
-.badge-red    { background: var(--danger-pale); color: var(--danger); border-color: var(--danger-border); }
+.badge-red    { background: var(--danger-pale); color: var(--danger-text); border-color: var(--danger-border); }
 .badge-blue   { background: var(--info-pale); color: var(--info); border-color: rgba(37,99,235,0.3); }
 .badge-grey   { background: var(--bg-muted); color: var(--text-muted); border-color: var(--border); }
 .badge-gold   { background: var(--gold-pale); color: var(--gold); border-color: var(--gold-border); }
