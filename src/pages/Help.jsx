@@ -319,7 +319,7 @@ Give a clear, friendly answer specific to RevisionFlow. Be concise (2-4 sentence
       <div className="ap-page-head" style={{ marginBottom: 24 }}>
         <div>
           <h2 style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <HelpCircle size={22} color="var(--accent-light)" /> Help Centre
+            <HelpCircle size={22} color="var(--accent-text)" /> Help Centre
           </h2>
           <p className="ap-page-sub">Everything you need to know about RevisionFlow · Last updated November 2026</p>
         </div>
@@ -328,7 +328,7 @@ Give a clear, friendly answer specific to RevisionFlow. Be concise (2-4 sentence
       {/* AI assistant */}
       <div className="card accent-card" style={{ padding: 20, marginBottom: 24 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-          <Zap size={16} color="var(--accent-light)" />
+          <Zap size={16} color="var(--accent-text)" />
           <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>Ask AI anything about RevisionFlow</span>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
@@ -345,7 +345,7 @@ Give a clear, friendly answer specific to RevisionFlow. Be concise (2-4 sentence
         </div>
         {(loading || answer) && (
           <div style={{ marginTop: 14, padding: '12px 16px', background: 'var(--bg-surface)', border: '1.5px solid var(--border)', borderRadius: 'var(--r-md)', fontSize: '0.88rem', lineHeight: 1.7 }}>
-            <div style={{ fontWeight: 700, marginBottom: 4, color: 'var(--accent-light)', fontSize: '0.78rem' }}>RevisionFlow Assistant</div>
+            <div style={{ fontWeight: 700, marginBottom: 4, color: 'var(--accent-text)', fontSize: '0.78rem' }}>RevisionFlow Assistant</div>
             {loading
               ? <span className="ap-typing-dots"><span /><span /><span /></span>
               : <RichText text={answer} style={{ color: 'var(--text-secondary)' }} />
@@ -439,7 +439,7 @@ Give a clear, friendly answer specific to RevisionFlow. Be concise (2-4 sentence
       {/* XP quick reference */}
       <div className="card" style={{ marginBottom: 24 }}>
         <h4 className="card-eyebrow" style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-          <Zap size={16} color="var(--accent-light)" /> XP Quick Reference
+          <Zap size={16} color="var(--accent-text)" /> XP Quick Reference
         </h4>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 8 }}>
           {[
@@ -459,7 +459,7 @@ Give a clear, friendly answer specific to RevisionFlow. Be concise (2-4 sentence
           ].map(r => (
             <div key={r.action} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '6px 10px', background: 'var(--bg-hover)', borderRadius: 'var(--r-sm)' }}>
               <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', minWidth: 0 }}>{r.action}</span>
-              <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--accent-light)', minWidth: 0, textAlign: 'right' }}>{r.xp}</span>
+              <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--accent-text)', minWidth: 0, textAlign: 'right' }}>{r.xp}</span>
             </div>
           ))}
         </div>
@@ -469,7 +469,7 @@ Give a clear, friendly answer specific to RevisionFlow. Be concise (2-4 sentence
       <div className="card" style={{ textAlign: 'center', padding: '24px 16px' }}>
         <h4 style={{ marginBottom: 6 }}>Still need help?</h4>
         <p style={{ fontSize: '0.85rem', marginBottom: 4 }}>
-          Contact us at <strong style={{ color: 'var(--accent-light)' }}>admin@revisionflow.co.uk</strong>
+          Contact us at <strong style={{ color: 'var(--accent-text)' }}>admin@revisionflow.co.uk</strong>
         </p>
         <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>We usually respond within 24 hours</p>
       </div>
