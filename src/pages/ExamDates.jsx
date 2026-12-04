@@ -225,7 +225,7 @@ export default function ExamDates() {
                 <div style={{display:'flex',alignItems:'center',gap:10}}>
                   <div style={{textAlign:'center',minWidth:44}}>
                     <div style={{fontSize:'1.5rem',fontWeight:800,lineHeight:1,
-                      color:urgency==='urgent'?'var(--danger)':urgency==='soon'?'var(--warning)':'var(--accent-light)'}}>
+                      color:urgency==='urgent'?'var(--danger)':urgency==='soon'?'var(--warning)':'var(--accent-text)'}}>
                       {isDone ? '✓' : days}
                     </div>
                     <div style={{fontSize:'0.68rem',color:'var(--text-muted)',marginTop:1}}>
@@ -363,7 +363,7 @@ function FillAllModal({ subjects, qual, onClose, onConfirm }) {
       <div className="modal" style={{maxWidth:640,maxHeight:'90vh',overflowY:'auto'}} onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <span className="modal-title" style={{display:'flex',alignItems:'center',gap:8}}>
-            <Zap size={16} color="var(--accent-light)"/> Fill all exam dates
+            <Zap size={16} color="var(--accent-text)"/> Fill all exam dates
           </span>
           <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Close" style={{minWidth:44}}><X size={18}/></button>
         </div>
