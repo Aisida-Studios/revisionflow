@@ -9,7 +9,7 @@ import { BadgeProvider } from './context/BadgeContext'
 import { usePushNotifications } from './hooks/usePushNotifications'
 import { AppProvider } from './context/AppContext'
 import { TimerProvider } from './context/TimerContext'
-import { PriorityProvider } from './context/PriorityContext'
+import useVersionCheck from './hooks/useVersionCheck'
 import Layout from './components/Layout'
 import LoadingScreen from './components/LoadingScreen'
 import { Toaster } from 'react-hot-toast'
@@ -186,6 +186,13 @@ function PageLoader() {
   )
 }
 
+// Looks quietly for a newer deploy when the app returns to the foreground and loads it at a safe moment (utils/versionCheck.js).
+// It has to sit inside the router (route changes) and the timer provider (never reload over a running timer).
+function VersionWatcher() {
+  useVersionCheck()
+  return null
+}
+
 // ── App ───────────────────────────────────────────────────────────────────────
 export default function App() {
   return (
@@ -194,7 +201,6 @@ export default function App() {
         <BadgeProvider>
         <AppProvider>
           <TimerProvider>
-            <PriorityProvider>
               <BrowserRouter>
                 <Suspense fallback={<PageLoader />}>
                   <Routes>
@@ -253,11 +259,11 @@ export default function App() {
                 <GlobalFriendRequest />
                 <GlobalLevelUp />
                 <GlobalOnboardingRecap />
+                <VersionWatcher />
               </BrowserRouter>
             <Toaster position="top-right" toastOptions={{ duration: 4000, style: { background: 'var(--bg-surface)', color: 'var(--text-primary)', border: '1px solid var(--border)' } }} />
             <XPToast />
             <GlobalStreakCelebration />
-            </PriorityProvider>
           </TimerProvider>
         </AppProvider>
         </BadgeProvider>
