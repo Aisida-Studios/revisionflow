@@ -272,6 +272,7 @@ export default function Help() {
   const { profile } = useAuth()
   usePageMeta({ title: 'Help centre | RevisionFlow' })
   const [question, setQuestion] = useState('')
+  const [showAllChips, setShowAllChips] = useState(false)
   const [answer,   setAnswer]   = useState('')
   const [loading,  setLoading]  = useState(false)
   const [openFaq,  setOpenFaq]  = useState(null)
@@ -331,9 +332,10 @@ Give a clear, friendly answer specific to RevisionFlow. Be concise (2-4 sentence
           <Zap size={16} color="var(--accent-text)" />
           <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>Ask AI anything about RevisionFlow</span>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           <input
             className="input"
+            style={{ flex: '1 1 180px', minWidth: 0 }}
             value={question}
             onChange={e => setQuestion(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && ask()}
@@ -353,11 +355,16 @@ Give a clear, friendly answer specific to RevisionFlow. Be concise (2-4 sentence
           </div>
         )}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-          {QUICK_QUESTIONS.map(q => (
+          {(showAllChips ? QUICK_QUESTIONS : QUICK_QUESTIONS.slice(0, 6)).map(q => (
             <button key={q} onClick={() => ask(q)} className="ap-chat-chip hp-touch">
               {q}
             </button>
           ))}
+          {QUICK_QUESTIONS.length > 6 && (
+            <button type="button" onClick={() => setShowAllChips(v => !v)} className="ap-chat-chip hp-touch" aria-expanded={showAllChips}>
+              {showAllChips ? 'Show fewer questions' : 'More questions'}
+            </button>
+          )}
         </div>
       </div>
 
