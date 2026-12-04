@@ -443,7 +443,7 @@ export default function Onboarding() {
 
               {/* Add form */}
               <div style={{ background:'var(--bg-surface)', padding:14, borderRadius:12, border:'1px solid var(--border)' }}>
-                <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:8, marginBottom:8 }}>
+                <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(150px, 1fr))', gap:8, marginBottom:8 }}>
                   <div>
                     <label className="label">Exam board</label>
                     <select className="select" value={canonicalBoard(newSubj.board)} onChange={e => onBoard(e.target.value)}>
