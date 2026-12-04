@@ -35,6 +35,7 @@ const PRO_FEATURES = [
   { label: '15 essay feedback requests per day', highlight: false },
   { label: '25 photo scans per day', highlight: false },
   { label: '3 streak freezes per week', highlight: false },
+  { label: 'Exclusive Neon and Minimal themes and the Robot and Gem profile icons', highlight: false },
   { label: 'Everything in the free plan', highlight: false },
   { label: 'Cancel any time', highlight: false },
   { label: 'Supports independent development', highlight: false },
