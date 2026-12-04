@@ -35,19 +35,18 @@ import { usePageMeta } from '../utils/pageMeta'
 const SUBJECT_RESOURCES = {
   'Mathematics': [
     { name:'Corbettmaths', url:'https://corbettmaths.com', desc:'Videos and practice questions for every GCSE maths topic' },
-    { name:'Maths Genie', url:'https://www.mathsgenie.co.uk', desc:'Past papers, grade boundaries, and topic-specific questions' },
-    { name:'Dr Frost Maths', url:'https://www.drfrostmaths.com', desc:'Full GCSE and A-Level practice with worked solutions' },
+    { name:'Maths Genie', url:'https://mathsgenie.co.uk/', desc:'Past papers, grade boundaries, and topic-specific questions' },
+    { name:'Dr Frost Maths', url:'https://www.drfrost.org/', desc:'Full GCSE and A-Level practice with worked solutions' },
     { name:'Desmos Graphing Calculator', url:'https://www.desmos.com/calculator', desc:'Free online graphing tool — essential for visualising functions' },
   ],
   'Further Mathematics': [
-    { name:'Maths Genie A-Level', url:'https://www.mathsgenie.co.uk/newalevel.php', desc:'A-Level and Further Maths resources' },
-    { name:'Dr Frost Maths', url:'https://www.drfrostmaths.com', desc:'Further Maths topic-by-topic practice' },
+    { name:'Maths Genie A-Level', url:'https://mathsgenie.co.uk/a-level/maths', desc:'A-Level and Further Maths resources' },
+    { name:'Dr Frost Maths', url:'https://www.drfrost.org/', desc:'Further Maths topic-by-topic practice' },
     { name:'Physics & Maths Tutor', url:'https://www.physicsandmathstutor.com/maths-revision/', desc:'A-Level Maths and Further Maths revision' },
   ],
   'Biology': [
     { name:'Cognito (YouTube)', url:'https://www.youtube.com/@CognitoEdu', desc:'Clear, concise GCSE and A-Level Biology videos' },
     { name:'Save My Exams — Biology', url:'https://www.savemyexams.com/gcse/biology/', desc:'Topic notes, flashcards and past paper questions' },
-    { name:'BBC Bitesize Biology', url:'https://www.bbc.co.uk/bitesize/examspecs/zpgwxyc', desc:'AQA GCSE Biology revision with quizzes' },
     { name:'FreeScienceLessons', url:'https://www.youtube.com/@Freesciencelessons', desc:'Comprehensive GCSE Biology YouTube series' },
   ],
   'Chemistry': [
@@ -60,7 +59,7 @@ const SUBJECT_RESOURCES = {
     { name:'Physics & Maths Tutor', url:'https://www.physicsandmathstutor.com/physics-revision/', desc:'A-Level Physics topic notes, past papers and mark schemes' },
     { name:'Cognito (YouTube)', url:'https://www.youtube.com/@CognitoEdu', desc:'GCSE and A-Level Physics videos' },
     { name:'Save My Exams — Physics', url:'https://www.savemyexams.com/gcse/physics/', desc:'Physics revision notes and practice questions' },
-    { name:'Isaac Physics', url:'https://isaacphysics.org', desc:'Free A-Level Physics problems and hints — excellent for deep practice' },
+    { name:'Isaac Physics', url:'https://isaacscience.org', desc:'Free A-Level Physics problems and hints — excellent for deep practice' },
   ],
   'Combined Science': [
     { name:'FreeScienceLessons', url:'https://www.youtube.com/@Freesciencelessons', desc:'Full GCSE Combined Science (Trilogy/Synergy) video series' },
@@ -70,7 +69,7 @@ const SUBJECT_RESOURCES = {
   'English Language': [
     { name:'Mr Bruff (YouTube)', url:'https://www.youtube.com/@mrbruff', desc:'GCSE English Language and Literature — one of the best YouTube channels' },
     { name:'BBC Bitesize English Language', url:'https://www.bbc.co.uk/bitesize/subjects/zr9d7ty', desc:'GCSE English Language revision guides' },
-    { name:'AQA English Language Resources', url:'https://www.aqa.org.uk/subjects/english/gcse/english-language-8700', desc:'Official AQA spec, sample papers and mark schemes' },
+    { name:'AQA English Language Resources', url:'https://www.aqa.org.uk/subjects/english/gcse/english-8700/specification', desc:'Official AQA spec, sample papers and mark schemes' },
   ],
   'English Literature': [
     { name:'Mr Bruff (YouTube)', url:'https://www.youtube.com/@mrbruff', desc:'Set text analysis videos for all major GCSE set texts' },
@@ -80,7 +79,7 @@ const SUBJECT_RESOURCES = {
   ],
   'History': [
     { name:'Seneca Learning — History', url:'https://app.senecalearning.com', desc:'Free adaptive learning for GCSE and A-Level History' },
-    { name:'BBC Bitesize History', url:'https://www.bbc.co.uk/bitesize/subjects/zk26n39', desc:'GCSE History topic guides and quizzes' },
+    { name:'BBC Bitesize GCSE (all subjects)', url:'https://www.bbc.co.uk/bitesize/levels/z98jmp3', desc:'Pick History from the GCSE subject list for topic guides and quizzes' },
     { name:'Mr Allsop History (YouTube)', url:'https://www.youtube.com/@MrAllsopHistory', desc:'Excellent GCSE and A-Level History videos' },
     { name:'Save My Exams — History', url:'https://www.savemyexams.com/gcse/history/', desc:'Topic notes and questions for all major exam boards' },
   ],
@@ -97,25 +96,25 @@ const SUBJECT_RESOURCES = {
     { name:'CS Field Guide', url:'https://www.csfieldguide.org.nz', desc:'Free interactive CS concepts — excellent for algorithms and data structures' },
   ],
   'Business Studies': [
-    { name:'Tutor2u Business', url:'https://www.tutor2u.net/business', desc:'Free GCSE and A-Level Business revision notes, flashcards, essays' },
+    { name:'Tutor2u Business', url:'https://www.tutor2u.net/free/business', desc:'Free GCSE and A-Level Business revision notes, flashcards, essays' },
     { name:'BBC Bitesize Business', url:'https://www.bbc.co.uk/bitesize/subjects/zpsvr82', desc:'GCSE Business Studies topic guides' },
-    { name:'Business Studies Online (YouTube)', url:'https://www.youtube.com/@BusinessStudiesOnline', desc:'GCSE and A-Level Business YouTube videos' },
+    { name:'Business revision videos (YouTube search)', url:'https://www.youtube.com/results?search_query=GCSE+A-Level+Business+revision', desc:'Search results for GCSE and A-Level Business videos' },
   ],
   'Economics': [
-    { name:'Tutor2u Economics', url:'https://www.tutor2u.net/economics', desc:'Comprehensive A-Level and GCSE Economics revision' },
+    { name:'Tutor2u Economics', url:'https://www.tutor2u.net/free/economics', desc:'Comprehensive A-Level and GCSE Economics revision' },
     { name:'Econplusdal (YouTube)', url:'https://www.youtube.com/@econplusdal', desc:'A-Level Economics — one of the best YouTube channels' },
     { name:'Economics Explained (YouTube)', url:'https://www.youtube.com/@EconomicsExplained', desc:'Real-world examples that make economics concepts stick' },
   ],
   'Psychology': [
-    { name:'PsychLogic (YouTube)', url:'https://www.youtube.com/@PsychLogicUK', desc:'A-Level Psychology videos covering all major topics' },
+    { name:'Psychology revision videos (YouTube search)', url:'https://www.youtube.com/results?search_query=A-Level+Psychology+revision', desc:'Search results for A-Level Psychology videos' },
     { name:'Simply Psychology', url:'https://www.simplypsychology.org', desc:'Free psychology study guides and research summaries' },
     { name:'Save My Exams — Psychology', url:'https://www.savemyexams.com/a-level/psychology/', desc:'AQA A-Level Psychology revision notes and questions' },
-    { name:'Tutor2u Psychology', url:'https://www.tutor2u.net/psychology', desc:'Revision notes, flashcards and model answers' },
+    { name:'Tutor2u Psychology', url:'https://www.tutor2u.net/teaching/psychology', desc:'Revision notes, flashcards and model answers' },
   ],
   'Sociology': [
-    { name:'Tutor2u Sociology', url:'https://www.tutor2u.net/sociology', desc:'A-Level Sociology revision notes and topic summaries' },
+    { name:'Tutor2u Sociology', url:'https://www.tutor2u.net/teaching/sociology', desc:'A-Level Sociology revision notes and topic summaries' },
     { name:'ReviseSociology', url:'https://revisesociology.com', desc:'Detailed A-Level Sociology notes across all topics' },
-    { name:'Sociology Live (YouTube)', url:'https://www.youtube.com/@SociologyLive', desc:'A-Level Sociology video revision' },
+    { name:'Sociology revision videos (YouTube search)', url:'https://www.youtube.com/results?search_query=A-Level+Sociology+revision', desc:'Search results for A-Level Sociology videos' },
   ],
   'French': [
     { name:'BBC Languages French', url:'https://www.bbc.co.uk/languages/french/', desc:'Grammar guides, vocabulary and listening practice' },
@@ -127,27 +126,26 @@ const SUBJECT_RESOURCES = {
     { name:'BBC Languages German', url:'https://www.bbc.co.uk/languages/german/', desc:'Grammar and vocabulary resources' },
     { name:'LanguageTransfer German', url:'https://www.languagetransfer.org/german', desc:'Free audio course for building grammar intuition' },
     { name:'Deutsch lernen (YouTube — Easy German)', url:'https://www.youtube.com/@EasyGerman', desc:'Real conversational German with subtitles' },
-    { name:'Deutsche Welle', url:'https://www.dw.com/en/learn-german/s-2469', desc:'Free structured German courses at all levels' },
+    { name:'Deutsche Welle', url:'https://learngerman.dw.com/en/learn-german/s-9528', desc:'Free structured German courses at all levels' },
   ],
   'Spanish': [
     { name:'BBC Languages Spanish', url:'https://www.bbc.co.uk/languages/spanish/', desc:'Grammar and vocabulary revision' },
-    { name:'LanguageTransfer Spanish', url:'https://www.languagetransfer.org/spanish', desc:'The best free beginner Spanish audio course' },
-    { name:'Notes in Spanish (YouTube)', url:'https://www.youtube.com/@notesinspanish', desc:'Real conversational Spanish at multiple levels' },
+    { name:'Spanish revision videos (YouTube search)', url:'https://www.youtube.com/results?search_query=GCSE+Spanish+revision', desc:'Search results for GCSE Spanish videos' },
     { name:'Lingolia Spanish', url:'https://espanol.lingolia.com/en/', desc:'Clear explanations of Spanish grammar rules' },
   ],
   'Religious Studies': [
-    { name:'BBC Bitesize RS', url:'https://www.bbc.co.uk/bitesize/subjects/z7hs34j', desc:'GCSE Religious Studies revision guides' },
-    { name:'RS Revision (YouTube)', url:'https://www.youtube.com/@RSRevision', desc:'GCSE and A-Level RS topic videos' },
-    { name:'Tutor2u RE', url:'https://www.tutor2u.net/religious-studies', desc:'A-Level Religious Studies notes and resources' },
+    { name:'BBC Bitesize GCSE (all subjects)', url:'https://www.bbc.co.uk/bitesize/levels/z98jmp3', desc:'Pick Religious Studies from the GCSE subject list for revision guides' },
+    { name:'Religious Studies revision videos (YouTube search)', url:'https://www.youtube.com/results?search_query=GCSE+A-Level+Religious+Studies+revision', desc:'Search results for GCSE and A-Level RS videos' },
+    { name:'Save My Exams — Religious Studies', url:'https://www.savemyexams.com/gcse/religious-studies/aqa/a/18/revision-notes/', desc:'AQA GCSE Religious Studies A revision notes' },
   ],
   'Law': [
     { name:"Law Teacher", url:'https://www.lawteacher.net', desc:'Free law essays, notes and problem question guides' },
-    { name:'Tutor2u Law', url:'https://www.tutor2u.net/law', desc:'A-Level Law revision notes and exam technique guides' },
+    { name:'Tutor2u Law', url:'https://www.tutor2u.net/teaching/law', desc:'A-Level Law revision notes and exam technique guides' },
     { name:'E-Law Resources', url:'https://e-lawresources.co.uk', desc:'OCR and AQA A-Level Law case summaries and topic guides' },
   ],
   'Media Studies': [
     { name:'BBC Bitesize Media Studies', url:'https://www.bbc.co.uk/bitesize/subjects/ztnygk7', desc:'GCSE Media Studies revision guides' },
-    { name:'Media Studies Tutor (YouTube)', url:'https://www.youtube.com/@MediaStudiesTutor', desc:'GCSE and A-Level Media Studies revision videos' },
+    { name:'Media Studies revision videos (YouTube search)', url:'https://www.youtube.com/results?search_query=GCSE+A-Level+Media+Studies+revision', desc:'Search results for GCSE and A-Level Media Studies videos' },
   ],
 }
 
@@ -839,9 +837,9 @@ function ResourcesPanel({ subject, allSubjects }) {
     { name:'BBC Bitesize', url:'https://www.bbc.co.uk/bitesize/levels/z98jmp3', desc:'Free GCSE revision across all subjects with quizzes and interactive content.' },
     { name:'Khan Academy', url:'https://www.khanacademy.org', desc:'Free video lessons and practice exercises for maths, sciences and more — especially good for filling in gaps.' },
     { name:'Quizlet', url:'https://quizlet.com', desc:'Create or use pre-made flashcard sets for any subject — good for definitions and vocabulary.' },
-    { name:'Past Papers — AQA', url:'https://www.aqa.org.uk/past-papers', desc:'Official AQA past papers and mark schemes, free to download.' },
+    { name:'Past Papers — AQA', url:'https://www.aqa.org.uk/past-papers-and-mark-schemes-finder', desc:'Official AQA past papers and mark schemes, free to download.' },
     { name:'Past Papers — Edexcel', url:'https://qualifications.pearson.com/en/support/support-topics/exams/past-papers.html', desc:'Official Pearson/Edexcel past papers.' },
-    { name:'Past Papers — OCR', url:'https://www.ocr.org.uk/administration/support-and-tools/past-papers-finder/', desc:'Official OCR past papers and mark schemes.' },
+    { name:'Past Papers — OCR', url:'https://www.ocr.org.uk/qualifications/past-paper-finder/', desc:'Official OCR past papers and mark schemes.' },
   ]
 
   return (
