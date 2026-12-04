@@ -40,7 +40,7 @@
   gap: 16px;
   flex-wrap: wrap;
 }
-.lp-logo { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.lp-logo { display: flex; align-items: center; gap: 10px; flex-shrink: 0; min-height: 44px; }
 .lp-logo-mark {
   width: 34px;
   height: 34px;
@@ -59,7 +59,7 @@
 .lp-nav-links a:hover { color: var(--accent); }
 
 .lp-nav-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.lp-nav-signin { font-size: 0.86rem; font-weight: 700; color: var(--text-secondary); padding: 9px 12px; border-radius: var(--r-md); }
+.lp-nav-signin { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.86rem; font-weight: 700; color: var(--text-secondary); padding: 9px 12px; border-radius: var(--r-md); }
 .lp-nav-signin:hover { color: var(--accent); background: var(--bg-hover); }
 
 .lp-nav-menu-btn { display: none; }
@@ -67,6 +67,7 @@
 @media (max-width: 900px) { .lp-nav-links { display: none; } .lp-nav-menu-btn { display: inline-flex; } }
 @media (max-width: 480px) { .lp-nav-inner { padding: 12px 16px; gap: 8px; } }
 @media (max-width: 360px) { .lp-logo-word { font-size: 1rem; } .lp-nav-signin { padding: 9px 8px; } }
+.lp-page .btn-sm { min-height: 44px; }
 
 /* Mobile menu — a normal-flow panel inside the sticky nav (not an overlay),
    so opening it simply grows the sticky header's height instead of needing
@@ -128,7 +129,7 @@
 
 .lp-hero-cta { display: flex; flex-direction: column; align-items: flex-start; }
 @media (max-width: 900px) { .lp-hero-cta { align-items: center; } }
-.lp-hero-microcopy { margin-top: 12px; font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+.lp-hero-microcopy { margin-top: 12px; font-size: 0.82rem; color: var(--text-secondary); font-weight: 600; }
 
 /* Product-preview card: matches the "next session" card pattern from the
    approved reference mockups — a real coded illustration (not a lucide icon,
@@ -143,11 +144,11 @@
   box-shadow: var(--shadow-md);
   padding: 24px;
 }
-.lp-preview-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 16px; }
+.lp-preview-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 16px; }
 .lp-preview-body { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
 .lp-preview-subject { font-weight: 800; font-size: 1.15rem; color: var(--text-primary); margin-bottom: 3px; }
 .lp-preview-topic { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 10px; }
-.lp-preview-meta { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+.lp-preview-meta { font-size: 0.78rem; color: var(--text-secondary); font-weight: 600; }
 
 /* Shared thin progress-bar mini-component, used by the Answer Marker feature
    mockup below. */
@@ -171,7 +172,7 @@
 }
 .lp-stat { text-align: center; min-width: 0; }
 .lp-stat-value { font-size: 1.5rem; font-weight: 800; color: var(--accent-text); line-height: 1.15; }
-.lp-stat-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+.lp-stat-label { font-size: 0.72rem; color: var(--text-secondary); margin-top: 2px; }
 
 /* ── Features: three tiers, not one repeated grid ────────────────────── */
 .lp-features-head { text-align: center; max-width: 520px; margin: 0 auto 40px; }
@@ -205,13 +206,13 @@
 .lp-feature-hero p { color: var(--text-secondary); line-height: 1.7; font-size: 0.92rem; }
 
 .lp-feature-hero-visual { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 20px; }
-.lp-mock-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+.lp-mock-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 12px; }
 .lp-mock-score { display: flex; align-items: baseline; gap: 6px; margin-bottom: 16px; }
 .lp-mock-score-num { font-size: 2.1rem; font-weight: 800; color: var(--accent-text); line-height: 1; }
-.lp-mock-score-total { font-size: 0.98rem; color: var(--text-muted); font-weight: 600; }
+.lp-mock-score-total { font-size: 0.98rem; color: var(--text-secondary); font-weight: 600; }
 .lp-mock-bars { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
-.lp-mock-bar-row { display: grid; grid-template-columns: 30px 1fr 28px; align-items: center; gap: 8px; font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
-.lp-mock-note { font-size: 0.75rem; color: var(--text-muted); padding-top: 12px; border-top: 1px solid var(--border); line-height: 1.5; }
+.lp-mock-bar-row { display: grid; grid-template-columns: 30px 1fr 28px; align-items: center; gap: 8px; font-size: 0.72rem; color: var(--text-secondary); font-weight: 700; }
+.lp-mock-note { font-size: 0.75rem; color: var(--text-secondary); padding-top: 12px; border-top: 1px solid var(--border); line-height: 1.5; }
 
 /* Tier 2 — 3-column grid of "major" features (reuses global .card / .grid-3) */
 .lp-feature-card { display: flex; flex-direction: column; gap: 10px; }
@@ -246,7 +247,7 @@
 @media (max-width: 640px) { .lp-avatar { margin: 0 auto 14px; } }
 
 .lp-about-name { font-weight: 700; font-size: 1.02rem; margin-bottom: 3px; }
-.lp-about-role { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 16px; }
+.lp-about-role { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 16px; }
 .lp-about-badges { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 @media (max-width: 640px) { .lp-about-badges { align-items: center; } }
 
@@ -268,7 +269,7 @@
 .lp-trust-inner { max-width: 900px; margin: 0 auto; }
 .lp-trust-head { text-align: center; margin-bottom: 8px; }
 .lp-trust-head p { max-width: 560px; margin: 8px auto 0; }
-.lp-trust-foot { text-align: center; font-size: 0.82rem; color: var(--text-muted); margin-top: 8px; }
+.lp-trust-foot { text-align: center; font-size: 0.82rem; color: var(--text-secondary); margin-top: 8px; }
 @media (max-width: 640px) { .lp-trust-section { padding: 40px 20px; } }
 
 /* ── Final CTA band ──────────────────────────────────────────────────── */
@@ -284,9 +285,9 @@
 .lp-footer-inner { max-width: 1200px; margin: 0 auto; padding: 32px 24px 28px; }
 .lp-footer-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
 .lp-footer-links { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
-.lp-footer-links a { font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; }
+.lp-footer-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; }
 .lp-footer-links a:hover { color: var(--accent); }
-.lp-footer-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.78rem; color: var(--text-muted); }
+.lp-footer-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.78rem; color: var(--text-secondary); }
 @media (max-width: 480px) {
   .lp-footer-inner { padding: 24px 20px 20px; }
   .lp-footer-top { justify-content: center; text-align: center; }
