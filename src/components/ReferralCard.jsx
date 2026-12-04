@@ -11,11 +11,13 @@ export default function ReferralCard() {
   const { user, profile } = useAuth()
   const [copied, setCopied] = useState(false)
   const [qrDataUrl, setQrDataUrl] = useState('')
+  const [qrFailed, setQrFailed] = useState(false)
   const referralUrl = user ? getReferralUrl(user.uid) : ''
 
   // Generate QR code using a free API (no library needed)
   useEffect(() => {
     if (!referralUrl) return
+    setQrFailed(false)
     const encoded = encodeURIComponent(referralUrl)
     setQrDataUrl(`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encoded}&bgcolor=ffffff&color=14532d&margin=4`)
   }, [referralUrl])
@@ -80,11 +82,12 @@ export default function ReferralCard() {
         </div>
 
         {/* Right: QR code */}
-        {qrDataUrl && (
+        {qrDataUrl && !qrFailed && (
           <div style={{ textAlign: 'center' }}>
             <img
               src={qrDataUrl}
               alt="QR code for referral link"
+              onError={() => setQrFailed(true)}
               width={100}
               height={100}
               style={{ borderRadius: 8, border: '1px solid var(--border)' }}
