@@ -14,8 +14,8 @@
 //             Physics & Maths Tutor, keyed `${subject}|${board}|${level}`.
 //   TIER 2b — SUBJECT_HUBS: one stable index page per subject, shown alongside Tier 2a (or on
 //             its own when no board + level page exists).
-//   TIER 3  — Google site-search (`site:domain query`): works for any topic name because no
-//             URL structure is guessed.
+//   TIER 3  — A YouTube search for the topic, then Google site-searches (`site:domain query`):
+//             work for any topic name because no URL structure is guessed.
 //
 // URL check, November 2026 (every page was fetched live, none recalled from memory):
 //   - Opened directly and loaded as the page the link name describes: every Tier 1 page and
@@ -27,8 +27,9 @@
 //     confirmed from search results showing the page titles. Every other Save My Exams course
 //     page is a link in that site's own navigation menus (read from its GCSE Biology page); it
 //     was not opened one by one.
-//   - NOT checked: the four BBC Bitesize pages in SUBJECT_HUBS (bbc.co.uk could not be opened by
-//     the tools used for this check).
+//   - BBC Bitesize pages could not be opened by the tools used for this check. The BBC links kept
+//     here loaded in the link-check script run of 3 December 2026 (tools/check-links.mjs) with a
+//     page title matching the subject; the ones that returned 404, or a wrong level, were replaced.
 // Sites restructure and slugs change, so re-run this check each exam year.
 //
 // resolveTopicResources() below returns the best available tier for a topic.
@@ -152,7 +153,7 @@ const BOARD_LEVEL_HUBS = {
   'English Literature|Edexcel|GCSE': [{ name: 'Save My Exams — Edexcel GCSE English Literature', url: 'https://www.savemyexams.com/gcse/english-literature/edexcel/17/revision-notes/', site: 'Save My Exams' }],
   'Food Preparation & Nutrition|AQA|GCSE': [{ name: 'Save My Exams — AQA GCSE Food Preparation & Nutrition', url: 'https://www.savemyexams.com/gcse/food-and-nutrition/aqa/food-preparation-and-nutrition/16/revision-notes/', site: 'Save My Exams' }],
   'French|AQA|GCSE': [{ name: 'Save My Exams — AQA GCSE French', url: 'https://www.savemyexams.com/gcse/french/aqa/24/revision-notes/', site: 'Save My Exams' }],
-  'French|Edexcel|GCSE': [{ name: 'Save My Exams — Edexcel GCSE French', url: 'https://www.savemyexams.com/gcse/french/edexcel/', site: 'Save My Exams' }],
+  'French|Edexcel|GCSE': [{ name: 'Save My Exams — Edexcel GCSE French', url: 'https://www.savemyexams.com/gcse/french/edexcel/24/', site: 'Save My Exams' }],
   'Further Mathematics|AQA|A-Level': [{ name: 'Save My Exams — AQA A-Level Further Mathematics', url: 'https://www.savemyexams.com/a-level/further-maths/aqa/', site: 'Save My Exams' }, { name: 'Physics & Maths Tutor — A-Level Further Maths Core Pure', url: 'https://www.physicsandmathstutor.com/maths-revision/further-core-pure/', site: 'Physics & Maths Tutor' }],
   'Further Mathematics|AQA|GCSE': [{ name: 'Save My Exams — AQA GCSE Further Mathematics', url: 'https://www.savemyexams.com/gcse/further-maths/aqa/20/revision-notes/', site: 'Save My Exams' }],
   'Further Mathematics|Edexcel|A-Level': [{ name: 'Physics & Maths Tutor — A-Level Further Maths Core Pure', url: 'https://www.physicsandmathstutor.com/maths-revision/further-core-pure/', site: 'Physics & Maths Tutor' }],
@@ -170,7 +171,7 @@ const BOARD_LEVEL_HUBS = {
   'Mathematics|AQA|GCSE': [{ name: 'Save My Exams — AQA GCSE Mathematics (Higher tier)', url: 'https://www.savemyexams.com/gcse/maths/aqa/22/higher/revision-notes/', site: 'Save My Exams' }, { name: 'Physics & Maths Tutor — AQA GCSE Mathematics questions by topic', url: 'https://www.physicsandmathstutor.com/maths-revision/gcse-questions-aqa/', site: 'Physics & Maths Tutor' }],
   'Mathematics|Edexcel|GCSE': [{ name: 'Save My Exams — Edexcel GCSE Mathematics (Higher tier)', url: 'https://www.savemyexams.com/gcse/maths/edexcel/22/higher/revision-notes/', site: 'Save My Exams' }],
   'Mathematics|OCR|GCSE': [{ name: 'Save My Exams — OCR GCSE Mathematics (Higher tier)', url: 'https://www.savemyexams.com/gcse/maths/ocr/22/higher/revision-notes/', site: 'Save My Exams' }],
-  'Media Studies|AQA|GCSE': [{ name: 'Save My Exams — AQA GCSE Media Studies', url: 'https://www.savemyexams.com/gcse/media-studies/aqa/', site: 'Save My Exams' }],
+  'Media Studies|AQA|GCSE': [{ name: 'Save My Exams — AQA GCSE Media Studies', url: 'https://www.savemyexams.com/gcse/media-studies/aqa/17/', site: 'Save My Exams' }],
   'Music|AQA|GCSE': [{ name: 'Save My Exams — AQA GCSE Music', url: 'https://www.savemyexams.com/gcse/music/aqa/', site: 'Save My Exams' }],
   'Physical Education|AQA|GCSE': [{ name: 'Save My Exams — AQA GCSE Physical Education', url: 'https://www.savemyexams.com/gcse/physical-education/aqa/16/revision-notes/', site: 'Save My Exams' }],
   'Physical Education|Edexcel|GCSE': [{ name: 'Save My Exams — Edexcel GCSE Physical Education', url: 'https://www.savemyexams.com/gcse/physical-education/edexcel/', site: 'Save My Exams' }],
@@ -198,14 +199,14 @@ const BOARD_LEVEL_HUBS = {
 export const SUBJECT_HUBS = {
   'Mathematics':         [{ name: 'Corbett Maths — Full Topic List', url: 'https://corbettmaths.com/contents/', site: 'Corbett Maths' }, { name: 'PMT — Maths Revision', url: 'https://www.physicsandmathstutor.com/maths-revision/', site: 'Physics & Maths Tutor' }],
   'Further Mathematics': [{ name: 'Dr Frost Maths', url: 'https://www.drfrost.org/', site: 'Dr Frost Maths' }],
-  'Biology':             [{ name: 'Cognito — GCSE Biology', url: 'https://go.cognitoedu.org/biology', site: 'Cognito' }, { name: 'Save My Exams — GCSE Biology (all boards)', url: 'https://www.savemyexams.com/gcse/biology/revision-notes/', site: 'Save My Exams' }],
+  'Biology':             [{ name: 'Cognito — GCSE Biology', url: 'https://go.cognitoedu.org/biology', site: 'Cognito' }, { name: 'Save My Exams — GCSE Biology (all boards)', url: 'https://www.savemyexams.com/gcse/biology/', site: 'Save My Exams' }],
   'Chemistry':           [{ name: 'Cognito — GCSE Chemistry', url: 'https://go.cognitoedu.org/chemistry', site: 'Cognito' }, { name: 'PMT — Chemistry Revision (all boards)', url: 'https://www.physicsandmathstutor.com/chemistry-revision/', site: 'Physics & Maths Tutor' }],
-  'Physics':             [{ name: 'Cognito — GCSE Physics', url: 'https://go.cognitoedu.org/physics', site: 'Cognito' }, { name: 'Save My Exams — Physics (all boards/levels)', url: 'https://www.savemyexams.com/subjects/physics/', site: 'Save My Exams' }],
+  'Physics':             [{ name: 'Cognito — GCSE Physics', url: 'https://go.cognitoedu.org/physics', site: 'Cognito' }, { name: 'Save My Exams — GCSE Physics (all boards)', url: 'https://www.savemyexams.com/gcse/physics/', site: 'Save My Exams' }],
   'Combined Science':    [{ name: 'Cognito — GCSE Revision (all subjects)', url: 'https://go.cognitoedu.org/gcse', site: 'Cognito' }, { name: 'Save My Exams — GCSE Science (all boards)', url: 'https://www.savemyexams.com/gcse/science/', site: 'Save My Exams' }],
-  // The four BBC Bitesize URLs below were NOT checked (bbc.co.uk could not be opened in the November 2026 check).
+  // BBC Bitesize pages below loaded in the 3 December 2026 script check, with a title matching the subject.
   'English Language':    [{ name: 'BBC Bitesize — English Language', url: 'https://www.bbc.co.uk/bitesize/subjects/zr9d7ty', site: 'BBC Bitesize' }],
-  'English Literature':  [{ name: 'BBC Bitesize — English Literature', url: 'https://www.bbc.co.uk/bitesize/subjects/zm8ng82', site: 'BBC Bitesize' }],
-  'History':             [{ name: 'BBC Bitesize — History', url: 'https://www.bbc.co.uk/bitesize/subjects/zk26n39', site: 'BBC Bitesize' }],
+  'English Literature':  [{ name: 'BBC Bitesize — GCSE subjects (pick English Literature)', url: 'https://www.bbc.co.uk/bitesize/levels/z98jmp3', site: 'BBC Bitesize' }],
+  'History':             [{ name: 'BBC Bitesize — GCSE subjects (pick History)', url: 'https://www.bbc.co.uk/bitesize/levels/z98jmp3', site: 'BBC Bitesize' }],
   'Geography':           [{ name: 'BBC Bitesize — Geography', url: 'https://www.bbc.co.uk/bitesize/subjects/zkw76sg', site: 'BBC Bitesize' }],
   'Computer Science':    [{ name: "Craig'n'Dave — Computer Science resources", url: 'https://craigndave.org/', site: "Craig'n'Dave" }],
   'Business Studies':    [{ name: 'Tutor2u — Free Business resources', url: 'https://www.tutor2u.net/free/business', site: 'Tutor2u' }],
@@ -223,6 +224,24 @@ const SEARCH_SITES = [
   { name: 'Physics & Maths Tutor',  domain: 'physicsandmathstutor.com' },
   { name: 'BBC Bitesize',           domain: 'bbc.co.uk/bitesize' },
 ]
+
+function levelWords(level) {
+  const l = String(level || '').toUpperCase().replace(/[^A-Z]/g, '')
+  if (l === 'GCSE') return 'GCSE'
+  if (l === 'ASLEVEL' || l === 'AS') return 'AS Level'
+  if (l === 'ALEVEL' || l === 'A') return 'A Level'
+  return ''
+}
+
+function buildYouTubeLink(subject, topicName, level) {
+  const q = [levelWords(level), subject, topicName, 'revision'].filter(Boolean).join(' ')
+  return {
+    name: 'YouTube — search "' + q + '"',
+    url: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q),
+    site: 'YouTube',
+    isSearch: true,
+  }
+}
 
 function buildSearchLink(site, query) {
   const q = encodeURIComponent('site:' + site.domain + ' ' + query)
@@ -265,7 +284,7 @@ export function resolveTopicResources(subject, topicName, board, level) {
   })
 
   // Tier 3 — always present
-  result.search = SEARCH_SITES.map(site => buildSearchLink(site, topicName))
+  result.search = [buildYouTubeLink(subject, topicName, level), ...SEARCH_SITES.map(site => buildSearchLink(site, topicName))]
 
   return result
 }
