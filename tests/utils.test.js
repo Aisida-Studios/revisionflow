@@ -31,6 +31,7 @@ import { gradePaper, staleGradeFix, customBoundarySetFor, BOUNDARY_SOURCES, boun
 // paperLabel.js belongs to the learning-content chat; the checks below on these five exports are the contract B's files rely on.
 import { isUnofficial, paperYearText, paperTitle, paperShort, paperGroupKey } from '../src/utils/paperLabel.js'
 import { PAPER_NAME_MAX, cleanPaperName, paperNumberText, paperKindMatches, paperPromptText } from '../src/utils/attemptText.js'
+import { buildPathOf, latestBuildPath, isNewBuild, shouldCheckNow, isTypingIn, isBusyRoute, reloadNow, createVersionChecker, BUSY_ROUTES, VERSION_CHECK_GAP_MS } from '../src/utils/versionCheck.js'
 import { validateQuestionStructure } from '../netlify/functions/lib/structure.js'
 import { groupsFromQuestions } from '../src/utils/paperQuestions.js'
 import { buildQuestions, distributionTotal, validateDistribution, validateScores, lostMarks, questionsWithLostMarks, maxQuestionMarks } from '../src/utils/paperQuestions.js'
@@ -1793,6 +1794,136 @@ ok('getBoundaryYears lists only years with real figures, newest first, and nothi
   assert.deepEqual(getBoundaryYears('AQA', 'Not a subject', 'Higher', 'GCSE'), [])
   assert.deepEqual(getBoundaryYears('No such board', 'Mathematics', 'Higher', 'GCSE'), [])
   assert.deepEqual(getBoundaryYears(undefined, undefined, undefined, undefined), [])
+})
+
+
+// ── The quiet version check ─────────────────────────────────────────────────────────────────────────────────────────────
+const deployPage = (path) => `<!doctype html><html><head><script type="application/ld+json">{"a":1}</script><link rel="modulepreload" crossorigin href="/assets/vendor-x1.js"><script type="module" crossorigin src="${path}"></script><link rel="stylesheet" crossorigin href="/assets/index-Q1w2.css"></head><body><div id="root"></div></body></html>`
+
+ok('buildPathOf reads the hashed main module from a script address and nothing else', () => {
+  assert.equal(buildPathOf('/assets/index-DaF3x9.js'), '/assets/index-DaF3x9.js')
+  assert.equal(buildPathOf('https://www.revisionflow.co.uk/assets/index-Dk4_x-9.js?x=1'), '/assets/index-Dk4_x-9.js')
+  for (const other of ['/src/main.jsx', '/assets/vendor-abc123.js', '/assets/index-abc.css', '/assets/index-.js', '', null, undefined, 42]) assert.equal(buildPathOf(other), null, String(other))
+})
+
+ok('latestBuildPath finds the main module in the deployed index.html, whatever the attribute order', () => {
+  assert.equal(latestBuildPath(deployPage('/assets/index-DaF3x9.js')), '/assets/index-DaF3x9.js')
+  assert.equal(latestBuildPath('<script src="/assets/index-Zz9.js" type="module"></script>'), '/assets/index-Zz9.js')
+  assert.equal(latestBuildPath("<script type='module' src='/assets/index-Q_7-a.js'></script>"), '/assets/index-Q_7-a.js')
+  assert.equal(latestBuildPath('<script src="/assets/index-Zz9.js"></script>'), null)            // not a module script
+  assert.equal(latestBuildPath('<script type="module" src="/src/main.jsx"></script>'), null)     // the dev page has no hashed build
+  assert.equal(latestBuildPath('<html></html>'), null); assert.equal(latestBuildPath(null), null); assert.equal(latestBuildPath(404), null)
+})
+
+ok('isNewBuild needs both names and a difference', () => {
+  assert.equal(isNewBuild('/assets/index-A.js', '/assets/index-B.js'), true)
+  assert.equal(isNewBuild('/assets/index-A.js', '/assets/index-A.js'), false)
+  assert.equal(isNewBuild(null, '/assets/index-B.js'), false); assert.equal(isNewBuild('/assets/index-A.js', null), false)
+})
+
+ok('shouldCheckNow: only while visible and online, and at most every ten minutes', () => {
+  const t = 5_000_000
+  assert.equal(VERSION_CHECK_GAP_MS, 10 * 60 * 1000)
+  assert.equal(shouldCheckNow({ now: t }), true)                                                  // never checked before
+  assert.equal(shouldCheckNow({ now: t, lastCheckAt: t - (VERSION_CHECK_GAP_MS - 1) }), false)
+  assert.equal(shouldCheckNow({ now: t, lastCheckAt: t - VERSION_CHECK_GAP_MS }), true)
+  assert.equal(shouldCheckNow({ now: t, visible: false }), false)
+  assert.equal(shouldCheckNow({ now: t, online: false }), false)
+})
+
+ok('isTypingIn: a text box has focus, a button or a checkbox does not', () => {
+  for (const type of ['text', 'search', 'email', 'password', 'number', 'date', 'url', 'tel']) assert.equal(isTypingIn({ tagName: 'INPUT', type }), true, type)
+  assert.equal(isTypingIn({ tagName: 'INPUT' }), true)                                            // no type means text
+  assert.equal(isTypingIn({ tagName: 'textarea' }), true)
+  assert.equal(isTypingIn({ tagName: 'DIV', isContentEditable: true }), true)
+  for (const el of [{ tagName: 'INPUT', type: 'checkbox' }, { tagName: 'INPUT', type: 'radio' }, { tagName: 'INPUT', type: 'range' }, { tagName: 'BUTTON' }, { tagName: 'SELECT' }, { tagName: 'BODY' }, null, undefined, 'x']) {
+    assert.equal(isTypingIn(el), false, JSON.stringify(el))
+  }
+})
+
+ok('isBusyRoute: study, timer and the AI pages wait for a route change; the rest reload at once', () => {
+  for (const p of ['/study', '/study/', '/timer', '/ai']) assert.equal(isBusyRoute(p), true, p)
+  for (const p of ['/dashboard', '/analytics', '/papers', '/topics/abc', '/ai-advisor', '/studyx', '', null, undefined]) assert.equal(isBusyRoute(p), false, String(p))
+  assert.deepEqual([...BUSY_ROUTES], ['/study', '/timer', '/ai'])
+})
+
+ok('reloadNow: never while typing, in a dialog or with a timer running; otherwise at once, or at the next route change on a busy page', () => {
+  const base = { newBuild: true }
+  assert.equal(reloadNow({ ...base }), true)
+  assert.equal(reloadNow({ newBuild: false }), false)
+  for (const blocker of ['typing', 'dialogOpen', 'working']) {
+    assert.equal(reloadNow({ ...base, [blocker]: true }), false, blocker)
+    assert.equal(reloadNow({ ...base, [blocker]: true, routeChanged: true }), false, blocker + ' even at a route change')
+  }
+  assert.equal(reloadNow({ ...base, busyRoute: true }), false)                                    // a busy page waits...
+  assert.equal(reloadNow({ ...base, busyRoute: true, routeChanged: true }), true)                 // ...for the next route change
+})
+
+const makeChecker = (over = {}) => {
+  const log = { fetches: 0, reloads: 0 }
+  const clock = { t: 10_000_000 }
+  const state = { html: deployPage('/assets/index-NEW.js'), visible: true, online: true, typing: false, dialog: false, working: false, path: '/dashboard', fail: false, ...over }
+  const checker = createVersionChecker({
+    running: 'running' in over ? over.running : '/assets/index-OLD.js',
+    fetchHtml: async () => { log.fetches++; if (state.fail) throw new Error('offline'); return state.html },
+    reload: () => { log.reloads++ },
+    now: () => clock.t,
+    isVisible: () => state.visible, isOnline: () => state.online, isTyping: () => state.typing, dialogOpen: () => state.dialog, isWorking: () => state.working, pathname: () => state.path,
+  })
+  return { checker, log, clock, state }
+}
+
+await okAsync('version check: the same build changes nothing; a newer build reloads at once when nothing is in progress', async () => {
+  const same = makeChecker({ html: deployPage('/assets/index-OLD.js') })
+  assert.equal(await same.checker.check(), 'current'); assert.equal(same.log.reloads, 0)
+  const fresh = makeChecker()
+  assert.equal(await fresh.checker.check(), 'reloading'); assert.equal(fresh.log.reloads, 1)
+  assert.equal(await fresh.checker.check(), 'skipped'); assert.equal(fresh.log.reloads, 1)         // and never twice
+})
+
+await okAsync('version check: never reloads while a text box has focus; waits for the next route change once the student has stopped typing', async () => {
+  const t = makeChecker({ typing: true })
+  assert.equal(await t.checker.check(), 'waiting'); assert.equal(t.log.reloads, 0); assert.equal(t.checker.waiting, true)
+  assert.equal(t.checker.routeChanged(), false); assert.equal(t.log.reloads, 0)                    // still typing at the route change
+  t.state.typing = false
+  assert.equal(t.checker.routeChanged(), true); assert.equal(t.log.reloads, 1)
+  assert.equal(t.checker.routeChanged(), false); assert.equal(t.log.reloads, 1)
+})
+
+await okAsync('version check: a busy page, an open dialog and a running timer each hold the reload back', async () => {
+  const busy = makeChecker({ path: '/study' })
+  assert.equal(await busy.checker.check(), 'waiting'); assert.equal(busy.log.reloads, 0)
+  busy.state.path = '/dashboard'; assert.equal(busy.checker.routeChanged(), true); assert.equal(busy.log.reloads, 1)
+
+  const dialog = makeChecker({ dialog: true })
+  assert.equal(await dialog.checker.check(), 'waiting')
+  dialog.state.dialog = false; assert.equal(dialog.checker.routeChanged(), true)
+
+  const timer = makeChecker({ working: true })
+  assert.equal(await timer.checker.check(), 'waiting')
+  assert.equal(timer.checker.routeChanged(), false); assert.equal(timer.log.reloads, 0)           // a route change does not override a running timer
+  timer.state.working = false; assert.equal(timer.checker.routeChanged(), true); assert.equal(timer.log.reloads, 1)
+})
+
+await okAsync('version check: hidden, offline or checked within ten minutes means no request at all', async () => {
+  const hidden = makeChecker({ visible: false }); assert.equal(await hidden.checker.check(), 'skipped'); assert.equal(hidden.log.fetches, 0)
+  const offline = makeChecker({ online: false }); assert.equal(await offline.checker.check(), 'skipped'); assert.equal(offline.log.fetches, 0)
+  const c = makeChecker({ html: deployPage('/assets/index-OLD.js') })
+  assert.equal(await c.checker.check(), 'current'); assert.equal(c.log.fetches, 1)
+  c.clock.t += VERSION_CHECK_GAP_MS - 1000; assert.equal(await c.checker.check(), 'skipped'); assert.equal(c.log.fetches, 1)
+  c.clock.t += 1000; assert.equal(await c.checker.check(), 'current'); assert.equal(c.log.fetches, 2)
+})
+
+await okAsync('version check: a failed request is harmless, the dev server is left alone, and two checks never overlap', async () => {
+  const failing = makeChecker({ fail: true })
+  assert.equal(await failing.checker.check(), 'failed'); assert.equal(failing.log.reloads, 0)
+  const dev = makeChecker({ running: null })
+  assert.equal(await dev.checker.check(), 'skipped'); assert.equal(dev.log.fetches, 0)
+  const none = makeChecker({ html: null })                                                         // a response that was not ok
+  assert.equal(await none.checker.check(), 'current')
+  const both = makeChecker()
+  const [a, b] = await Promise.all([both.checker.check(), both.checker.check()])
+  assert.deepEqual([a, b].sort(), ['reloading', 'skipped']); assert.equal(both.log.fetches, 1)
 })
 
 console.log(`\n${n} checks passed${failures.length ? `, ${failures.length} FAILED` : ''}`)
