@@ -41,7 +41,7 @@ export default function EmergencyBanner() {
     >
       <AlertTriangle size={20} color="#ef4444" style={{ flexShrink: 0 }} />
       <div style={{ flex: 1 }}>
-        <p style={{ margin: 0, fontWeight: 700, fontSize: '0.9rem', color: '#ef4444' }}>
+        <p style={{ margin: 0, fontWeight: 700, fontSize: '0.9rem', color: 'var(--danger-text, #ef4444)' }}>
           {isToday
             ? `Your ${nextUrgentExam.subject} exam is TODAY`
             : `${nextUrgentExam.subject} exam in ${days} day${days !== 1 ? 's' : ''}`}
