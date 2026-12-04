@@ -1284,6 +1284,33 @@ ok('theme contrast: primary, secondary and muted text and the green text colour 
     }
   }
 })
+ok('danger text: --danger-text reaches 4.5:1 on every surface and on the pale-red surfaces the emergency banner, badges and errors draw, in light and dark', () => {
+  const css = readFileSync(new URL('../src/styles/globals.css', import.meta.url), 'utf8')
+  const toRgb = (hex) => [0, 2, 4].map(i => parseInt(hex.replace('#', '').slice(i, i + 2), 16))
+  const toHex = (rgb) => '#' + rgb.map(v => v.toString(16).padStart(2, '0')).join('')
+  const over = (fg, alpha, bg) => toHex(fg.map((v, i) => Math.round(v * alpha + bg[i] * (1 - alpha))))
+  const RED = [239, 68, 68]                                                  // the emergency banner's red wash
+  for (const [name, head] of [['light', /^:root\s*\{/], ['dark', /^\[data-theme="dark"\]\s*\{/]]) {
+    const t = themeTokens(css, head)
+    const text = resolveToken(t, '--danger-text')
+    assert.match(text || '', /^#[0-9a-f]{6}$/i, name + ' --danger-text is not a plain colour: ' + text)
+    const surfaces = ['--bg-base', '--bg-surface', '--bg-card'].map(k => [k, resolveToken(t, k)]).filter(([, v]) => /^#[0-9a-f]{6}$/i.test(v || ''))
+    assert.ok(surfaces.length >= 2, name + ': surfaces not found')
+    for (const [surface, bg] of surfaces) {
+      const pale = t['--danger-pale'] || ''
+      const rgba = pale.match(/^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/)
+      const grounds = [['plain', bg], ['banner (8% red)', over(RED, 0.08, toRgb(bg))], ['banner today (15% red)', over(RED, 0.15, toRgb(bg))],
+        ['--danger-pale', rgba ? over([+rgba[1], +rgba[2], +rgba[3]], +rgba[4], toRgb(bg)) : pale]]
+      for (const [ground, hex] of grounds) {
+        assert.match(hex, /^#[0-9a-f]{6}$/i, `${name}: ${surface} ${ground} is not a plain colour: ${hex}`)
+        assert.ok(contrast(text, hex) >= 4.5, `${name}: --danger-text ${text} on ${surface} ${ground} ${hex} is only ${contrast(text, hex).toFixed(2)}:1`)
+      }
+    }
+  }
+  // the two red-text rules in globals.css use it, so they cannot drift back to the fill colour
+  assert.match(css, /\.form-error\s*\{[^}]*color:\s*var\(--danger-text\)/)
+  assert.match(css, /\.badge-red\s*\{[^}]*color:\s*var\(--danger-text\)/)
+})
 // ---- predicted grades: who sees which ----
 ok('predicted grades: on the Dashboard a free account sees one subject (the first in the list) and Pro and beta see all', () => {
   const preds = [{ subject: 'Maths', grade: '6' }, { subject: 'Biology', grade: '5' }, { subject: 'History', grade: '4' }]
