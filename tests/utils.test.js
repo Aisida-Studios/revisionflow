@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { toLocalDateStr, parseLocalDate, localWeekStartStr, localMonthStartStr, addLocalDays, diffLocalDays } from '../src/utils/localDate.js'
 import { currentWeekStart as srvWeek, currentMonthStart as srvMonth, xpPeriodPatch as srvPatch, effectivePeriodXP as srvEffective, periodFields as srvPeriodFields } from '../netlify/functions/lib/periods.js'
 import { flashcardSetSource, isOfficialSet, isCommunitySet } from '../src/utils/provenance.js'
-import { getBoundaries, scaleBoundariesToPaper, calculateGradeFromBoundaries, AVAILABLE_YEARS } from '../src/data/paperDatabase.js'
+import { getBoundaries, scaleBoundariesToPaper, calculateGradeFromBoundaries, AVAILABLE_YEARS, PAST_PAPER_SOURCES } from '../src/data/paperDatabase.js'
 import { getBoundaryYears } from '../src/data/boundaryYears.js'
 import { miniTimerState, formatClock } from '../src/utils/miniTimerState.js'
 import { buildTimerTabTitle } from '../src/utils/timerTabTitle.js'
@@ -1924,6 +1924,28 @@ await okAsync('version check: a failed request is harmless, the dev server is le
   const both = makeChecker()
   const [a, b] = await Promise.all([both.checker.check(), both.checker.check()])
   assert.deepEqual([a, b].sort(), ['reloading', 'skipped']); assert.equal(both.log.fetches, 1)
+})
+
+
+// ── Exam-board links ────────────────────────────────────────────────────────────────────────────────────────────────────
+ok('every exam-board source link is a well-formed https address, and the links found dead on 3 December 2026 stay gone', () => {
+  const dead = [
+    'https://ccea.org.uk/learning-hub/timetables',
+    'https://qualifications.pearson.com/en/support/support-topics/exams/examination-timetables.html',
+    'https://www.ocr.org.uk/administration/dates-and-timetables/',
+    'https://www.wjec.co.uk/home/exam-administration/exam-timetables/',
+    'https://www.wjec.co.uk/home/exam-administration/results-and-certification/grade-boundaries/',
+  ]
+  const urls = []
+  for (const [board, src] of Object.entries(PAST_PAPER_SOURCES)) for (const [key, value] of Object.entries(src)) if (typeof value === 'string' && /^https?:/.test(value)) urls.push([`${board}.${key}`, value])
+  assert.ok(urls.length >= 15)
+  for (const [where, url] of urls) {
+    assert.match(url, /^https:\/\//, where)
+    assert.doesNotThrow(() => new URL(url), where)
+    assert.equal(url, url.trim(), where)
+    assert.ok(!dead.includes(url), `${where} is a link that was found dead`)
+  }
+  assert.ok(PAST_PAPER_SOURCES.CCEA.examTimetables.includes('/gcse/') && PAST_PAPER_SOURCES.CCEA.examTimetablesGCE.includes('/gce/'))   // CCEA keeps its two levels apart
 })
 
 console.log(`\n${n} checks passed${failures.length ? `, ${failures.length} FAILED` : ''}`)
