@@ -277,7 +277,7 @@ export default function Signup() {
               </div>
               {form.referralCode.trim().length >= 8 && (
                 <span style={{ fontSize: '0.75rem', marginTop: 3, display: 'block',
-                  color: referrerName === null ? 'var(--danger)' : 'var(--success)' }}>
+                  color: referrerName === null ? 'var(--danger-text, var(--danger))' : 'var(--accent-text)' }}>
                   {codeChecking
                     ? 'Checking code...'
                     : referrerName === null
