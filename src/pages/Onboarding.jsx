@@ -378,7 +378,7 @@ export default function Onboarding() {
               <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:4 }}>
                 <h3 style={{ margin:0 }}>Add your subjects</h3>
                 {subjects.length > 0 && (
-                  <span style={{ fontSize:'0.78rem', color:'var(--success)', fontWeight:700 }}>
+                  <span style={{ fontSize:'0.78rem', color:'var(--accent-text)', fontWeight:700 }}>
                     {subjects.length} added · +{subjects.length * 100} XP
                   </span>
                 )}
