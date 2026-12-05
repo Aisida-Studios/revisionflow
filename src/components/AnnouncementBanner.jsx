@@ -99,14 +99,14 @@ export default function AnnouncementBanner() {
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: '0.85rem', lineHeight: 1.5 }}>{current.message}</div>
           {current.linkUrl && (
-            <a href={current.linkUrl} style={{ fontSize: '0.8rem', fontWeight: 600, color: style.fg }}>
+            <a href={current.linkUrl} style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)', textDecoration: 'underline' }}>
               {current.linkText || 'Learn more'} →
             </a>
           )}
         </div>
       </div>
       <button onClick={() => dismiss(current.id)} aria-label="Dismiss"
-        style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 2, flexShrink: 0 }}>
+        style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', width: 44, height: 44, margin: '-12px -12px -12px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
         <X size={16} />
       </button>
     </div>
