@@ -55,7 +55,7 @@ export default function DailyQuests() {
         <span style={{
           fontSize: '0.75rem',
           fontWeight: 600,
-          color: completedCount === quests.length && quests.length > 0 ? 'var(--success)' : 'var(--text-muted)',
+          color: completedCount === quests.length && quests.length > 0 ? 'var(--accent-text)' : 'var(--text-muted)',
           background: completedCount === quests.length && quests.length > 0 ? 'rgba(34,197,94,0.1)' : 'var(--bg-hover)',
           padding: '2px 8px',
           borderRadius: 20,
