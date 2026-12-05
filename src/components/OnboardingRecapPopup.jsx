@@ -29,7 +29,7 @@ export default function OnboardingRecapPopup({ breakdown, displayName, onClose }
           </div>
           {breakdown.plan > 0 && (
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--bg-surface)', borderRadius: 'var(--r-md)', fontSize: '0.85rem' }}>
-              <span>AI revision plan generated</span><strong>+{breakdown.plan} XP</strong>
+              <span>Revision plan generated</span><strong>+{breakdown.plan} XP</strong>
             </div>
           )}
           <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 12px', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: 'var(--r-md)', fontSize: '0.95rem', fontWeight: 800, color: 'var(--accent-text)' }}>
