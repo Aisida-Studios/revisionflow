@@ -463,12 +463,12 @@ export default function TopicDetail() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10 }}>
                 {subtopics.map(s => (
                   <div key={s.id} className="subtopic-row">
-                    <button onClick={() => toggleSubtopic(s.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: s.done ? 'var(--success)' : 'var(--text-muted)', display: 'flex' }}
+                    <button onClick={() => toggleSubtopic(s.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: s.done ? 'var(--success)' : 'var(--text-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 44, minHeight: 44, margin: '-8px -8px -8px -12px' }}
                       aria-label={s.done ? 'Mark not done' : 'Mark done'}>
                       {s.done ? <CheckCircle2 size={17} /> : <Circle size={17} />}
                     </button>
                     <span style={{ flex: 1, fontSize: '0.85rem', textDecoration: s.done ? 'line-through' : 'none', color: s.done ? 'var(--text-muted)' : 'var(--text-primary)' }}>{s.text}</span>
-                    <button onClick={() => removeSubtopic(s.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex' }} aria-label="Remove">
+                    <button onClick={() => removeSubtopic(s.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 44, minHeight: 44, margin: '-8px -12px -8px -8px' }} aria-label="Remove">
                       <X size={14} />
                     </button>
                   </div>
