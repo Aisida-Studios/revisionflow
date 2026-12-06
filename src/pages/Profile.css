@@ -1,8 +1,8 @@
 /* src/pages/Profile.css */
 /* Shared by Profile.jsx and PublicProfile.jsx */
 .pf-level { margin: 0 0 16px; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
-.pf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 360px; margin: 0 auto 18px; }
-.pf-stat-num { font-size: 1.5rem; font-weight: 800; line-height: 1.15; color: var(--text-primary); overflow-wrap: anywhere; }
+.pf-stats { display: grid; grid-template-columns: repeat(3, minmax(max-content, 1fr)); gap: 8px; max-width: 360px; margin: 0 auto 18px; }
+.pf-stat-num { font-size: 1.5rem; font-weight: 800; line-height: 1.15; color: var(--text-primary); white-space: nowrap; }
 .pf-stat-cap { margin-top: 2px; font-size: 0.72rem; color: var(--text-muted); }
 
 /* Your subjects */
