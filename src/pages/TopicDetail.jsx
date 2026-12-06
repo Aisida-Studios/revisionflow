@@ -338,7 +338,7 @@ export default function TopicDetail() {
   return (
     <div className="fade-in touch-44">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14, flexWrap: 'wrap' }}>
-        <div className="td-crumbs" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
+        <div className="td-crumbs" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: 'var(--text-secondary)', flexWrap: 'wrap' }}>
           <Link to="/topics" style={{ color: 'inherit', textDecoration: 'none' }}>Topics</Link>
           <span>/</span>
           <Link to={`/topics?subject=${encodeURIComponent(topic.subjectId)}`} style={{ color: 'inherit', textDecoration: 'none' }}>{topic.subjectId}</Link>
@@ -450,13 +450,13 @@ export default function TopicDetail() {
             {/* Sub-topics */}
             <div className="card">
               <span style={{ fontWeight: 700, fontSize: '0.9rem', display: 'block', marginBottom: 4 }}>Break it down</span>
-              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: '0 0 10px' }}>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', margin: '0 0 10px' }}>
                 Your own checklist for this topic — not official exam-board sub-topics, just a way to
                 split it into pieces you want to track separately.
               </p>
               {subtopics.length > 0 && (
                 <div className="subtopic-progress-line">
-                  <CheckCircle2 size={13} style={{ color: subtopicsDone === subtopics.length ? 'var(--success)' : 'var(--text-muted)', flexShrink: 0 }} />
+                  <CheckCircle2 size={13} style={{ color: subtopicsDone === subtopics.length ? 'var(--success)' : 'var(--text-secondary)', flexShrink: 0 }} />
                   {subtopicsDone === subtopics.length ? 'All sub-topics checked off — nice work.' : `${subtopicsDone} of ${subtopics.length} checked off — keep going.`}
                 </div>
               )}
@@ -467,7 +467,7 @@ export default function TopicDetail() {
                       aria-label={s.done ? 'Mark not done' : 'Mark done'}>
                       {s.done ? <CheckCircle2 size={17} /> : <Circle size={17} />}
                     </button>
-                    <span style={{ flex: 1, fontSize: '0.85rem', textDecoration: s.done ? 'line-through' : 'none', color: s.done ? 'var(--text-muted)' : 'var(--text-primary)' }}>{s.text}</span>
+                    <span style={{ flex: 1, fontSize: '0.85rem', textDecoration: s.done ? 'line-through' : 'none', color: s.done ? 'var(--text-secondary)' : 'var(--text-primary)' }}>{s.text}</span>
                     <button onClick={() => removeSubtopic(s.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 44, minHeight: 44, margin: '-8px -12px -8px -8px' }} aria-label="Remove">
                       <X size={14} />
                     </button>
@@ -486,7 +486,7 @@ export default function TopicDetail() {
             <div className="card">
               <span style={{ fontWeight: 700, fontSize: '0.9rem', display: 'block', marginBottom: 10 }}>Resources</span>
               {resourceRows.length === 0 ? (
-                <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>No resources found for this topic yet.</p>
+                <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>No resources found for this topic yet.</p>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {resourceRows.map((l, i) => (
@@ -494,7 +494,7 @@ export default function TopicDetail() {
                       <span>{l.name}</span>
                       <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <span className="resource-row-tag">{l.tag}</span>
-                        <ExternalLink size={12} style={{ flexShrink: 0, color: 'var(--text-muted)' }} />
+                        <ExternalLink size={12} style={{ flexShrink: 0, color: 'var(--text-secondary)' }} />
                       </span>
                     </a>
                   ))}
@@ -622,7 +622,7 @@ export default function TopicDetail() {
                     <div style={{ flex: 1 }}>
                       <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: 4 }}>{n.title}</div>
                       <RichText text={n.content} style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.6 }} />
-                      {formatDate(n.createdAt, 'd MMM yyyy') && <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: 6 }}>{formatDate(n.createdAt, 'd MMM yyyy')}</div>}
+                      {formatDate(n.createdAt, 'd MMM yyyy') && <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', marginTop: 6 }}>{formatDate(n.createdAt, 'd MMM yyyy')}</div>}
                     </div>
                     <div style={{ display: 'flex', gap: 5, flexShrink: 0 }}>
                       <button className="btn btn-ghost btn-icon btn-sm" onClick={() => { setEditingNote(n); setNoteForm({ title: n.title, content: n.content }) }}><Pencil size={12} /></button>
@@ -667,7 +667,7 @@ export default function TopicDetail() {
 
       {tab === 'papers' && (
         <div>
-          <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 12 }}>
+          <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: 12 }}>
             Past-paper questions you've logged on the Past Papers page, where the topic you tagged
             that question with matches this one. It's a loose text match on what you typed at the
             time, not an official cross-reference — a real gut-check of your exam performance on
@@ -690,7 +690,7 @@ export default function TopicDetail() {
                   <div key={a.id} className="card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                     <div>
                       <div style={{ fontWeight: 700, fontSize: '0.85rem' }}>{a.subject} — {a.board} {paperTitle(a)}</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{a.matchedMarks.length} matching question{a.matchedMarks.length !== 1 ? 's' : ''}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{a.matchedMarks.length} matching question{a.matchedMarks.length !== 1 ? 's' : ''}</div>
                     </div>
                     <div style={{ fontWeight: 800, color: max > 0 && got / max >= 0.7 ? 'var(--success)' : 'var(--warning)' }}>{got}/{max}</div>
                   </div>
@@ -706,10 +706,10 @@ export default function TopicDetail() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 16, flexWrap: 'wrap' }}>
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '2rem', fontWeight: 800, color: CONF_COLOURS[conf] }}>{conf ? `${conf * 20}%` : 'Not rated'}</div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Current confidence</div>
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>Current confidence</div>
             </div>
             {conf > 0 && topic.updatedAt?.toDate && (
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                 Last rated {format(topic.updatedAt.toDate(), 'd MMM yyyy')}
               </div>
             )}
@@ -751,7 +751,7 @@ function QuestionCard({ block }) {
             <div style={{ marginTop: 10 }}>
               {block.markScheme && (
                 <div style={{ marginBottom: block.tip ? 10 : 0 }}>
-                  <div style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 4 }}>
+                  <div style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 4 }}>
                     Mark scheme
                   </div>
                   <AIOutput text={block.markScheme} compact />
