@@ -171,7 +171,7 @@ export default function ExamDates() {
         </div>
 
         {autoSubj.name && autoMatches.length === 0 && (
-          <p style={{fontSize:'0.82rem',color:'var(--text-muted)'}}>
+          <p style={{fontSize:'0.82rem',color:'var(--text-secondary)'}}>
             No 2027 dates found for {autoSubj.name} ({boardLabel(autoSubj.board)}, {autoSubj.qualification||'GCSE'}). Try a different board or add manually.
           </p>
         )}
@@ -218,7 +218,7 @@ export default function ExamDates() {
                     <span className="badge badge-grey">Paper {e.paper}</span>
                   </div>
                   {e.paperName && <div style={{fontSize:'0.8rem',color:'var(--text-secondary)',marginBottom:2}}>{e.paperName}</div>}
-                  <div style={{fontSize:'0.78rem',color:'var(--text-muted)'}}>
+                  <div style={{fontSize:'0.78rem',color:'var(--text-secondary)'}}>
                     {isDone ? 'Completed' : 'Exam on'} {format(parseLocalDate(e.examDate), 'EEEE, d MMMM yyyy')}
                   </div>
                 </div>
@@ -228,7 +228,7 @@ export default function ExamDates() {
                       color:urgency==='urgent'?'var(--danger)':urgency==='soon'?'var(--warning)':'var(--accent-text)'}}>
                       {isDone ? '✓' : days}
                     </div>
-                    <div style={{fontSize:'0.68rem',color:'var(--text-muted)',marginTop:1}}>
+                    <div style={{fontSize:'0.68rem',color:'var(--text-secondary)',marginTop:1}}>
                       {isDone ? 'done' : days === 0 ? 'TODAY' : days === 1 ? 'day' : 'days'}
                     </div>
                   </div>
@@ -391,7 +391,7 @@ function FillAllModal({ subjects, qual, onClose, onConfirm }) {
             <div style={{display:'flex',gap:8,marginBottom:10}}>
               <button className="btn btn-secondary btn-sm" onClick={() => setRows(r => r.map(x=>({...x,include:true})))}>Select all</button>
               <button className="btn btn-secondary btn-sm" onClick={() => setRows(r => r.map(x=>({...x,include:false})))}>Deselect all</button>
-              <span style={{fontSize:'0.78rem',color:'var(--text-muted)',marginLeft:'auto',alignSelf:'center'}}>
+              <span style={{fontSize:'0.78rem',color:'var(--text-secondary)',marginLeft:'auto',alignSelf:'center'}}>
                 {included.length} of {rows.length} selected
               </span>
             </div>
@@ -404,9 +404,9 @@ function FillAllModal({ subjects, qual, onClose, onConfirm }) {
                   <div style={{flex:1,overflow:'hidden'}}>
                     <div style={{fontWeight:600,fontSize:'0.85rem',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
                       {r.subject} Paper {r.paper}
-                      {r.paperName ? <span style={{fontWeight:400,color:'var(--text-muted)',fontSize:'0.78rem'}}> — {r.paperName}</span> : null}
+                      {r.paperName ? <span style={{fontWeight:400,color:'var(--text-secondary)',fontSize:'0.78rem'}}> — {r.paperName}</span> : null}
                     </div>
-                    <div style={{fontSize:'0.72rem',color:'var(--text-muted)',display:'flex',alignItems:'center',gap:5}}>
+                    <div style={{fontSize:'0.72rem',color:'var(--text-secondary)',display:'flex',alignItems:'center',gap:5}}>
                       <span className="badge badge-accent" style={{fontSize:'0.64rem',padding:'1px 6px'}}>{r.qualification||'GCSE'}</span>
                       {boardLabel(r.board)}{r.tier&&r.tier!=='N/A'?` · ${r.tier}`:''}
                     </div>
@@ -417,7 +417,7 @@ function FillAllModal({ subjects, qual, onClose, onConfirm }) {
                     value={r.examDate}
                     onChange={e => updateDate(r.id, e.target.value)}
                     style={{width:140,fontSize:'0.82rem',padding:'3px 8px',flexShrink:0}}/>
-                  <Edit2 size={13} style={{color:'var(--text-muted)',flexShrink:0}}/>
+                  <Edit2 size={13} style={{color:'var(--text-secondary)',flexShrink:0}}/>
                 </div>
               ))}
             </div>
