@@ -515,7 +515,7 @@ export default function Onboarding() {
               <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
                 {subjects.map(s => (
                   <div key={s.id} style={{
-                    display:'flex', alignItems:'center', justifyContent:'space-between',
+                    display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:8,
                     padding:'12px 14px', background:'var(--bg-surface)', borderRadius:10,
                     border:'1px solid var(--border)',
                   }}>
@@ -526,7 +526,7 @@ export default function Onboarding() {
                       )}
                     </div>
                     <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-                      <span style={{ fontSize:'0.78rem', color:'var(--text-muted)' }}>Target →</span>
+                      <span style={{ fontSize:'0.78rem', color:'var(--text-muted)', whiteSpace:'nowrap' }}>Target →</span>
                       <select className="select" style={{ width:'auto', fontWeight:700 }}
                         value={s.targetGrade || ''}
                         onChange={e => updateSubj(s.id, 'targetGrade', e.target.value)}>
