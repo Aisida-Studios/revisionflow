@@ -407,7 +407,7 @@ export default function Topics() {
       <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:20,flexWrap:'wrap',gap:12}}>
         <div>
           <h2 style={{marginBottom:2}}>Topics</h2>
-          <p style={{color:'var(--text-muted)',fontSize:'0.85rem',margin:0}}>Track your confidence, topic by topic.</p>
+          <p style={{color:'var(--text-secondary)',fontSize:'0.85rem',margin:0}}>Track your confidence, topic by topic.</p>
         </div>
         <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
           {selected.length>0&&<button className="btn btn-danger btn-sm" onClick={handleBulkDelete}><Trash2 size={14}/> Delete {selected.length}</button>}
@@ -573,7 +573,7 @@ export default function Topics() {
                                   <div style={{flex:1}}>
                                     <div style={{fontWeight:700,fontSize:'0.88rem',marginBottom:4}}>{n.title}</div>
                                     <RichText text={n.content} style={{fontSize:'0.82rem',color:'var(--text-secondary)',lineHeight:1.6}}/>
-                                    {formatDate(n.createdAt,'d MMM yyyy')&&<div style={{fontSize:'0.68rem',color:'var(--text-muted)',marginTop:6}}>{formatDate(n.createdAt,'d MMM yyyy')}</div>}
+                                    {formatDate(n.createdAt,'d MMM yyyy')&&<div style={{fontSize:'0.68rem',color:'var(--text-secondary)',marginTop:6}}>{formatDate(n.createdAt,'d MMM yyyy')}</div>}
                                   </div>
                                   <div style={{display:'flex',gap:5,flexShrink:0}}>
                                     <button className="btn btn-ghost btn-icon btn-sm" onClick={()=>{setEditingNote(n);setNoteForm({title:n.title,content:n.content})}}><Pencil size={12}/></button>
@@ -785,7 +785,7 @@ function TopicResourcesPanel({ subject, topicName, board, level }) {
             {verified.map((l, i) => (
               <a key={i} href={l.url} target="_blank" rel="noreferrer" style={linkStyle}>
                 <span>{l.name}</span>
-                <ExternalLink size={12} style={{ flexShrink: 0, color: 'var(--text-muted)' }} />
+                <ExternalLink size={12} style={{ flexShrink: 0, color: 'var(--text-secondary)' }} />
               </a>
             ))}
           </div>
@@ -794,14 +794,14 @@ function TopicResourcesPanel({ subject, topicName, board, level }) {
 
       {hub.length > 0 && (
         <div style={{ marginBottom: 10 }}>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700, marginBottom: 5 }}>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 700, marginBottom: 5 }}>
             Subject hub
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {hub.map((l, i) => (
               <a key={i} href={l.url} target="_blank" rel="noreferrer" style={linkStyle}>
                 <span>{l.name}</span>
-                <ExternalLink size={12} style={{ flexShrink: 0, color: 'var(--text-muted)' }} />
+                <ExternalLink size={12} style={{ flexShrink: 0, color: 'var(--text-secondary)' }} />
               </a>
             ))}
           </div>
@@ -809,14 +809,14 @@ function TopicResourcesPanel({ subject, topicName, board, level }) {
       )}
 
       <div>
-        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700, marginBottom: 5 }}>
+        <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 700, marginBottom: 5 }}>
           Search for this exact topic
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {search.map((l, i) => (
             <a key={i} href={l.url} target="_blank" rel="noreferrer" style={{ ...linkStyle, background: 'var(--bg-hover)' }}>
               <span>{l.site}</span>
-              <ExternalLink size={12} style={{ flexShrink: 0, color: 'var(--text-muted)' }} />
+              <ExternalLink size={12} style={{ flexShrink: 0, color: 'var(--text-secondary)' }} />
             </a>
           ))}
         </div>
@@ -864,7 +864,7 @@ function ResourcesPanel({ subject, allSubjects }) {
                 style={{display:'flex',flexDirection:'column',gap:4,padding:'12px 14px',background:'var(--bg-card)',borderRadius:'var(--radius-md)',border:'2px solid var(--border)',textDecoration:'none',color:'inherit'}}>
                 <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8}}>
                   <span style={{fontWeight:700,fontSize:'0.875rem',color:'var(--text-primary)'}}>{r.name}</span>
-                  <ExternalLink size={13} style={{flexShrink:0,color:'var(--text-muted)'}}/>
+                  <ExternalLink size={13} style={{flexShrink:0,color:'var(--text-secondary)'}}/>
                 </div>
                 <span style={{fontSize:'0.78rem',color:'var(--text-secondary)',lineHeight:1.5}}>{r.desc}</span>
               </a>
@@ -880,7 +880,7 @@ function ResourcesPanel({ subject, allSubjects }) {
       )}
 
       {/* General resources */}
-      <h4 style={{marginBottom:10,fontSize:'0.9rem',color:'var(--text-muted)'}}>
+      <h4 style={{marginBottom:10,fontSize:'0.9rem',color:'var(--text-secondary)'}}>
         General revision resources (all subjects)
       </h4>
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(240px,1fr))',gap:10}}>
@@ -889,14 +889,14 @@ function ResourcesPanel({ subject, allSubjects }) {
             style={{display:'flex',flexDirection:'column',gap:4,padding:'12px 14px',background:'var(--bg-card)',borderRadius:'var(--radius-md)',border:'2px solid var(--border)',textDecoration:'none',color:'inherit'}}>
             <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8}}>
               <span style={{fontWeight:700,fontSize:'0.875rem',color:'var(--text-primary)'}}>{r.name}</span>
-              <ExternalLink size={13} style={{flexShrink:0,color:'var(--text-muted)'}}/>
+              <ExternalLink size={13} style={{flexShrink:0,color:'var(--text-secondary)'}}/>
             </div>
             <span style={{fontSize:'0.78rem',color:'var(--text-secondary)',lineHeight:1.5}}>{r.desc}</span>
           </a>
         ))}
       </div>
 
-      <p style={{fontSize:'0.75rem',color:'var(--text-muted)',marginTop:12,lineHeight:1.6}}>
+      <p style={{fontSize:'0.75rem',color:'var(--text-secondary)',marginTop:12,lineHeight:1.6}}>
         All resources listed are free. Clicking opens them in a new tab. Use the AI Advice button on individual topics for personalised recommendations for specific topics.
       </p>
     </div>
