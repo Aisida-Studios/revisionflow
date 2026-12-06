@@ -101,7 +101,7 @@ export default function UpdatePrompt() {
             </div>
           </div>
         </div>
-        <button onClick={handleDismiss} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 2, flexShrink: 0 }}>
+        <button onClick={handleDismiss} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)', padding: 2, flexShrink: 0 }}>
           <X size={16}/>
         </button>
       </div>
