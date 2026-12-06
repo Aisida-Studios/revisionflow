@@ -30,7 +30,7 @@ function seedWorld() {
   fake.seed({
     'users/alice': { displayName: 'Alice', profile: { email: 'alice@example.test' }, friends: ['bob', 'carol'], stripeCustomerId: 'cus_a', stripeSubId: 'sub_a', pushSubscription: { endpoint: 'https://push.example/x' }, xp: 500 },
     'users/alice/topics/t1': { confidence: 3 }, 'users/alice/sessions/s1': { minutes: 30 }, 'users/alice/notes/n1': { text: 'private note' },
-    'users/alice/flashcardSets/f1': { title: 'Mine' }, 'users/alice/xpEvents/e1': { amount: 5 }, 'users/alice/usage/2026-11': { tutor: 4 },
+    'users/alice/flashcardSets/f1': { title: 'Mine' }, 'users/alice/xpEvents/e1': { amount: 5 }, 'users/alice/quizDrafts/s1': { quizMode: 'mc', deck: [], idx: 0 }, 'users/alice/usage/2026-11': { tutor: 4 },
     'users/bob': { displayName: 'Bob', friends: ['alice', 'carol'], referredBy: 'alice', referredAt: 1 },
     'users/carol': { displayName: 'Carol', friends: ['alice', 'bob'] },
     'users/dave': { displayName: 'Dave', friends: ['bob'] },
