@@ -796,6 +796,16 @@ export const getQuizResults = async (uid) => {
   return snap.docs.map(d => ({ id: d.id, ...d.data() }))
 }
 
+// "Continue your quiz": one unfinished multiple-choice or mixed quiz per flashcard set, written by Save progress, read when the set
+// is opened, deleted when a quiz on the set is finished or the student starts again (see utils/quizDraft.js for the shape).
+export const saveQuizDraft = (uid, setId, draft) =>
+  setDoc(doc(db, 'users', uid, 'quizDrafts', setId), { ...draft, savedAt: serverTimestamp() })
+export const getQuizDraft = async (uid, setId) => {
+  const snap = await getDoc(doc(db, 'users', uid, 'quizDrafts', setId))
+  return snap.exists() ? snap.data() : null
+}
+export const deleteQuizDraft = (uid, setId) => deleteDoc(doc(db, 'users', uid, 'quizDrafts', setId))
+
 /* =========================
    QUALIFICATION SWITCH ARCHIVING
    When a subject's qualification changes (see qualificationSwitch.js + Settings.jsx), the
