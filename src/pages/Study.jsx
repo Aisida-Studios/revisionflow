@@ -18,6 +18,7 @@ import {
 } from '../utils/firestore'
 import { generateFlashcards, generateFlashcardsChunked, generatePredictedQuestions, markAnswer, parseFlashcards, getFlashcardSetFromCache, saveFlashcardSetToCache, generateDistractorBatch } from '../utils/ai'
 import { shuffled, pickLocalDistractors, buildOptions, cleanProposed, cardKey, createDistractorTopUp } from '../utils/distractors'
+import { snapshotQuiz, deckFromDraft, usableDraft, draftCards, answeredInDraft } from '../utils/quizDraft'
 import { getSubjectQualification, subjectColour, getSubjectList } from '../data/subjects'
 import { canonicalBoard, boardLabel } from '../data/boards'
 import BoardOptions from '../components/BoardOptions'
@@ -537,9 +538,9 @@ function SpellMode({ cards, onDone, onAttempt }) {
   )
 }
 
-function TestMode({ cards, pool, onDone, uid, timePerQuestion, setId, onAttempt }) {
+function TestMode({ cards, pool, onDone, uid, timePerQuestion, setId, onAttempt, resume, snapshotRef }) {
   const [qs, setQs]         = useState([])
-  const [idx, setIdx]       = useState(0)
+  const [idx, setIdx]       = useState(resume ? resume.idx : 0)
   const [finished, setFin]  = useState(false)
   const [building, setBuilding] = useState(true)
   const [timeLeft, setTimeLeft] = useState(timePerQuestion || null)
@@ -547,10 +548,18 @@ function TestMode({ cards, pool, onDone, uid, timePerQuestion, setId, onAttempt 
   // `qs` rather than in it, so the background top-up below can never overwrite an answer that is being given.
   const [aiOptions, setAiOptions] = useState({})
   const qsRef  = useRef([])
-  const idxRef = useRef(0)
+  const idxRef = useRef(resume ? resume.idx : 0)
   const topUp  = useRef(null)
   useEffect(() => { qsRef.current = qs }, [qs])
   useEffect(() => { idxRef.current = idx }, [idx])
+  // "Continue your quiz": the parent (QuizTab) asks for the quiz as it stands when the student presses Save progress. What the student
+  // SAW is what is kept, so the AI-written options on screen are included, not only the ones the deck started with.
+  useEffect(() => {
+    if (!snapshotRef) return undefined
+    const read = () => (finished || !qs.length ? null : snapshotQuiz(qs, aiOptions))
+    snapshotRef.current = read
+    return () => { if (snapshotRef.current === read) snapshotRef.current = null }
+  }, [qs, aiOptions, finished, snapshotRef])
 
   // Every question starts on real answers taken from the same set. Nothing has to be fetched for that, so the quiz begins
   // at once and cannot fail; better, AI-written options are swapped in as they arrive (see utils/distractors.js).
@@ -567,7 +576,7 @@ function TestMode({ cards, pool, onDone, uid, timePerQuestion, setId, onAttempt 
   useEffect(() => {
     let cancelled = false
     async function init() {
-      const deck = buildDeck()
+      const deck = resume ? deckFromDraft(resume, cards, pool) : buildDeck()      // a continued quiz starts from the saved one
       const status = {}
       const ai = {}
       let hadCache = false
@@ -1428,6 +1437,9 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
   const [quizMode,    setQuizMode]    = useState('mc')    // 'mc' | 'write' | 'mixed'
   const [questionCount, setQCount]    = useState(10)
   const [started,     setStarted]     = useState(false)
+  const [draft, setDraft] = useState(null)          // the unfinished quiz saved for the selected set, if any (utils/quizDraft.js)
+  const [resuming, setResuming] = useState(null)    // the saved quiz being continued right now
+  const snapshotRef = useRef(null)                  // TestMode puts a function here that reads the quiz as it stands
   const [results,     setResults]     = useState(null)
   const [timedChallenge, setTimedChallenge] = useState(false)
   const [timePerQ,    setTimePerQ]    = useState(20)
@@ -1441,7 +1453,7 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
 
   async function startQuiz() {
     if (starting) return
-    setTimedRefusal(''); setTimedPermit(false)
+    setTimedRefusal(''); setTimedPermit(false); setResuming(null)
     if (isFree && timedChallenge && quizMode !== 'write') {
       setStarting(true)
       try {
@@ -1543,6 +1555,22 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
   const [savingProgress, setSavingProgress] = useState(false)
   const [exitPrompt, setExitPrompt] = useState(false)
   const isMine = !!selectedSet && mySets.some(s => s.id === selectedSet.id)
+
+  // "Continue your quiz": look for an unfinished quiz whenever a set is chosen (nothing is read until then).
+  useEffect(() => {
+    setDraft(null)
+    if (!uid || !selectedSet?.id) return undefined
+    let cancelled = false
+    import('../utils/firestore').then(({ getQuizDraft }) => getQuizDraft(uid, selectedSet.id))
+      .then(d => { if (!cancelled) setDraft(usableDraft(d, selectedSet.cards)) })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [uid, selectedSet?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  // "Start new": forget the saved quiz for this set.
+  function discardDraft() {
+    setDraft(null)
+    if (uid && selectedSet) import('../utils/firestore').then(({ deleteQuizDraft }) => deleteQuizDraft(uid, selectedSet.id)).catch(() => {})
+  }
   useUnloadWarning(started && dirty)
 
   function recordAttempt(card, outcome) {
@@ -1575,6 +1603,20 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
       await persistSetOutcomes(uid, targetId, pending)
       for (const q of Object.keys(pending)) if (outcomesRef.current[q] === pending[q]) delete outcomesRef.current[q]
       setDirty(Object.keys(outcomesRef.current).length > 0)
+      // "Continue your quiz": keep where a multiple-choice or mixed quiz has got to, beside the progress just saved. This comes AFTER the
+      // saved answers are cleared from the pending list on purpose: a failure here must never make a retry apply them a second time (each
+      // application moves a card's review schedule on). The progress is saved either way.
+      const snap = quizMode === 'write' ? null : snapshotRef.current?.()
+      if (snap && snap.deck.some(d => d.checked)) {
+        try {
+          const toSave = { quizMode, questionCount: snap.deck.length, ...snap }
+          const { saveQuizDraft } = await import('../utils/firestore')
+          await saveQuizDraft(uid, selectedSet.id, toSave)
+          setDraft(usableDraft(toSave, selectedSet.cards))        // so Back and Continue work without choosing the set again
+        } catch (e) {
+          if (!silent) toast.error('Your progress is saved, but this quiz could not be kept to continue later.')
+        }
+      }
       if (!silent) toast.success(isMine ? 'Progress saved' : 'Progress saved to a copy in My Sets')
       return true
     } catch (e) {
@@ -1603,6 +1645,10 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
 
   async function handleQuizDone(got, total, missed) {
     setResults({ got, total, missed: missed || [] })
+    // A finished quiz leaves no saved quiz behind. This comes first, so the progress save just below can never keep it as a draft.
+    snapshotRef.current = null
+    setDraft(null); setResuming(null)
+    if (uid && selectedSet) import('../utils/firestore').then(({ deleteQuizDraft }) => deleteQuizDraft(uid, selectedSet.id)).catch(() => {})
     if (isMine && Object.keys(outcomesRef.current).length) saveQuizProgress({ silent: true })
     if (uid && selectedSet && total > 0) {
       try {
@@ -1683,7 +1729,7 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
   )
 
   if (started && selectedSet) {
-    const quizCards = [...selectedSet.cards].sort(() => Math.random() - 0.5).slice(0, questionCount)
+    const quizCards = resuming ? draftCards(resuming, selectedSet.cards) : [...selectedSet.cards].sort(() => Math.random() - 0.5).slice(0, questionCount)
     return (
       <div className="rf-session-shell">
         <div className="rf-session-topbar">
@@ -1696,8 +1742,8 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
         </div>
         {quizExitPromptEl}
         {(quizMode === 'mc' || quizMode === 'mixed') && (
-          <TestMode cards={quizCards} pool={selectedSet.cards} uid={uid} timePerQuestion={(timedChallenge && (isPro || isBeta || timedPermit)) ? timePerQ : undefined}
-            setId={selectedSet?.id} onDone={handleQuizDone} onAttempt={recordAttempt} />
+          <TestMode cards={quizCards} pool={selectedSet.cards} uid={uid} timePerQuestion={(!resuming && timedChallenge && (isPro || isBeta || timedPermit)) ? timePerQ : undefined}
+            setId={selectedSet?.id} onDone={handleQuizDone} onAttempt={recordAttempt} resume={resuming} snapshotRef={snapshotRef} />
         )}
         {quizMode === 'write' && (
           <WriteMode cards={quizCards} uid={uid}
@@ -1930,6 +1976,19 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
                 )}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {selectedSet && draft && (
+        <div className="card" style={{ padding: 16, marginBottom: 12 }}>
+          <div style={{ fontWeight: 700 }}>Continue your quiz</div>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '2px 0 12px' }}>
+            {answeredInDraft(draft)} of {draft.deck.length} questions answered on this set.
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button className="btn btn-primary" onClick={() => { setQuizMode(draft.quizMode === 'mixed' ? 'mixed' : 'mc'); setQCount(draft.deck.length); setResuming(draft); setStarted(true) }}>Continue</button>
+            <button className="btn btn-secondary" onClick={discardDraft}>Start new</button>
           </div>
         </div>
       )}
