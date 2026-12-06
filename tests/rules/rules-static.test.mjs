@@ -28,7 +28,7 @@ const OWNER_SERVER_OWNED = ['isPro', 'betaUser', 'isAdmin', 'admin', 'stripeCust
   'stripePaymentFailed', 'referredBy', 'referredAt', 'friends']
 const OWNER_TOP_LEVEL = ['users', 'topicOverrides', 'examDateOverrides', 'paperSpecOverrides', 'boundaryOverrides', 'adminDrafts',
   'adminAuditLog', 'publicFlashcards', 'topicNotes', 'flashcardCache', 'friendRequests']
-const OWNER_UNDER_USERS = ['topics', 'sessions', 'paperAttempts', 'paperStructures', 'quizResults', 'mistakes', 'tasks', 'notes',
+const OWNER_UNDER_USERS = ['topics', 'sessions', 'paperAttempts', 'paperStructures', 'quizResults', 'quizDrafts', 'mistakes', 'tasks', 'notes',
   'flashcardSets', 'notifications', 'settings', 'meta', 'aiData', 'quests', 'priorities', 'dailyBriefing', 'xpEvents', 'setProgress', 'usage']
 
 // Remove // comments without touching a `//` inside a string such as 'https://.*'.
