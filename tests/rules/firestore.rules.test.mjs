@@ -64,7 +64,7 @@ describe('anonymous visitors', () => {
 })
 
 describe('cross-user isolation', () => {
-  const OWNED = ['topics', 'sessions', 'paperAttempts', 'paperStructures', 'quizResults', 'mistakes', 'tasks', 'notes',
+  const OWNED = ['topics', 'sessions', 'paperAttempts', 'paperStructures', 'quizResults', 'quizDrafts', 'mistakes', 'tasks', 'notes',
     'flashcardSets', 'notifications', 'settings', 'meta', 'aiData', 'quests', 'priorities', 'dailyBriefing', 'setProgress', 'xpEvents', 'usage']
 
   test("bob cannot read, create, update or delete alice's root document", async () => {
@@ -118,7 +118,7 @@ describe('legitimate student workflows', () => {
   test('every student-owned subcollection can be read, written and deleted by its owner', async () => {
     await seedUser('alice')
     const db = as('alice')
-    for (const sub of ['topics', 'sessions', 'paperAttempts', 'paperStructures', 'quizResults', 'mistakes', 'tasks', 'notes',
+    for (const sub of ['topics', 'sessions', 'paperAttempts', 'paperStructures', 'quizResults', 'quizDrafts', 'mistakes', 'tasks', 'notes',
       'flashcardSets', 'notifications', 'settings', 'meta', 'aiData', 'quests', 'priorities', 'dailyBriefing', 'setProgress']) {
       await assertSucceeds(setDoc(doc(db, `users/alice/${sub}/d1`), { x: 1 }))
       await assertSucceeds(getDoc(doc(db, `users/alice/${sub}/d1`)))
