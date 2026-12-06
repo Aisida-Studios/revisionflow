@@ -191,6 +191,7 @@ service cloud.firestore {
       match /paperAttempts/{id}    { allow read, write: if isOwner(uid); }
       match /paperStructures/{id}  { allow read, write: if isOwner(uid); }
       match /quizResults/{id}      { allow read, write: if isOwner(uid); }
+      match /quizDrafts/{id}       { allow read, write: if isOwner(uid); }   // an unfinished multiple-choice quiz saved by Save progress (one per flashcard set)
       match /mistakes/{id}         { allow read, write: if isOwner(uid); }
       match /tasks/{id}            { allow read, write: if isOwner(uid); }
       match /notes/{id}            { allow read, write: if isOwner(uid); }
