@@ -31,6 +31,7 @@ import { gradePaper, staleGradeFix, customBoundarySetFor, BOUNDARY_SOURCES, boun
 // paperLabel.js belongs to the learning-content chat; the checks below on these five exports are the contract B's files rely on.
 import { isUnofficial, paperYearText, paperTitle, paperShort, paperGroupKey } from '../src/utils/paperLabel.js'
 import { PAPER_NAME_MAX, cleanPaperName, paperNumberText, paperKindMatches, paperPromptText } from '../src/utils/attemptText.js'
+import { snapshotQuiz, answeredInDraft, usableDraft, draftCards, deckFromDraft } from '../src/utils/quizDraft.js'
 import { buildPathOf, latestBuildPath, isNewBuild, shouldCheckNow, isTypingIn, isBusyRoute, reloadNow, createVersionChecker, BUSY_ROUTES, VERSION_CHECK_GAP_MS } from '../src/utils/versionCheck.js'
 import { validateQuestionStructure } from '../netlify/functions/lib/structure.js'
 import { groupsFromQuestions } from '../src/utils/paperQuestions.js'
@@ -1973,6 +1974,109 @@ ok('every exam-board source link is a well-formed https address, and the links f
     assert.ok(!dead.includes(url), `${where} is a link that was found dead`)
   }
   assert.ok(PAST_PAPER_SOURCES.CCEA.examTimetables.includes('/gcse/') && PAST_PAPER_SOURCES.CCEA.examTimetablesGCE.includes('/gce/'))   // CCEA keeps its two levels apart
+})
+
+// ── "Continue your quiz" (utils/quizDraft.js) ────────────────────────────────────────────────────────────────────────────
+const draftCards10 = Array.from({ length: 10 }, (_, i) => ({ q: `Question ${i + 1}?`, a: `Answer number ${i + 1}` }))
+// A deck the way TestMode's buildDeck makes it (every third question written), before anything is answered.
+const sampleQuizDeck = () => draftCards10.map((card, i) => (i % 3 === 2
+  ? { type: 'write', card, answer: '', checked: null, opts: [] }
+  : { type: 'mc', card, opts: buildOptions(card, pickLocalDistractors(draftCards10, card, 3)), selected: null, checked: null }))
+const viaFirestore = (x) => JSON.parse(JSON.stringify(x))            // what a stored and re-read document looks like
+
+ok('Continue your quiz: a saved quiz comes back as it was: answers, options in the order shown, and where to carry on', () => {
+  const qs = sampleQuizDeck()
+  const ai = { 4: buildOptions(qs[4].card, ['AI one', 'AI two', 'AI three']) }                // AI-written options were on screen for question 5
+  qs[0] = { ...qs[0], selected: qs[0].opts.find(o => o.a === qs[0].card.a), checked: 'correct' }
+  qs[1] = { ...qs[1], selected: qs[1].opts.find(o => o.a !== qs[1].card.a), checked: 'wrong' }
+  qs[2] = { ...qs[2], answer: 'my written answer', checked: 'correct' }
+  qs[3] = { ...qs[3], checked: 'timeout' }
+  qs[5] = { ...qs[5], answer: 'half typed', checked: 'pending' }                             // sent to the marker, never marked
+  const snap = snapshotQuiz(qs, ai)
+  assert.equal(snap.idx, 4)
+  assert.deepEqual(snap.deck[4].opts, ai[4].map(o => o.a))                                   // what was on screen, not the deck's own options
+  assert.deepEqual(viaFirestore(snap), snap)                                                 // nothing undefined, nothing Firestore would drop
+  const draft = usableDraft(viaFirestore({ quizMode: 'mc', questionCount: 10, ...snap }), draftCards10)
+  assert.equal(answeredInDraft(draft), 4); assert.equal(draft.idx, 4); assert.equal(draft.questionCount, 10)
+  const cards = draftCards(draft, draftCards10)
+  assert.deepEqual(cards.map(c => c.q), draftCards10.map(c => c.q))
+  const deck = deckFromDraft(draft, cards, draftCards10)
+  assert.equal(deck.length, 10)
+  assert.deepEqual(deck.map(q => q.type), qs.map(q => q.type))
+  assert.deepEqual(deck[0].opts.map(o => o.a), qs[0].opts.map(o => o.a))                      // the same options in the same order
+  assert.equal(deck[0].selected.a, qs[0].card.a); assert.equal(deck[0].checked, 'correct')
+  assert.equal(deck[1].selected.a, qs[1].selected.a); assert.equal(deck[1].checked, 'wrong')
+  assert.equal(deck[2].answer, 'my written answer'); assert.equal(deck[2].checked, 'correct')
+  assert.equal(deck[3].checked, 'timeout')
+  assert.deepEqual(deck[4].opts.map(o => o.a), ai[4].map(o => o.a)); assert.equal(deck[4].checked, null)
+  assert.equal(deck[5].checked, null); assert.equal(deck[5].answer, 'half typed')             // reopens unanswered, with what was typed
+  assert.equal(deck.filter(q => q.checked === 'correct').length, 2)                           // the score so far counts the answered ones
+  for (const q of deck) assert.ok(q.card && typeof q.card.q === 'string')
+})
+
+ok('Continue your quiz: "I don\'t know" is an answered question; marking that never finished is not', () => {
+  const qs = sampleQuizDeck()
+  qs[0] = { ...qs[0], selected: qs[0].opts[0], checked: qs[0].opts[0].a === qs[0].card.a ? 'correct' : 'wrong' }
+  qs[2] = { ...qs[2], answer: '(skipped)', checked: 'idk' }
+  qs[5] = { ...qs[5], answer: 'typed', checked: 'unmarked' }
+  const snap = snapshotQuiz(qs)
+  assert.equal(snap.deck[2].checked, 'idk'); assert.equal(snap.deck[5].checked, null)
+  const draft = usableDraft(viaFirestore({ quizMode: 'mixed', ...snap }), draftCards10)
+  assert.equal(draft.quizMode, 'mixed'); assert.equal(draft.idx, 1)                           // question 2 is the first not yet answered
+  const deck = deckFromDraft(draft, draftCards(draft, draftCards10), draftCards10)
+  assert.equal(deck[2].checked, 'idk'); assert.equal(deck[2].answer, '(skipped)')
+  assert.equal(deck[5].checked, null); assert.equal(deck[5].answer, 'typed')
+})
+
+ok('snapshotQuiz: the position is the first question not yet answered, and a long answer is cut', () => {
+  const qs = sampleQuizDeck()
+  assert.equal(snapshotQuiz(qs).idx, 0)
+  assert.equal(snapshotQuiz(qs.map(q => ({ ...q, checked: 'wrong' }))).idx, 9)
+  assert.equal(snapshotQuiz(qs.map((q, i) => (i < 3 ? { ...q, checked: 'correct' } : q))).idx, 3)
+  assert.deepEqual(snapshotQuiz([]), { deck: [], idx: 0 })
+  assert.equal(snapshotQuiz(null).deck.length, 0)
+  assert.equal(snapshotQuiz([{ type: 'write', card: { q: 'Q', a: 'A' }, answer: 'x'.repeat(5000), checked: null }]).deck[0].answer.length, 2000)
+})
+
+ok('usableDraft: only a draft with something answered, something left and its cards still in the set can be continued', () => {
+  const answered = (n) => sampleQuizDeck().map((q, i) => (i < n ? { ...q, checked: 'wrong', selected: q.type === 'mc' ? q.opts[0] : null } : q))
+  const make = (n) => ({ quizMode: 'mc', ...snapshotQuiz(answered(n)) })
+  assert.equal(usableDraft(null, draftCards10), null)
+  assert.equal(usableDraft({}, draftCards10), null)
+  assert.equal(usableDraft({ deck: [] }, draftCards10), null)
+  assert.equal(usableDraft(make(0), draftCards10), null)                                      // nothing answered
+  assert.equal(usableDraft(make(10), draftCards10), null)                                     // nothing left
+  assert.equal(usableDraft(make(4), []), null)                                                // every card removed
+  assert.ok(usableDraft(make(4), draftCards10))
+  const fewer = draftCards10.filter((_, i) => i !== 1 && i !== 6)                             // two cards were deleted from the set since
+  const d = usableDraft(make(4), fewer)
+  assert.equal(d.deck.length, 8); assert.equal(answeredInDraft(d), 3); assert.equal(d.idx, 3); assert.equal(d.questionCount, 8)
+  assert.deepEqual(draftCards(d, fewer).map(c => c.q), fewer.map(c => c.q))                   // the draft's order, without the removed cards
+  const messy = { deck: [...make(4).deck, null, 7, { q: 5 }, { q: 'Question 1?', type: 'mc', opts: ['only one'], checked: null }, { q: 'Question 2?', type: 'nonsense' }] }
+  assert.equal(usableDraft(messy, draftCards10).deck.length, 10)                              // what cannot be used is dropped, nothing throws
+})
+
+ok('Continue your quiz: two cards with the same question stay two different cards', () => {
+  const twins = [{ q: 'Same?', a: 'First answer' }, { q: 'Other?', a: 'Other answer' }, { q: 'Same?', a: 'Second answer' }]
+  const draft = usableDraft({ deck: [{ q: 'Same?', type: 'write', answer: 'x', checked: 'wrong' }, { q: 'Other?', type: 'write', answer: '', checked: null }, { q: 'Same?', type: 'write', answer: '', checked: null }] }, twins)
+  const cards = draftCards(draft, twins)
+  assert.deepEqual(cards.map(c => c.a), ['First answer', 'Other answer', 'Second answer'])
+  assert.deepEqual(deckFromDraft(draft, cards, twins).map(q => q.card.a), ['First answer', 'Other answer', 'Second answer'])
+})
+
+ok('Continue your quiz: a question whose answer was edited after saving gets fresh options; an answered one is left alone', () => {
+  const qs = sampleQuizDeck()
+  qs[0] = { ...qs[0], selected: qs[0].opts[0], checked: qs[0].opts[0].a === qs[0].card.a ? 'correct' : 'wrong' }
+  const draft = usableDraft(viaFirestore({ quizMode: 'mc', ...snapshotQuiz(qs) }), draftCards10)
+  const edited = draftCards10.map((c, i) => (i === 0 || i === 1 ? { ...c, a: 'Edited answer ' + i } : c))
+  const deck = deckFromDraft(draft, draftCards(draft, edited), edited)
+  assert.equal(deck[0].checked, qs[0].checked)                                                // answered: kept exactly as it was saved
+  assert.deepEqual(deck[0].opts.map(o => o.a), qs[0].opts.map(o => o.a))
+  assert.equal(deck[1].type, 'mc'); assert.equal(deck[1].checked, null)
+  assert.ok(deck[1].opts.some(o => o.a === 'Edited answer 1'), 'the new right answer is among the options')
+  const alone = { q: 'Alone?', a: 'Only answer' }                                             // nothing to build wrong options from: written instead
+  const lonely = deckFromDraft({ deck: [{ q: 'Alone?', type: 'mc', opts: ['Old one', 'Old two'], selected: null, checked: null }] }, [alone], [alone])
+  assert.equal(lonely[0].type, 'write'); assert.equal(lonely[0].checked, null)
 })
 
 console.log(`\n${n} checks passed${failures.length ? `, ${failures.length} FAILED` : ''}`)
