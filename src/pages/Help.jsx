@@ -436,7 +436,7 @@ Give a clear, friendly answer specific to RevisionFlow. Be concise (2-4 sentence
                   <Icon size={18} color={f.colour} />
                 </div>
                 <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>{f.title}</div>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>{f.desc}</div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>{f.desc}</div>
               </div>
             )
           })}
@@ -478,7 +478,7 @@ Give a clear, friendly answer specific to RevisionFlow. Be concise (2-4 sentence
         <p style={{ fontSize: '0.85rem', marginBottom: 4 }}>
           Contact us at <strong style={{ color: 'var(--accent-text)' }}>admin@revisionflow.co.uk</strong>
         </p>
-        <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>We usually respond within 24 hours</p>
+        <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>We usually respond within 24 hours</p>
       </div>
     </div>
   )
