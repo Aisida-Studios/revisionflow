@@ -39,7 +39,7 @@ export default function MemoryAidButton({ front, back, subject, uid, struggling 
         <button
           onClick={handleGenerate}
           disabled={loading}
-          style={{ marginTop: 6, background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: '0.72rem', color: 'var(--text-muted)', textDecoration: 'underline' }}>
+          style={{ marginTop: 6, background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: '0.72rem', color: 'var(--text-secondary)', textDecoration: 'underline' }}>
           {loading ? '…' : 'Try another'}
         </button>
       </div>
