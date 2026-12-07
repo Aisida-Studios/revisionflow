@@ -62,22 +62,18 @@ export default function XPToast() {
             gap: 7,
             padding: '9px 16px',
             borderRadius: 999,
-            background: t.kind === 'freeze'
-              ? 'linear-gradient(135deg, #0891b2, #06b6d4)'
-              : 'var(--brand-gradient)',
-            color: '#fff',
+            background: 'var(--text-primary)',
+            color: 'var(--bg-card)',
             fontWeight: 800,
             fontSize: '1rem',
-            boxShadow: t.kind === 'freeze'
-              ? '0 4px 20px rgba(8,145,178,0.5)'
-              : '0 4px 20px rgba(34,197,94,0.5)',
+            boxShadow: '0 4px 14px rgba(0,0,0,0.18)',
             animation: 'xpFloatUp 2.2s ease forwards',
             userSelect: 'none',
           }}
         >
           {t.kind === 'freeze' ? (
             <>
-              <Snowflake size={16} color="#fff" />
+              <Snowflake size={16} color="currentColor" />
               <span style={{ whiteSpace: 'nowrap' }}>Streak freeze used</span>
               <span style={{ fontWeight: 400, fontSize: '0.82rem', opacity: 0.85 }}>
                 · your {t.streak}-day streak is safe
@@ -85,7 +81,7 @@ export default function XPToast() {
             </>
           ) : (
             <>
-              <Zap size={16} color="#fff" fill="#fff" />
+              <Zap size={16} color="currentColor" fill="currentColor" />
               <span style={{ whiteSpace: 'nowrap' }}>+{t.amount} XP</span>
               {t.reason && (
                 <span style={{ fontWeight: 400, fontSize: '0.82rem', opacity: 0.85 }}>
