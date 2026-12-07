@@ -358,6 +358,7 @@ code {
 /* ── Inputs ──────────────────────────────────────────────────────────────── */
 .input, .select, .textarea {
   width: 100%;
+  min-height: 44px;           /* a form control is a touch target: 44px at least (a textarea sets its own, taller, minimum below) */
   padding: 12px 16px;
   background: var(--bg-input);
   color: var(--text-primary);
