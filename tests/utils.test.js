@@ -1285,6 +1285,18 @@ ok('theme contrast: primary, secondary and muted text and the green text colour 
     }
   }
 })
+ok('form controls are touch targets: the shared input rule keeps them at least 44px tall, and nothing later shrinks them', () => {
+  const css = readFileSync(new URL('../src/styles/globals.css', import.meta.url), 'utf8')
+  const rule = css.match(/\.input, \.select, \.textarea \{([^}]*)\}/)
+  assert.ok(rule, 'the shared .input, .select, .textarea rule is missing')
+  assert.match(rule[1], /min-height:\s*44px/)
+  // no other rule for these classes lowers the minimum below 44px (the textarea's own, larger, minimum is fine)
+  for (const m of css.matchAll(/(^|\n)\s*(\.input|\.select|\.textarea)[^{}]*\{([^}]*)\}/g)) {
+    const found = m[3].match(/min-height:\s*(\d+)px/)
+    if (found) assert.ok(Number(found[1]) >= 44, `${m[2]} rule sets min-height ${found[1]}px`)
+  }
+})
+
 ok('danger text: --danger-text reaches 4.5:1 on every surface and on the pale-red surfaces the emergency banner, badges and errors draw, in light and dark', () => {
   const css = readFileSync(new URL('../src/styles/globals.css', import.meta.url), 'utf8')
   const toRgb = (hex) => [0, 2, 4].map(i => parseInt(hex.replace('#', '').slice(i, i + 2), 16))
