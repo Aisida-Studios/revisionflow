@@ -25,7 +25,15 @@ export default function EmergencyBanner() {
 
   return (
     <div
+      role="button"
+      tabIndex={0}
       onClick={() => navigate('/emergency')}
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          navigate('/emergency')
+        }
+      }}
       style={{
         display: 'flex',
         alignItems: 'center',
