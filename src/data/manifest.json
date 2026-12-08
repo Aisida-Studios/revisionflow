@@ -11,11 +11,11 @@
       "title": "AQA GCSE Mathematics (8300) Specification — for first teaching in 2015",
       "specificationCode": "8300",
       "specificationVersion": "Version 1.1, September 2026",
-      "url": "https://www.aqa.org.uk/files/resources.mathematics.specifications.AQA-8300-SP-2015_PDF/ed86a99d3abbb2fff89fc83ee6046f9ae8e37c78.pdf",
+      "url": "https://www.aqa.org.uk/files/resources.mathematics.specifications.AQA-8300-SP-2015_PDF/85a92f2f959e9e0d0350e6cfea08c94d9bf1d369.pdf",
       "sourceType": "specification",
       "tier": 1,
       "accessedAt": "2026-10-10",
-      "notes": "Full text retrieved. Used: section 3 (subject content, 3.1–3.6) and the scheme of assessment (papers, marks, timings)."
+      "notes": "Full text retrieved. Used: section 3 (subject content, 3.1–3.6) and the scheme of assessment (papers, marks, timings). Address updated 2026-12-05: AQA re-uploaded the PDF, so the earlier address (file name ending ed86a99d…) now returns 404. The file at the current address is the same document; its title page still reads Version 1.1, September 2026."
     },
     "aqa-qualifications-listing": {
       "board": "AQA",
@@ -29,11 +29,11 @@
     "ocr-as-a-level-listing": {
       "board": "OCR",
       "title": "Cambridge OCR — AS and A Level qualifications (full list of subjects and specification codes)",
-      "url": "https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level",
+      "url": "https://www.ocr.org.uk/qualifications/as-and-a-level/",
       "sourceType": "board-listing",
       "tier": 1,
       "accessedAt": "2026-10-10",
-      "notes": "Complete listing page retrieved. Used to confirm which OCR AS/A Level qualifications currently exist, their specification codes, and where OCR publishes more than one specification (A/B/MEI/Salters routes)."
+      "notes": "Complete listing page retrieved. Used to confirm which OCR AS/A Level qualifications currently exist, their specification codes, and where OCR publishes more than one specification (A/B/MEI/Salters routes). Re-checked 2026-12-07: the listing is now cited at its public address on www.ocr.org.uk. The earlier address (an internal Cambridge OCR mirror host) is an internal mirror that no longer responds. Every OCR specification code cited in the dataset notes is on the public page."
     },
     "edexcel-1ph0-2h-examiners-report-2025": {
       "board": "Edexcel",
@@ -95,15 +95,15 @@
       "accessedAt": "2026-10-10",
       "notes": "Full text retrieved, including the version-control table. Versions 1.0 and 1.1 of the same document also exist; 1.2 is the current one found. Also confirms AQA D&T Product Design is 7552 (Fashion and Textiles is 7562), that A-level Business 7132 has its final sitting in 2027, and that the AS Business paper is 7137 (new)."
     },
-    "aqa-gcse-timetable-2027-v1-2": {
+    "aqa-gcse-timetable-2027-v1-3": {
       "board": "AQA",
       "qualification": "GCSE",
-      "title": "AQA Exam timetable May/June 2027 — GCSE, AQA Certificates, ELC and Projects (Version 1.2)",
-      "url": "https://www.aqa.org.uk/files/449f89fe-eb10-43c4-9f7f-d94906b16007/8dfe25454c7bcaa686393e07ade5d2f194bc7fa0.pdf",
+      "title": "AQA Exam timetable May/June 2027 — GCSE, AQA Certificates, ELC and Projects (Version 1.3)",
+      "url": "https://www.aqa.org.uk/files/449f89fe-eb10-43c4-9f7f-d94906b16007/7e84a1d0831354cf3946b90ad0ce80bc06741ef0.pdf",
       "sourceType": "timetable",
       "tier": 1,
-      "accessedAt": "2026-10-10",
-      "notes": "Full text retrieved, including the version-control table. Versions 1.0 and 1.1 of the same document also exist; 1.2 is the current one found."
+      "accessedAt": "2026-12-05",
+      "notes": "Full text retrieved, including the version-control table. Version 1.3 is the current document; version 1.2, the one first recorded here, was replaced and its address now returns 404 (re-checked 2026-12-05). The version-control table lists the changes since the confirmed May 2026 timetable: version 1.1 moved a Physical Education submission date, version 1.2 moved Level 2 Certificate Further Mathematics Paper 1 (8365/1) to 9 June PM, and version 1.3 moved the same paper again, to 24 May PM. It lists no other change."
     }
   },
   "datasets": [
@@ -3044,7 +3044,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "OCR's official AS and A Level listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10) shows two specifications for this subject: Mathematics A (H230) and Mathematics B (MEI) (H630). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
+      "verificationNotes": "OCR's official AS and A Level listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10) shows two specifications for this subject: Mathematics A (H230) and Mathematics B (MEI) (H630). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
       "specMap": null,
       "flags": [
         "SPEC_VARIANT_AMBIGUOUS"
@@ -3070,7 +3070,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "OCR's official AS and A Level listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10) shows two specifications for this subject: Mathematics A, Further (H235) and Mathematics B (MEI), Further (H635). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
+      "verificationNotes": "OCR's official AS and A Level listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10) shows two specifications for this subject: Mathematics A, Further (H235) and Mathematics B (MEI), Further (H635). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
       "specMap": null,
       "flags": [
         "SPEC_VARIANT_AMBIGUOUS"
@@ -3096,7 +3096,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "OCR's official AS and A Level listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10) shows two specifications for this subject: Biology A (H020) and Biology B (Advancing Biology) (H022). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
+      "verificationNotes": "OCR's official AS and A Level listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10) shows two specifications for this subject: Biology A (H020) and Biology B (Advancing Biology) (H022). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
       "specMap": null,
       "flags": [
         "SPEC_VARIANT_AMBIGUOUS"
@@ -3122,7 +3122,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "OCR's official AS and A Level listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10) shows two specifications for this subject: Chemistry A (H032) and Chemistry B (Salters) (H033). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
+      "verificationNotes": "OCR's official AS and A Level listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10) shows two specifications for this subject: Chemistry A (H032) and Chemistry B (Salters) (H033). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
       "specMap": null,
       "flags": [
         "SPEC_VARIANT_AMBIGUOUS"
@@ -3148,7 +3148,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "OCR's official AS and A Level listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10) shows two specifications for this subject: Physics A (H156) and Physics B (Advancing Physics) (H157). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
+      "verificationNotes": "OCR's official AS and A Level listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10) shows two specifications for this subject: Physics A (H156) and Physics B (Advancing Physics) (H157). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
       "specMap": null,
       "flags": [
         "SPEC_VARIANT_AMBIGUOUS"
@@ -3174,7 +3174,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10): Computer Science (H046). Topic content has NOT yet been compared with the specification.",
+      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10): Computer Science (H046). Topic content has NOT yet been compared with the specification.",
       "specMap": null,
       "flags": [],
       "unresolved": []
@@ -3198,7 +3198,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10): History (H105). Topic content has NOT yet been compared with the specification.",
+      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10): History (H105). Topic content has NOT yet been compared with the specification.",
       "specMap": null,
       "flags": [],
       "unresolved": []
@@ -3222,7 +3222,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10): Geography (H081). Topic content has NOT yet been compared with the specification.",
+      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10): Geography (H081). Topic content has NOT yet been compared with the specification.",
       "specMap": null,
       "flags": [],
       "unresolved": []
@@ -3246,7 +3246,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10): Latin (H043). Topic content has NOT yet been compared with the specification.",
+      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10): Latin (H043). Topic content has NOT yet been compared with the specification.",
       "specMap": null,
       "flags": [],
       "unresolved": []
@@ -3270,7 +3270,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10): Classical Greek (H044). Topic content has NOT yet been compared with the specification.",
+      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10): Classical Greek (H044). Topic content has NOT yet been compared with the specification.",
       "specMap": null,
       "flags": [],
       "unresolved": []
@@ -4734,7 +4734,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "OCR's official AS and A Level listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10) shows two specifications for this subject: Mathematics A (H240) and Mathematics B (MEI) (H640). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
+      "verificationNotes": "OCR's official AS and A Level listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10) shows two specifications for this subject: Mathematics A (H240) and Mathematics B (MEI) (H640). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
       "specMap": null,
       "flags": [
         "SPEC_VARIANT_AMBIGUOUS"
@@ -4760,7 +4760,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "OCR's official AS and A Level listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10) shows two specifications for this subject: Mathematics A, Further (H245) and Mathematics B (MEI), Further (H645). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
+      "verificationNotes": "OCR's official AS and A Level listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10) shows two specifications for this subject: Mathematics A, Further (H245) and Mathematics B (MEI), Further (H645). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
       "specMap": null,
       "flags": [
         "SPEC_VARIANT_AMBIGUOUS"
@@ -4786,7 +4786,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "OCR's official AS and A Level listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10) shows two specifications for this subject: Biology A (H420) and Biology B (Advancing Biology) (H422). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
+      "verificationNotes": "OCR's official AS and A Level listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10) shows two specifications for this subject: Biology A (H420) and Biology B (Advancing Biology) (H422). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
       "specMap": null,
       "flags": [
         "SPEC_VARIANT_AMBIGUOUS"
@@ -4812,7 +4812,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "OCR's official AS and A Level listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10) shows two specifications for this subject: Chemistry A (H432) and Chemistry B (Salters) (H433). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
+      "verificationNotes": "OCR's official AS and A Level listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10) shows two specifications for this subject: Chemistry A (H432) and Chemistry B (Salters) (H433). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
       "specMap": null,
       "flags": [
         "SPEC_VARIANT_AMBIGUOUS"
@@ -4838,7 +4838,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "OCR's official AS and A Level listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10) shows two specifications for this subject: Physics A (H556) and Physics B (Advancing Physics) (H557). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
+      "verificationNotes": "OCR's official AS and A Level listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10) shows two specifications for this subject: Physics A (H556) and Physics B (Advancing Physics) (H557). The dataset does not record which it follows (comments in topics.js are not independent evidence), so no single specification code is recorded. Topic content has NOT yet been compared with a specification.",
       "specMap": null,
       "flags": [
         "SPEC_VARIANT_AMBIGUOUS"
@@ -4864,7 +4864,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10): Computer Science (H446). Topic content has NOT yet been compared with the specification.",
+      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10): Computer Science (H446). Topic content has NOT yet been compared with the specification.",
       "specMap": null,
       "flags": [],
       "unresolved": []
@@ -4888,7 +4888,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10): History (H505). Topic content has NOT yet been compared with the specification.",
+      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10): History (H505). Topic content has NOT yet been compared with the specification.",
       "specMap": null,
       "flags": [],
       "unresolved": []
@@ -4912,7 +4912,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10): Geography (H481). Topic content has NOT yet been compared with the specification.",
+      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10): Geography (H481). Topic content has NOT yet been compared with the specification.",
       "specMap": null,
       "flags": [],
       "unresolved": []
@@ -4936,7 +4936,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10): Latin (H443). Topic content has NOT yet been compared with the specification.",
+      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10): Latin (H443). Topic content has NOT yet been compared with the specification.",
       "specMap": null,
       "flags": [],
       "unresolved": []
@@ -4960,7 +4960,7 @@
       ],
       "sourceSection": null,
       "verifiedAt": null,
-      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://ocr-live-prd95.cambridgeassessment.org.uk/qualifications/as-and-a-level, accessed 2026-10-10): Classical Greek (H444). Topic content has NOT yet been compared with the specification.",
+      "verificationNotes": "Existence and specification code confirmed against OCR's official AS and A Level qualifications listing (https://www.ocr.org.uk/qualifications/as-and-a-level/, accessed 2026-10-10): Classical Greek (H444). Topic content has NOT yet been compared with the specification.",
       "specMap": null,
       "flags": [],
       "unresolved": []
