@@ -48,6 +48,7 @@
 /* ── Flip card ──────────────────────────────────────────────────────────── */
 .rf-flip-wrap { width: 100%; max-width: 560px; margin: 0 auto; }
 .rf-flip-card { cursor: pointer; perspective: 1400px; width: 100%; height: 270px; user-select: none; margin-bottom: 16px; }
+.rf-flip-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 16px; }
 .rf-flip-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.4,0,.2,1); }
 .rf-flip-inner.is-flipped { transform: rotateY(180deg); }
 .rf-flip-face {
