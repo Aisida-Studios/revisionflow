@@ -99,3 +99,25 @@ export function deckFromDraft(draft, cards, pool) {
   }
   return out
 }
+
+// ── The list at the top of the Quiz tab ────────────────────────────────────────────────────────────────────────────────
+
+// Saved quizzes, newest first. savedAt is a Firestore Timestamp (null for a write the server has not confirmed yet): those sort last.
+export function newestFirst(drafts) {
+  const when = (d) => (d && d.savedAt && typeof d.savedAt.toMillis === 'function' ? d.savedAt.toMillis() : 0)
+  return [...(Array.isArray(drafts) ? drafts : [])].sort((a, b) => when(b) - when(a))
+}
+
+// The saved quizzes that can be listed by title: their set is in My Sets and still has something left to answer. `drafts` is already
+// in the order to show (newestFirst); at most `limit` are returned. A saved quiz on a set that is not in My Sets (a public set) has
+// no title to list, and one whose set was deleted is ignored. -> [{ set, draft }] with `draft` as usableDraft returns it.
+export function unfinishedQuizzes(drafts, mySets, limit = 5) {
+  const out = []
+  for (const d of Array.isArray(drafts) ? drafts : []) {
+    const set = (mySets || []).find(s => s && d && s.id === d.id)
+    const draft = set ? usableDraft(d, set.cards) : null
+    if (draft) out.push({ set, draft })
+    if (out.length >= limit) break
+  }
+  return out
+}
