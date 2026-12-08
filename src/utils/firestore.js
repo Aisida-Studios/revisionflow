@@ -805,6 +805,11 @@ export const getQuizDraft = async (uid, setId) => {
   return snap.exists() ? snap.data() : null
 }
 export const deleteQuizDraft = (uid, setId) => deleteDoc(doc(db, 'users', uid, 'quizDrafts', setId))
+// Every unfinished quiz the student has saved (one document per flashcard set): the list at the top of the Quiz tab.
+export const getQuizDrafts = async (uid) => {
+  const snap = await getDocs(collection(db, 'users', uid, 'quizDrafts'))
+  return snap.docs.map(d => ({ id: d.id, ...d.data() }))
+}
 
 /* =========================
    QUALIFICATION SWITCH ARCHIVING
