@@ -124,6 +124,7 @@ DATA STORAGE (Firebase Firestore):
 - users/{uid}/quests/{date}: daily quest progress
 - users/{uid}/flashcardSets: saved flashcard sets, including per-card mastery and spaced-repetition schedule
 - users/{uid}/quizResults: quiz history
+- users/{uid}/quizDrafts: an unfinished quiz saved by Save progress (one per flashcard set), removed when the quiz is finished or started again
 - publicFlashcards: public flashcard sets
 - topicResourceLinks: admin-curated verified resource links`
 
