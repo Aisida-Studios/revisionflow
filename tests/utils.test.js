@@ -31,7 +31,8 @@ import { gradePaper, staleGradeFix, customBoundarySetFor, BOUNDARY_SOURCES, boun
 // paperLabel.js belongs to the learning-content chat; the checks below on these five exports are the contract B's files rely on.
 import { isUnofficial, paperYearText, paperTitle, paperShort, paperGroupKey } from '../src/utils/paperLabel.js'
 import { PAPER_NAME_MAX, cleanPaperName, paperNumberText, paperKindMatches, paperPromptText } from '../src/utils/attemptText.js'
-import { snapshotQuiz, answeredInDraft, usableDraft, draftCards, deckFromDraft } from '../src/utils/quizDraft.js'
+import { snapshotQuiz, answeredInDraft, usableDraft, draftCards, deckFromDraft, newestFirst, unfinishedQuizzes } from '../src/utils/quizDraft.js'
+import { flashcardKeyAction } from '../src/utils/flashcardKeys.js'
 import { buildPathOf, latestBuildPath, isNewBuild, shouldCheckNow, isTypingIn, isBusyRoute, reloadNow, createVersionChecker, BUSY_ROUTES, VERSION_CHECK_GAP_MS } from '../src/utils/versionCheck.js'
 import { validateQuestionStructure } from '../netlify/functions/lib/structure.js'
 import { groupsFromQuestions } from '../src/utils/paperQuestions.js'
@@ -2089,6 +2090,78 @@ ok('Continue your quiz: a question whose answer was edited after saving gets fre
   const alone = { q: 'Alone?', a: 'Only answer' }                                             // nothing to build wrong options from: written instead
   const lonely = deckFromDraft({ deck: [{ q: 'Alone?', type: 'mc', opts: ['Old one', 'Old two'], selected: null, checked: null }] }, [alone], [alone])
   assert.equal(lonely[0].type, 'write'); assert.equal(lonely[0].checked, null)
+})
+
+// ── Flashcard keys (utils/flashcardKeys.js) ─────────────────────────────────────────────────────────────────────────────
+const keyEvent = (key, over = {}) => ({ key, target: { tagName: 'BODY', isContentEditable: false, closest: () => null }, defaultPrevented: false, ctrlKey: false, metaKey: false, altKey: false, repeat: false, isComposing: false, ...over })
+const onControl = (tagName) => ({ tagName, isContentEditable: false, closest: (sel) => (sel.includes(tagName.toLowerCase()) || sel.includes('role="button"') ? {} : null) })
+const flashState = { flipped: false, canRate: false, hasPrev: true, hasNext: true }
+
+ok('flashcard keys: Space and Enter flip, unless a button, link or the card itself has focus', () => {
+  assert.equal(flashcardKeyAction(keyEvent(' '), flashState), 'flip')
+  assert.equal(flashcardKeyAction(keyEvent('Enter'), flashState), 'flip')
+  for (const tag of ['BUTTON', 'A']) {
+    assert.equal(flashcardKeyAction(keyEvent(' ', { target: onControl(tag) }), flashState), null, tag + ' Space')
+    assert.equal(flashcardKeyAction(keyEvent('Enter', { target: onControl(tag) }), flashState), null, tag + ' Enter')
+  }
+  assert.equal(flashcardKeyAction(keyEvent(' ', { target: { tagName: 'DIV', closest: (sel) => (sel.includes('[role="button"]') ? {} : null) } }), flashState), null)   // the card itself
+})
+
+ok('flashcard keys: typing in a text box is never touched', () => {
+  const typing = [{ tagName: 'INPUT' }, { tagName: 'TEXTAREA' }, { tagName: 'SELECT' }, { tagName: 'DIV', isContentEditable: true }]
+  for (const target of typing) for (const key of [' ', 'Enter', 'ArrowLeft', 'ArrowRight', '1', '2', '3']) {
+    assert.equal(flashcardKeyAction(keyEvent(key, { target: { closest: () => null, ...target } }), { flipped: true, canRate: true, hasPrev: true, hasNext: true }), null, `${target.tagName} ${key}`)
+  }
+})
+
+ok('flashcard keys: the arrows move only when there is a card to move to', () => {
+  assert.equal(flashcardKeyAction(keyEvent('ArrowLeft'), flashState), 'prev')
+  assert.equal(flashcardKeyAction(keyEvent('ArrowRight'), flashState), 'next')
+  assert.equal(flashcardKeyAction(keyEvent('ArrowLeft'), { ...flashState, hasPrev: false }), null)
+  assert.equal(flashcardKeyAction(keyEvent('ArrowRight'), { ...flashState, hasNext: false }), null)
+  assert.equal(flashcardKeyAction(keyEvent('ArrowLeft', { target: onControl('BUTTON') }), flashState), 'prev')   // arrows work wherever focus is, except a text box
+})
+
+ok('flashcard keys: 1, 2 and 3 rate only once the card is flipped and rating is on', () => {
+  const live = { flipped: true, canRate: true, hasPrev: true, hasNext: true }
+  assert.deepEqual(['1', '2', '3'].map(k => flashcardKeyAction(keyEvent(k), live)), ['rate1', 'rate2', 'rate3'])
+  assert.equal(flashcardKeyAction(keyEvent('1'), { ...live, flipped: false }), null)
+  assert.equal(flashcardKeyAction(keyEvent('2'), { ...live, canRate: false }), null)
+  for (const k of ['0', '4', 'a', 'Tab', 'Escape', 'Shift']) assert.equal(flashcardKeyAction(keyEvent(k), live), null, k)
+})
+
+ok('flashcard keys: nothing happens with Ctrl, Meta or Alt, a held-down key, an IME, or a key already handled', () => {
+  const live = { flipped: true, canRate: true, hasPrev: true, hasNext: true }
+  for (const key of [' ', 'Enter', 'ArrowLeft', 'ArrowRight', '1']) {
+    for (const over of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }, { repeat: true }, { isComposing: true }, { defaultPrevented: true }]) {
+      assert.equal(flashcardKeyAction(keyEvent(key, over), live), null, `${key} ${JSON.stringify(over)}`)
+    }
+  }
+  assert.equal(flashcardKeyAction(null, live), null)
+})
+
+ok('the Quiz tab list: newest first, only quizzes on My Sets that still have something to answer, at most five', () => {
+  const t = (ms) => ({ toMillis: () => ms })
+  const answeredDeck = (n, total = 4) => Array.from({ length: total }, (_, i) => ({ q: `Q${i + 1}?`, type: 'write', answer: '', checked: i < n ? 'wrong' : null }))
+  const set = (id, title) => ({ id, title, cards: Array.from({ length: 4 }, (_, i) => ({ q: `Q${i + 1}?`, a: `A${i + 1}` })) })
+  const sets = [set('a', 'Cells'), set('b', 'Waves'), set('c', 'Atoms')]
+  const drafts = [
+    { id: 'b', savedAt: t(300), quizMode: 'mc', deck: answeredDeck(1) },
+    { id: 'a', savedAt: t(500), quizMode: 'mixed', deck: answeredDeck(2) },
+    { id: 'c', savedAt: null, quizMode: 'mc', deck: answeredDeck(3) },                 // a write the server has not confirmed yet
+    { id: 'public-set', savedAt: t(900), quizMode: 'mc', deck: answeredDeck(2) },      // not in My Sets: no title to list
+    { id: 'gone', savedAt: t(800), quizMode: 'mc', deck: answeredDeck(2) },            // its set was deleted
+  ]
+  assert.deepEqual(newestFirst(drafts).map(d => d.id), ['public-set', 'gone', 'a', 'b', 'c'])
+  assert.deepEqual(drafts.map(d => d.id), ['b', 'a', 'c', 'public-set', 'gone'])        // the input is not reordered
+  const listed = unfinishedQuizzes(newestFirst(drafts), sets)
+  assert.deepEqual(listed.map(x => x.set.title), ['Cells', 'Waves', 'Atoms'])
+  assert.equal(listed[0].draft.idx, 2); assert.equal(answeredInDraft(listed[0].draft), 2); assert.equal(listed[0].draft.quizMode, 'mixed')
+  assert.deepEqual(unfinishedQuizzes([{ id: 'a', deck: answeredDeck(0) }, { id: 'b', deck: answeredDeck(4) }], sets), [])      // nothing answered, nothing left
+  assert.equal(unfinishedQuizzes(newestFirst(drafts), sets, 2).length, 2)                // the limit
+  const many = Array.from({ length: 8 }, (_, i) => set('s' + i, 'Set ' + i)), manyDrafts = many.map(s => ({ id: s.id, deck: answeredDeck(1) }))
+  assert.equal(unfinishedQuizzes(manyDrafts, many).length, 5)                            // five by default
+  assert.deepEqual(unfinishedQuizzes(null, null), []); assert.deepEqual(newestFirst(null), [])
 })
 
 console.log(`\n${n} checks passed${failures.length ? `, ${failures.length} FAILED` : ''}`)
