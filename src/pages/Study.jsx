@@ -18,7 +18,8 @@ import {
 } from '../utils/firestore'
 import { generateFlashcards, generateFlashcardsChunked, generatePredictedQuestions, markAnswer, parseFlashcards, getFlashcardSetFromCache, saveFlashcardSetToCache, generateDistractorBatch } from '../utils/ai'
 import { shuffled, pickLocalDistractors, buildOptions, cleanProposed, cardKey, createDistractorTopUp } from '../utils/distractors'
-import { snapshotQuiz, deckFromDraft, usableDraft, draftCards, answeredInDraft } from '../utils/quizDraft'
+import { snapshotQuiz, deckFromDraft, usableDraft, draftCards, answeredInDraft, newestFirst, unfinishedQuizzes } from '../utils/quizDraft'
+import { flashcardKeyAction } from '../utils/flashcardKeys'
 import { getSubjectQualification, subjectColour, getSubjectList } from '../data/subjects'
 import { canonicalBoard, boardLabel } from '../data/boards'
 import BoardOptions from '../components/BoardOptions'
@@ -37,7 +38,7 @@ import AutoFormatTextarea from '../components/AutoFormatTextarea'
 import UpgradeNotice from '../components/UpgradeNotice'
 import { useFreeUses } from '../hooks/useFreeUses'
 import { consumeFeatureUse, isUpgradeCode, entitlementMessage } from '../utils/entitlementsClient'
-import { formatMathSymbols } from '../utils/richText'
+import { formatMathSymbols, stripMarkers } from '../utils/richText'
 import { componentForSubject } from '../components/illustrations/SubjectIllustration'
 import toast from 'react-hot-toast'
 import {
@@ -134,7 +135,7 @@ function myQualificationFor(subject, profile) {
 /* ── Helpers ───────────────────────────────────────────────────────────────── */
 
 /* ── Flip card ─────────────────────────────────────────────────────────────── */
-function FlipCard({ card, index, total, onRate, showRate, uid, subject, struggling }) {
+function FlipCard({ card, index, total, onRate, showRate, uid, subject, struggling, onPrev, onNext }) {
   // Flip state belongs to ONE card: it is stored as "the index that is flipped", so moving to a
   // different card is unflipped in the very same render. (The old effect reset it a render later,
   // which showed the next or previous card's answer for a moment.) The inner element is also keyed
@@ -143,9 +144,33 @@ function FlipCard({ card, index, total, onRate, showRate, uid, subject, struggli
   const [flippedIndex, setFlippedIndex] = useState(null)
   const flipped = flippedIndex === index
   const accent = subjectColour(subject)
+  const flip = () => setFlippedIndex(f => (f === index ? null : index))
+  // Keyboard: Space or Enter flips, Left and Right move between cards, 1 / 2 / 3 rate once the card is flipped (utils/flashcardKeys.js
+  // decides what a key means). The handler reads the latest props through a ref, so it is attached once rather than on every render,
+  // and it stands down while any dialog is open.
+  const keysRef = useRef(null)
+  keysRef.current = { flipped, canRate: !!(showRate && onRate), hasPrev: !!onPrev, hasNext: !!onNext, flip, onPrev, onNext, onRate }
+  useEffect(() => {
+    const onKey = (e) => {
+      const k = keysRef.current
+      const act = flashcardKeyAction(e, k)
+      if (!act || document.querySelector('.modal-overlay, [role="dialog"], [aria-modal="true"]')) return
+      e.preventDefault()
+      if (act === 'flip') k.flip()
+      else if (act === 'prev') k.onPrev()
+      else if (act === 'next') k.onNext()
+      else k.onRate(Number(act.slice(4)))
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+  // The card is a button for a keyboard or screen reader. Its label carries the face on show, because a button's own contents are not read out.
+  const cardLabel = `Card ${index + 1} of ${total}. ${flipped ? 'Answer' : 'Question'}: ${stripMarkers(flipped ? card.a : card.q)}. Press Space to ${flipped ? 'show the question' : 'show the answer'}.`
   return (
     <div className="rf-flip-wrap">
-      <div className="rf-flip-card" onClick={() => setFlippedIndex(f => (f === index ? null : index))}>
+      <div className="rf-flip-card" role="button" tabIndex={0} aria-label={cardLabel}
+        onClick={flip}
+        onKeyDown={e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) flip() } }}>
         <div key={index} className={`rf-flip-inner${flipped ? ' is-flipped' : ''}`}>
           <div className="rf-flip-face" style={{ borderColor: accent + '4d' }}>
             <div className="rf-flip-eyebrow" style={{ color: accent }}>Card {index+1} of {total}</div>
@@ -1058,6 +1083,13 @@ function StudySession({ cards: initCards, title, subject, onClose, onSave, uid, 
     )
   }
 
+  // Previous and Next, shared by the buttons and the arrow keys. Next on the last card is Finish.
+  const goPrev = () => setIdx(i => Math.max(0, i - 1))
+  const goNext = () => {
+    if (idx < filteredCards.length - 1) setIdx(i => i + 1)
+    else { const s = scores; setResults({ got: s.filter(v => v === 3).length, total: filteredCards.length, mode: 'flash', scores: s }); setMode('results'); if (setId) saveProgressNow() }
+  }
+
   if (mode==='flash') return (
     <div className="rf-session-shell">
       <TopBar />{exitPromptEl}
@@ -1066,15 +1098,16 @@ function StudySession({ cards: initCards, title, subject, onClose, onSave, uid, 
           <span>{idx+1}/{filteredCards.length}</span><span>{Math.round(idx/filteredCards.length*100)}%</span>
         </div>
         <div className="rf-progress-track">
-          <div className="rf-progress-fill" style={{ width:((idx+1)/cards.length*100)+'%' }} />
+          <div className="rf-progress-fill" style={{ width:((idx+1)/filteredCards.length*100)+'%' }} />
         </div>
       </div>
       <FlipCard card={filteredCards[idx]} index={idx} total={filteredCards.length} showRate onRate={handleFlashRate}
-        uid={uid} subject={subject} struggling={(cardMastery[filteredCards[idx]?.q] || 0) === 1} />
+        uid={uid} subject={subject} struggling={(cardMastery[filteredCards[idx]?.q] || 0) === 1}
+        onPrev={idx > 0 ? goPrev : undefined} onNext={idx < filteredCards.length - 1 ? goNext : undefined} />
       <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginTop:10 }}>
-        <button className="btn btn-ghost btn-sm" onClick={()=>setIdx(i=>Math.max(0,i-1))} disabled={idx===0}><ChevronLeft size={15}/> Prev</button>
-        <button className="btn btn-ghost btn-sm" onClick={()=>{if(idx<filteredCards.length-1)setIdx(i=>i+1);else{const s=scores;setResults({got:s.filter(v=>v===3).length,total:filteredCards.length,mode:'flash',scores:s});setMode('results');if(setId)saveProgressNow()}}}>
-          {idx<cards.length-1?<>Next <ChevronRight size={15}/></>:'Finish'}
+        <button className="btn btn-ghost btn-sm" onClick={goPrev} disabled={idx===0}><ChevronLeft size={15}/> Prev</button>
+        <button className="btn btn-ghost btn-sm" onClick={goNext}>
+          {idx<filteredCards.length-1?<>Next <ChevronRight size={15}/></>:'Finish'}
         </button>
       </div>
     </div>
@@ -1439,6 +1472,7 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
   const [started,     setStarted]     = useState(false)
   const [draft, setDraft] = useState(null)          // the unfinished quiz saved for the selected set, if any (utils/quizDraft.js)
   const [resuming, setResuming] = useState(null)    // the saved quiz being continued right now
+  const [savedDrafts, setSavedDrafts] = useState([])  // every saved unfinished quiz, newest first (getQuizDrafts)
   const snapshotRef = useRef(null)                  // TestMode puts a function here that reads the quiz as it stands
   const [results,     setResults]     = useState(null)
   const [timedChallenge, setTimedChallenge] = useState(false)
@@ -1566,10 +1600,33 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
       .catch(() => {})
     return () => { cancelled = true }
   }, [uid, selectedSet?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Every unfinished quiz, read whenever the setup screen is showing (on opening the tab, and again after Save progress, finishing or Back).
+  useEffect(() => {
+    if (!uid || started) return undefined
+    let cancelled = false
+    import('../utils/firestore').then(({ getQuizDrafts }) => getQuizDrafts(uid))
+      .then(list => { if (!cancelled) setSavedDrafts(newestFirst(list)) })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [uid, started])
   // "Start new": forget the saved quiz for this set.
   function discardDraft() {
     setDraft(null)
     if (uid && selectedSet) import('../utils/firestore').then(({ deleteQuizDraft }) => deleteQuizDraft(uid, selectedSet.id)).catch(() => {})
+  }
+  // Continue a saved quiz straight from the list, without choosing the set first (same effect as the per-set Continue button).
+  function continueSaved(set, d) {
+    setSelectedSet(set)
+    setQuizMode(d.quizMode === 'mixed' ? 'mixed' : 'mc')
+    setQCount(d.deck.length)
+    setResuming(d)
+    setStarted(true)
+  }
+  // "Start new" on a list entry: forget that saved quiz.
+  function discardSaved(setId) {
+    setSavedDrafts(list => list.filter(x => x.id !== setId))
+    if (selectedSet?.id === setId) setDraft(null)
+    if (uid) import('../utils/firestore').then(({ deleteQuizDraft }) => deleteQuizDraft(uid, setId)).catch(() => {})
   }
   useUnloadWarning(started && dirty)
 
@@ -1753,6 +1810,10 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
     )
   }
 
+  // The saved quizzes that can be listed: their set is in My Sets and still has something left to answer (the newest five). A saved quiz
+  // on a public set is not in My Sets, so it has no title here: choosing that set shows its own Continue card instead.
+  const unfinished = unfinishedQuizzes(savedDrafts, mySets)
+
   return (
     <div style={{ maxWidth: 640, margin: '0 auto' }}>
       <div style={{ marginBottom: 24 }}>
@@ -1761,6 +1822,37 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
           Test yourself on a flashcard set — yours or a public one.
         </p>
       </div>
+
+      {unfinished.length > 0 && (
+        <div className="card" style={{ padding: 16, marginBottom: 16 }}>
+          <div style={{ fontWeight: 700, marginBottom: 8 }}>Continue your quiz</div>
+          {unfinished.map(({ set, draft: d }) => (
+            <div key={set.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', padding: '8px 0' }}>
+              <div style={{ minWidth: 0, flex: '1 1 160px' }}>
+                <div style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{set.title}</div>
+                <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{answeredInDraft(d)} of {d.deck.length} questions answered</div>
+              </div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button className="btn btn-primary" onClick={() => continueSaved(set, d)}>Continue</button>
+                <button className="btn btn-secondary" onClick={() => discardSaved(set.id)}>Start new</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {selectedSet && draft && !unfinished.some(u => u.set.id === selectedSet.id) && (
+        <div className="card" style={{ padding: 16, marginBottom: 16 }}>
+          <div style={{ fontWeight: 700 }}>Continue your quiz</div>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '2px 0 12px' }}>
+            {answeredInDraft(draft)} of {draft.deck.length} questions answered on this set.
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button className="btn btn-primary" onClick={() => { setQuizMode(draft.quizMode === 'mixed' ? 'mixed' : 'mc'); setQCount(draft.deck.length); setResuming(draft); setStarted(true) }}>Continue</button>
+            <button className="btn btn-secondary" onClick={discardDraft}>Start new</button>
+          </div>
+        </div>
+      )}
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
         <button className="btn btn-ghost btn-sm" onClick={openHistory}>
@@ -1976,19 +2068,6 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
                 )}
               </div>
             )}
-          </div>
-        </div>
-      )}
-
-      {selectedSet && draft && (
-        <div className="card" style={{ padding: 16, marginBottom: 12 }}>
-          <div style={{ fontWeight: 700 }}>Continue your quiz</div>
-          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '2px 0 12px' }}>
-            {answeredInDraft(draft)} of {draft.deck.length} questions answered on this set.
-          </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button className="btn btn-primary" onClick={() => { setQuizMode(draft.quizMode === 'mixed' ? 'mixed' : 'mc'); setQCount(draft.deck.length); setResuming(draft); setStarted(true) }}>Continue</button>
-            <button className="btn btn-secondary" onClick={discardDraft}>Start new</button>
           </div>
         </div>
       )}
