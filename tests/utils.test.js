@@ -2164,6 +2164,30 @@ ok('the Quiz tab list: newest first, only quizzes on My Sets that still have som
   assert.deepEqual(unfinishedQuizzes(null, null), []); assert.deepEqual(newestFirst(null), [])
 })
 
+ok('netlify.toml answers /__/auth/* with the Firebase project handler, above the /* catch-all', () => {
+  const toml = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8')
+  // The [[redirects]] rules in file order; comments and blank lines are ignored, so a commented-out rule is not a rule.
+  const rules = []
+  let current = null
+  for (const raw of toml.split('\n')) {
+    const line = raw.trim()
+    if (!line || line.startsWith('#')) continue
+    if (line === '[[redirects]]') { current = {}; rules.push(current); continue }
+    if (line.startsWith('[')) { current = null; continue }                                  // another table (headers, conditions...)
+    const pair = line.match(/^(from|to|status|force)\s*=\s*(.+)$/)
+    if (current && pair) current[pair[1]] = pair[2].trim().replace(/^"|"$/g, '')
+  }
+  const auth = rules.findIndex(r => r.from === '/__/auth/*')
+  const catchAll = rules.findIndex(r => r.from === '/*' && r.to === '/index.html')
+  assert.ok(auth >= 0, 'an uncommented /__/auth/* redirect is missing: without it sign-in on the first-party auth domain gets the app page')
+  assert.ok(catchAll >= 0, 'the /* catch-all is missing')
+  assert.ok(auth < catchAll, 'the /__/auth/* rule must be listed before the /* catch-all')
+  assert.match(rules[auth].to, /^https:\/\/[a-z0-9][a-z0-9-]*\.firebaseapp\.com\/__\/auth\/:splat$/, 'the rule must name the real Firebase project, not a placeholder')
+  assert.equal(rules[auth].status, '200')                                                    // a rewrite (proxy), not a redirect the browser follows
+  assert.equal(rules[auth].force, 'true')
+  assert.ok(!toml.includes('<PROJECT_ID>') || toml.split('<PROJECT_ID>').length === 1, 'a <PROJECT_ID> placeholder is still in the file')
+})
+
 console.log(`\n${n} checks passed${failures.length ? `, ${failures.length} FAILED` : ''}`)
 if (failures.length) {
   console.log('\nFailed:')
