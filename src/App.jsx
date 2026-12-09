@@ -3,6 +3,7 @@
 import './utils/pwaInstall'
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { isStandaloneApp } from './utils/authUi'
 import { ThemeProvider } from './context/ThemeContext'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { BadgeProvider } from './context/BadgeContext'
@@ -147,6 +148,14 @@ function OnboardingRoute({ children }) {
   return children
 }
 
+// The installed app (home-screen icon) opens at "/". It never shows the marketing page: everyone goes to the sign-in page, where PublicOnly
+// sends signed-in students on to onboarding or the dashboard, so signed-in people never see a sign-in form. In a normal browser "/" is
+// still the landing page.
+function HomeRoute() {
+  if (isStandaloneApp()) return <Navigate to="/login" replace />
+  return <Landing />
+}
+
 // How long someone who is already signed in waits on the sign-in pages for their profile before being sent on anyway.
 const PROFILE_WAIT_MS = 8000
 
@@ -205,7 +214,7 @@ export default function App() {
                 <Suspense fallback={<PageLoader />}>
                   <Routes>
                     {/* Public — no sidebar */}
-                    <Route path="/"            element={<WithCanonical path="/"><Landing /></WithCanonical>} />
+                    <Route path="/"            element={<WithCanonical path="/"><HomeRoute /></WithCanonical>} />
                     <Route path="/privacy"     element={<WithCanonical path="/privacy"><PrivacyPolicy /></WithCanonical>} />
                     <Route path="/pro"         element={<WithCanonical path="/pro"><Pro /></WithCanonical>} />
                     <Route path="/pro/success"  element={<Pro />} />
