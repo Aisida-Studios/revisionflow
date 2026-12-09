@@ -150,21 +150,22 @@
   to     = "/404.html"
   status = 404
 
-# ── First-party Firebase Auth handler (NOT enabled: it needs the Firebase project id) ─
-# Only needed if Google sign-in fails inside the installed app, because the sign-in redirect lives on
-# <project>.firebaseapp.com while the app lives on www.revisionflow.co.uk, and the result can be lost between the two.
-# To switch it on:
+# ── First-party Firebase Auth handler (ENABLED) ─────────────────────────────────────────────────────────────────
+# The sign-in redirect lives on <project>.firebaseapp.com while the app lives on www.revisionflow.co.uk, and the result can be lost
+# between the two (the installed app especially). This rule answers www.revisionflow.co.uk/__/auth/* with the Firebase project's own
+# handler, so sign-in stays on one domain. The project id is written in because Netlify cannot read an environment variable inside a
+# redirect rule. It must stay ABOVE the /* catch-all or the catch-all swallows it; tests/utils.test.js checks that.
+# The app only uses it when it is built with VITE_FIREBASE_AUTH_DOMAIN=www.revisionflow.co.uk. That and the two consoles are set
+# outside this file:
 #   1. In Netlify's environment variables set VITE_FIREBASE_AUTH_DOMAIN=www.revisionflow.co.uk, then redeploy.
 #   2. In the Google OAuth client that Firebase Auth uses, add https://www.revisionflow.co.uk/__/auth/handler as an
 #      authorised redirect URI.
 #   3. In the Firebase console (Authentication > Settings > Authorised domains) add www.revisionflow.co.uk.
-#   4. Replace <PROJECT_ID> below with the Firebase project id (Netlify cannot read an environment variable inside a
-#      redirect rule), uncomment the rule, and keep it ABOVE the /* catch-all so the catch-all does not swallow it.
-# [[redirects]]
-#   from   = "/__/auth/*"
-#   to     = "https://<PROJECT_ID>.firebaseapp.com/__/auth/:splat"
-#   status = 200
-#   force  = true
+[[redirects]]
+  from   = "/__/auth/*"
+  to     = "https://revisionflow-fc2f9.firebaseapp.com/__/auth/:splat"
+  status = 200
+  force  = true
 
 # ── React app — catch-all must be last ───────────────────────────────────────
 [[redirects]]
