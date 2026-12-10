@@ -20,12 +20,12 @@ PAGES & FEATURES:
 - AI Advisor (/ai): Chat with context-aware AI (30 messages/day free, 150/day Pro), grade predictor, next-topic suggestion, resource recommendations, study plan generator (Pro gets longer, week-by-week multi-week plans; free gets a phase-level plan), exam technique tips.
 - Calendar: Monthly/weekly view, 7-step schedule builder (rules-based, not AI), ICS import/export. Tasks appear as coloured multi-day blocks spanning their full duration.
 - Exam Dates: Add upcoming exams with subject, board, paper, date. Emergency Mode triggers when exam is within 7 days.
-- Past Papers: Log paper attempts (score, grade, year, tier). Auto-fills grade boundaries (AQA/Edexcel/OCR, 2019–2025, 2026 estimated). Grade trajectory charts. Mistakes tab — log, view and manage mistakes from papers.
+- Past Papers: Log paper attempts (score, grade, year, tier). Auto-fills grade boundaries (AQA/Edexcel/OCR, 2019–2025, 2026 estimated). A paper with no official year (a mock, a practice paper or a teacher's paper) can be logged as Unofficial with a name and its own total marks; its grade comes from another year's boundaries (only where real ones exist) or from boundaries you enter yourself, and the result says which were used. Grade trajectory charts. Mistakes tab — log, view and manage mistakes from papers.
 - Topics: Confidence ratings (1-5) per spec topic. Views: List, Overview (your own confidence ratings summarised by topic, self-assessed), Resources, Notes (your own per-subject revision notes; there are no AI-generated topic notes). All 5 supported boards (AQA, Edexcel, OCR, Eduqas / WJEC, CCEA), GCSE, AS-Level and A-Level, each kept fully separate. Cambridge International is not currently supported. Each topic has a Resources button: hand-checked direct links for the most-used GCSE Maths, Science and English topics, otherwise a revision-notes page for the student's board and subject, otherwise a site search for the topic on Corbett Maths, Save My Exams, BBC Bitesize and PMT (a search link may not land on the exact page). Some courses have options (for example Further Maths, English Literature texts, History and Physics): students choose theirs in onboarding, Profile or Topics, and topics from options not chosen are hidden from topic lists while ratings and notes are kept.
 - Study Tools (/study): Five tabs:
   * Flashcards — AI generator (up to 50 cards for Pro, 20 for free), saved sets (private by default; sets a student writes can be made public, AI-generated sets always stay private), create custom sets, flip-card UI, confidence rating, on-demand AI memory aids for cards you keep missing, Quizlet copy, CSV download, public sets library with search/filter
   * Practice — spaced repetition. Pulls due cards from every saved set (not just one), ranked so the ones you keep getting wrong come back the most often; cards you know well get spaced further apart automatically
-  * Quiz — Multiple choice (AI generates plausible wrong answers, not random ones), written, or mixed mode. Timed challenge mode (3 tries in all on the free plan, no limit on Pro). Quiz history with scores saved automatically. Browse and quiz on public sets, not just your own. Filter by subject
+  * Quiz — Multiple choice (AI generates plausible wrong answers, not random ones), written, or mixed mode. Timed challenge mode (3 tries in all on the free plan, no limit on Pro). Quiz history with scores saved automatically. Press Save progress in a multiple-choice or mixed quiz to carry on later: when you pick that set again, Continue your quiz offers Continue or Start new. Browse and quiz on public sets, not just your own. Filter by subject
   * Exam Questions — AI-generated practice questions in the style of AQA/Edexcel/OCR/Eduqas-WJEC/CCEA. These are drafts, not official exam content: check them and their mark schemes against your teacher's or the board's materials. Command words by mark value. Mark scheme hidden until revealed. Copy all button
   * Answer Marker — Submit a question and your answer (typed, pasted, or photographed), plus the mark scheme if you have it, and choose subject/board/qualification/marks. It returns an AI marking estimate (not official examiner marking; without a mark scheme it is clearly labelled as a guide based on the question and what is typically expected): awarded marks, credited points, not-credited points, AO breakdown, how to improve, annotation. Inline coaching on what the question's command word (e.g. "evaluate") actually requires. If your marks are consistently weak on one command word, it offers 3 targeted flashcards on just that skill. Recent marking history panel
 - Tutor (/tutor): Maths step-by-step solver (reveals one step at a time rather than the full answer, so it teaches the method) and English essay feedback (strengths, areas to improve, structure, technical accuracy, a rough indicative band). Both accept a photo instead of typing — see Photo scanning below. Free accounts get 5 Maths solves in all (no more than 2 a day) and 2 essay feedback requests in all (no more than 1 a day); Pro has no limit on Maths solves and up to 15 essay feedback requests a day.
@@ -81,7 +81,7 @@ EXAM QUESTIONS & MARKING:
 
 RESOURCES (Topics page):
 - Every topic has a Resources button
-- 3-tier system: verified direct links (hand-checked) > subject hub pages > Google site-search for exact topic
+- 3-tier system: verified direct links (hand-checked) > subject hub pages > a YouTube search and Google site-searches for the exact topic
 - Admin can import additional verified links via Admin → Resources tab
 - Cognito, Corbett Maths, Save My Exams, BBC Bitesize, PMT all covered
 
@@ -160,7 +160,7 @@ const FAQ = [
   },
   {
     q: 'How does quiz mode work?',
-    a: 'Go to Study Tools → Quiz. Pick a saved flashcard set, choose multiple choice, written, or mixed mode, set how many questions, and optionally turn on timed challenge mode (a countdown bar per question). Your results are saved to quiz history automatically. You can also browse public quiz sets.'
+    a: 'Go to Study Tools → Quiz. Pick a saved flashcard set, choose multiple choice, written, or mixed mode, set how many questions, and optionally turn on timed challenge mode (a countdown bar per question). Your results are saved to quiz history automatically. In a multiple-choice or mixed quiz you can press Save progress and carry on later: when you pick that set again, choose Continue to pick up where you stopped or Start new to begin again. You can also browse public quiz sets.'
   },
   {
     q: 'How do I get my answer marked by AI?',
@@ -172,7 +172,7 @@ const FAQ = [
   },
   {
     q: 'How do I find resources for a topic?',
-    a: 'In Topics, select your subject and find any topic in the list. Click the "Resources" button next to it. For the most-used GCSE Maths, Science and English topics you will see hand-checked direct links. Otherwise you will see a revision-notes page for your board and subject, and site-search links for Save My Exams, PMT, and BBC Bitesize that search for your exact topic name. We cannot hand-check a link for every topic, so a search link may not land on the exact page.'
+    a: 'In Topics, select your subject and find any topic in the list. Click the "Resources" button next to it. For the most-used GCSE Maths, Science and English topics you will see hand-checked direct links. Otherwise you will see a revision-notes page for your board and subject, a YouTube search for your exact topic, and site-search links for Save My Exams, PMT, and BBC Bitesize that search for your exact topic name. We cannot hand-check a link for every topic, so a search link may not land on the exact page.'
   },
   {
     q: 'How do I import flashcards to Quizlet?',
@@ -263,7 +263,7 @@ const FEATURES = [
   { icon: BarChart2,     title: 'Analytics',         desc: 'Study charts, subject distribution, grade trajectory, heatmap, your own start date', colour: '#22c55e' },
   { icon: Users,         title: 'Friends',           desc: 'Add friends, friends leaderboard, referral system with name preview', colour: '#f97316' },
   { icon: Trophy,        title: 'Gamification',      desc: 'Infinite levels, 30 badges, daily quests, XP popups, activity-based streaks', colour: '#eab308' },
-  { icon: Link2,         title: 'Resources',         desc: 'Hand-checked links for the most-used topics, board pages and site-search fallbacks (Corbett, Save My Exams, BBC Bitesize, PMT)', colour: '#10b981' },
+  { icon: Link2,         title: 'Resources',         desc: 'Hand-checked links for the most-used topics, board pages, a YouTube search and site-search fallbacks (Corbett, Save My Exams, BBC Bitesize, PMT)', colour: '#10b981' },
   { icon: Globe,         title: 'Public Profiles',   desc: 'Shareable profile URL viewable without login — shows level, badges, subjects', colour: '#6366f1' },
   { icon: Palette,       title: 'Customisation',     desc: '10 colour themes, 12 profile icons (most unlock with XP and badges), dark/light mode', colour: '#e879f9' },
   { icon: Shield,        title: 'Privacy & Safety',  desc: 'GDPR compliant, Firebase security rules, account deletion', colour: '#64748b' },
@@ -373,6 +373,8 @@ Give a clear, friendly answer specific to RevisionFlow. Be concise (2-4 sentence
       <div className="card" style={{ marginBottom: 24, background: 'var(--accent-pale)', borderColor: 'var(--border-strong)' }}>
         <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--accent)', marginBottom: 8 }}>Recently added</div>
         <ul style={{ display: 'flex', flexDirection: 'column', gap: 5, margin: 0, paddingLeft: '1.2em', fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
+          <li><strong>Unofficial papers</strong> — Log a mock, practice or teacher's paper by name, then grade it with boundaries from another year or your own</li>
+          <li><strong>Continue your quiz</strong> — Press Save progress in a multiple-choice or mixed quiz and carry on where you stopped</li>
           <li><strong>Tutor</strong> — Maths step-by-step solver and English essay feedback, both accept a photo instead of typing. A few free tries, more on Pro</li>
           <li><strong>Photo scanning</strong> — Take or upload a photo of a question, problem or handwritten essay on the Tutor page and Answer Marker; it's transcribed into the text box for you to check before solving</li>
           <li><strong>Practice tab</strong> — Spaced repetition across every saved flashcard set, prioritising the cards you keep getting wrong</li>
@@ -384,7 +386,7 @@ Give a clear, friendly answer specific to RevisionFlow. Be concise (2-4 sentence
           <li><strong>Smarter multiple choice</strong> — Wrong answers in Quiz mode are AI-generated to actually look plausible, not just random other cards</li>
           <li><strong>Exam Questions revamp</strong> — AI-generated practice questions in each board's style with command words and hidden mark schemes (drafts, not official content)</li>
           <li><strong>Answer Marker revamp</strong> — AI marking estimate against your mark scheme, with AO breakdown, credited/not-credited points and mark band tips (not official marking)</li>
-          <li><strong>Per-topic resources</strong> — Resources button on every topic with verified links + site-search fallbacks</li>
+          <li><strong>Per-topic resources</strong> — Resources button on every topic with verified links where we have them, plus a YouTube search and site-search links for your exact topic</li>
           <li><strong>Public profiles</strong> — Viewable without login at /u/username</li>
           <li><strong>Personalised welcome</strong> — New users see a welcome card and personalised tour on first login</li>
           <li><strong>AS-Level launch</strong> — AS-Level is a fully separate qualification from A-Level everywhere in the app, with its own exam dates. Mix AS-Level and A-Level subjects on one account.</li>
