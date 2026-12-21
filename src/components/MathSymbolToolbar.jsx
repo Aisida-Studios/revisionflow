@@ -1,7 +1,9 @@
 // src/components/MathSymbolToolbar.jsx
 // Drop-in row of maths symbol buttons for a text input/textarea. Pass a ref to the actual DOM
 // node plus the field's current value and onChange so symbols insert at the cursor position
-// rather than always at the end.
+// rather than always at the end. αβγ opens a row of Greek letters, x₂ a row of science symbols.
+import { useState } from 'react'
+
 const SYMBOLS = [
   { label: 'x²', insert: '²' },
   { label: 'x³', insert: '³' },
@@ -16,8 +18,12 @@ const SYMBOLS = [
   { label: 'Δ',  insert: 'Δ' },
   { label: '∞',  insert: '∞' },
 ]
+const GREEK = ['α', 'β', 'γ', 'δ', 'ε', 'θ', 'λ', 'μ', 'ν', 'π', 'ρ', 'σ', 'τ', 'φ', 'ψ', 'ω', 'Γ', 'Δ', 'Σ', 'Φ', 'Ψ', 'Ω']
+const SCIENCE = ['°', '≈', '≠', '→', '⇌', 'Å', '⁺', '⁻', '₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉']
 
 export default function MathSymbolToolbar({ fieldRef, value, onChange }) {
+  const [more, setMore] = useState(null)   // null | 'greek' | 'science': one extra row open at a time
+
   function insertSymbol(symbol) {
     const el = fieldRef?.current
     const current = value ?? ''
@@ -34,27 +40,33 @@ export default function MathSymbolToolbar({ fieldRef, value, onChange }) {
     }
   }
 
+  // onMouseDown preventDefault keeps the field focused and its selection intact when a button is pressed, so a symbol lands at the cursor.
+  const keepFocus = e => e.preventDefault()
+  const symbolButton = (label, insert) => (
+    <button key={label} type="button" className="rf-sym-btn" aria-label={label}
+      onMouseDown={keepFocus} onClick={() => insertSymbol(insert)}>
+      {label}
+    </button>
+  )
+  const toggleButton = (id, label, name) => (
+    <button type="button" className="rf-sym-btn" aria-label={name} aria-expanded={more === id}
+      onMouseDown={keepFocus} onClick={() => setMore(m => (m === id ? null : id))}>
+      {label}
+    </button>
+  )
+
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
-      {SYMBOLS.map(s => (
-        <button
-          key={s.label}
-          type="button"
-          // Prevents the field from losing focus/selection when a button is clicked — without
-          // this, by the time onClick fires the browser has already blurred the field and reset
-          // its selection, so symbols would only ever be insertable at the end.
-          onMouseDown={e => e.preventDefault()}
-          onClick={() => insertSymbol(s.insert)}
-          title={s.label}
-          style={{
-            minWidth: 26, height: 24, padding: '0 5px', borderRadius: 5,
-            border: '1px solid var(--border)', background: 'var(--bg-surface)',
-            color: 'var(--text-secondary)', fontSize: '0.75rem', cursor: 'pointer', lineHeight: 1,
-          }}
-        >
-          {s.label}
-        </button>
-      ))}
+    <div style={{ marginTop: 4 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+        {SYMBOLS.map(s => symbolButton(s.label, s.insert))}
+        {toggleButton('greek', 'αβγ', 'Greek letters')}
+        {toggleButton('science', 'x₂', 'Science symbols')}
+      </div>
+      {more && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
+          {(more === 'greek' ? GREEK : SCIENCE).map(c => symbolButton(c, c))}
+        </div>
+      )}
     </div>
   )
 }
