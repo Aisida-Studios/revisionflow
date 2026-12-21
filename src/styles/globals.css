@@ -1148,3 +1148,8 @@ a.notif-item { cursor: pointer; }
 .mini-timer--pill .mini-timer-main { padding: 4px 6px 4px 10px; }
 .mini-timer--pill .mini-timer-time { font-size: 0.9rem; }
 .mini-timer--pill .mini-timer-btn { width: 40px; height: 40px; }
+
+/* Maths and science symbol buttons under a written answer (components/MathSymbolToolbar.jsx). 28px with a mouse, 40px on a touch screen. */
+.rf-sym-btn { min-width: 28px; height: 28px; padding: 0 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-secondary); font-size: 0.8rem; line-height: 1; cursor: pointer; }
+.rf-sym-btn:hover { background: var(--bg-card); color: var(--text-primary); }
+@media (pointer: coarse) { .rf-sym-btn { min-width: 40px; height: 40px; font-size: 0.95rem; } }
