@@ -31,8 +31,9 @@ import { gradePaper, staleGradeFix, customBoundarySetFor, BOUNDARY_SOURCES, boun
 // paperLabel.js belongs to the learning-content chat; the checks below on these five exports are the contract B's files rely on.
 import { isUnofficial, paperYearText, paperTitle, paperShort, paperGroupKey } from '../src/utils/paperLabel.js'
 import { PAPER_NAME_MAX, cleanPaperName, paperNumberText, paperKindMatches, paperPromptText } from '../src/utils/attemptText.js'
-import { snapshotQuiz, answeredInDraft, usableDraft, draftCards, deckFromDraft, newestFirst, unfinishedQuizzes } from '../src/utils/quizDraft.js'
+import { snapshotQuiz, answeredInDraft, usableDraft, draftCards, deckFromDraft, newestFirst, unfinishedQuizzes, earlyQuizResult, earlyWriteResult } from '../src/utils/quizDraft.js'
 import { flashcardKeyAction } from '../src/utils/flashcardKeys.js'
+import { quizKeyAction } from '../src/utils/quizKeys.js'
 import { buildPathOf, latestBuildPath, isNewBuild, shouldCheckNow, isTypingIn, isBusyRoute, reloadNow, createVersionChecker, BUSY_ROUTES, VERSION_CHECK_GAP_MS } from '../src/utils/versionCheck.js'
 import { validateQuestionStructure } from '../netlify/functions/lib/structure.js'
 import { groupsFromQuestions } from '../src/utils/paperQuestions.js'
@@ -2186,6 +2187,85 @@ ok('netlify.toml answers /__/auth/* with the Firebase project handler, above the
   assert.equal(rules[auth].status, '200')                                                    // a rewrite (proxy), not a redirect the browser follows
   assert.equal(rules[auth].force, 'true')
   assert.ok(!toml.includes('<PROJECT_ID>') || toml.split('<PROJECT_ID>').length === 1, 'a <PROJECT_ID> placeholder is still in the file')
+})
+
+// ── Quiz loading wait, finishing early, quiz keys ────────────────────────────────────────────────────────────────────────────
+await okAsync('quiz top-up: while the quiz is still loading (nothing reached yet) question 1 is upgraded too', async () => {
+  const loading = topUpRig(20); loading.current = -1
+  await loading.top.kick()
+  assert.ok(0 in loading.upgrades, 'question 1 has AI options before the quiz starts')
+  assert.equal(loading.upgrades[0].length, 4)
+  const started = topUpRig(20)                                                            // once the quiz has started, question 1 is on screen: left alone
+  await started.top.kick()
+  assert.ok(!(0 in started.upgrades))
+})
+
+await okAsync('quiz top-up: a stopped top-up, a used-up allowance and an AI that keeps failing each release kick(), so a quiz waiting for its first options stops waiting', async () => {
+  const stopped = topUpRig(20); stopped.top.stop()
+  await stopped.top.kick(); assert.deepEqual(stopped.calls, [])                           // resolves at once and asks for nothing
+  const spent = topUpRig(20, { fetch: async () => ({ error: "You have used today's AI allowance.", retryable: false }) })
+  await spent.top.kick()
+  assert.equal(spent.top.stats().calls, 1); assert.equal(spent.top.stats().stopped, true); assert.deepEqual(spent.upgrades, {})
+  const failing = topUpRig(20, { fetch: async () => ({ error: 'AI request timed out. Please try again.', retryable: true }) })
+  await failing.top.kick()
+  assert.equal(failing.top.stats().stopped, true); assert.deepEqual(failing.upgrades, {})
+})
+
+ok('quiz keys: 1-4 and A-D choose an option, only for an unanswered multiple-choice question and only up to its option count', () => {
+  const mc = { isMc: true, answered: false, optionCount: 4, canAdvance: false }
+  assert.deepEqual(['1', '2', '3', '4'].map(k => quizKeyAction(keyEvent(k), mc).index), [0, 1, 2, 3])
+  assert.deepEqual(['a', 'b', 'C', 'D'].map(k => quizKeyAction(keyEvent(k), mc).index), [0, 1, 2, 3])
+  assert.equal(quizKeyAction(keyEvent('2'), mc).type, 'option')
+  assert.equal(quizKeyAction(keyEvent('4'), { ...mc, optionCount: 3 }), null)             // there is no fourth option
+  assert.equal(quizKeyAction(keyEvent('d'), { ...mc, optionCount: 3 }), null)
+  assert.equal(quizKeyAction(keyEvent('2'), { ...mc, isMc: false }), null)                // a written question
+  assert.equal(quizKeyAction(keyEvent('2'), { ...mc, answered: true }), null)             // already answered
+  for (const k of ['e', '5', '0', ' ', 'Tab', 'Escape']) assert.equal(quizKeyAction(keyEvent(k), mc), null, k)
+})
+
+ok('quiz keys: Enter and the right arrow go on only when the question has a final result; Enter leaves a focused button alone', () => {
+  const done = { isMc: true, answered: true, optionCount: 4, canAdvance: true }
+  assert.deepEqual(quizKeyAction(keyEvent('Enter'), done), { type: 'next' })
+  assert.deepEqual(quizKeyAction(keyEvent('ArrowRight'), done), { type: 'next' })
+  assert.equal(quizKeyAction(keyEvent('Enter'), { ...done, canAdvance: false }), null)
+  assert.equal(quizKeyAction(keyEvent('ArrowRight'), { ...done, canAdvance: false }), null)
+  assert.equal(quizKeyAction(keyEvent('Enter', { target: onControl('BUTTON') }), done), null)     // Enter presses that button
+  assert.deepEqual(quizKeyAction(keyEvent('ArrowRight', { target: onControl('BUTTON') }), done), { type: 'next' })
+})
+
+ok('quiz keys: typing, Ctrl, Meta, Alt, a held-down key, an IME and a key already handled never trigger anything', () => {
+  const live = { isMc: true, answered: false, optionCount: 4, canAdvance: true }
+  for (const target of [{ tagName: 'INPUT' }, { tagName: 'TEXTAREA' }, { tagName: 'SELECT' }, { tagName: 'DIV', isContentEditable: true }]) {
+    for (const key of ['2', 'a', 'Enter', 'ArrowRight']) assert.equal(quizKeyAction(keyEvent(key, { target: { closest: () => null, ...target } }), live), null, `${target.tagName} ${key}`)
+  }
+  for (const over of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }, { repeat: true }, { isComposing: true }, { defaultPrevented: true }]) {
+    for (const key of ['2', 'a', 'Enter', 'ArrowRight']) assert.equal(quizKeyAction(keyEvent(key, over), live), null, `${key} ${JSON.stringify(over)}`)
+  }
+  assert.equal(quizKeyAction(null, live), null)
+})
+
+ok('finishing early counts only the questions with a final result and never marks the rest wrong', () => {
+  const card = (n) => ({ q: 'Q' + n, a: 'A' + n })
+  const qs = [
+    { type: 'mc', card: card(1), checked: 'correct' }, { type: 'mc', card: card(2), checked: 'wrong' }, { type: 'write', card: card(3), checked: 'idk' },
+    { type: 'mc', card: card(4), checked: 'timeout' }, { type: 'write', card: card(5), checked: 'pending' }, { type: 'write', card: card(6), checked: 'unmarked' },
+    { type: 'mc', card: card(7), checked: null }, { type: 'mc', card: card(8), checked: null },
+  ]
+  const r = earlyQuizResult(qs)
+  assert.deepEqual({ got: r.got, total: r.total }, { got: 1, total: 4 })                  // pending, unmarked and unseen questions do not count
+  assert.deepEqual(r.missed.map(c => c.q), ['Q2', 'Q3', 'Q4'])
+  assert.equal(Math.round(r.got / r.total * 100), 25)                                     // handleQuizDone saves got / total: a percentage of what was answered
+  assert.deepEqual(earlyQuizResult([]), { got: 0, total: 0, missed: [] }); assert.deepEqual(earlyQuizResult(null), { got: 0, total: 0, missed: [] })
+  assert.equal(earlyQuizResult(qs.map(q => ({ ...q, checked: null }))).total, 0)           // nothing answered: nothing to finish
+})
+
+ok('finishing the written-only quiz early: scores are 1 (right), 0 (wrong or "I don\'t know") or not answered', () => {
+  const deck = ['a', 'b', 'c', 'd', 'e'].map(q => ({ q, a: q.toUpperCase() }))
+  const scores = []; scores[0] = 1; scores[1] = 0; scores[3] = 1                          // the third and fifth are not answered (holes)
+  const r = earlyWriteResult(deck, scores)
+  assert.deepEqual({ got: r.got, total: r.total }, { got: 2, total: 3 }); assert.deepEqual(r.missed.map(c => c.q), ['b'])
+  assert.deepEqual(earlyWriteResult(deck, []), { got: 0, total: 0, missed: [] })
+  assert.deepEqual(earlyWriteResult(null, null), { got: 0, total: 0, missed: [] })
 })
 
 console.log(`\n${n} checks passed${failures.length ? `, ${failures.length} FAILED` : ''}`)
