@@ -18,8 +18,9 @@ import {
 } from '../utils/firestore'
 import { generateFlashcards, generateFlashcardsChunked, generatePredictedQuestions, markAnswer, parseFlashcards, getFlashcardSetFromCache, saveFlashcardSetToCache, generateDistractorBatch } from '../utils/ai'
 import { shuffled, pickLocalDistractors, buildOptions, cleanProposed, cardKey, createDistractorTopUp } from '../utils/distractors'
-import { snapshotQuiz, deckFromDraft, usableDraft, draftCards, answeredInDraft, newestFirst, unfinishedQuizzes } from '../utils/quizDraft'
+import { snapshotQuiz, deckFromDraft, usableDraft, draftCards, answeredInDraft, newestFirst, unfinishedQuizzes, earlyQuizResult, earlyWriteResult } from '../utils/quizDraft'
 import { flashcardKeyAction } from '../utils/flashcardKeys'
+import { quizKeyAction } from '../utils/quizKeys'
 import { getSubjectQualification, subjectColour, getSubjectList } from '../data/subjects'
 import { canonicalBoard, boardLabel } from '../data/boards'
 import BoardOptions from '../components/BoardOptions'
@@ -366,8 +367,16 @@ function WriteMode({ cards, onDone, uid, onAttempt }) {
   const [checked,setChecked]= useState(null) // null | 'pending' | 'correct' | 'wrong'
   const [scores,setScores]  = useState([])
   const inputRef = useRef(null)
+  const [confirmEnd, setConfirmEnd] = useState(false)   // "Finish the quiz now?" is open
 
-  useEffect(()=>{ setInput(''); setChecked(null); inputRef.current?.focus() },[idx])
+  useEffect(()=>{ setInput(''); setChecked(null); setConfirmEnd(false); inputRef.current?.focus() },[idx])
+
+  // Finish now: only questions with a final result count (a written answer still being marked does not, nor do unseen ones).
+  function finishEarly() {
+    const r = earlyWriteResult(deck, scores)
+    if (!r.total) return
+    onDone(r.got, r.total, r.missed)
+  }
 
   function handleAIResult(correct) {
     if (checked === 'idk') return      // "I don't know" is already marked wrong, and its revealed answer has to stay on screen
@@ -426,7 +435,7 @@ function WriteMode({ cards, onDone, uid, onAttempt }) {
         )}
       </div>
       {!checked && (
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button className="btn btn-primary" style={{ flex: 1 }} onClick={submitAnswer} disabled={!input.trim()}>
             Submit answer
           </button>
@@ -434,8 +443,8 @@ function WriteMode({ cards, onDone, uid, onAttempt }) {
             onAttempt?.(deck[idx], 1)
             setChecked('idk')
             setScores(s => { const ns=[...s]; ns[idx]=0; return ns })
-          }} title="I don't know — reveal answer">
-            IDK
+          }}>
+            I don't know
           </button>
         </div>
       )}
@@ -455,6 +464,22 @@ function WriteMode({ cards, onDone, uid, onAttempt }) {
       )}
       {checked && checked !== 'pending' && (
         <button className="btn btn-primary" style={{width:'100%'}} onClick={next}>{idx>=deck.length-1?'See results':'Next'}</button>
+      )}
+      {idx < deck.length - 1 && checked !== 'pending' && earlyWriteResult(deck, scores).total > 0 && (
+        confirmEnd ? (
+          <div className="card" style={{ padding: 14, marginTop: 12 }}>
+            <div style={{ fontWeight: 700 }}>Finish the quiz now?</div>
+            <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '2px 0 10px' }}>
+              You have answered {earlyWriteResult(deck, scores).total} of {deck.length}. Your score and progress count those only; the rest will not be marked wrong.
+            </div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button className="btn btn-primary" onClick={finishEarly}>Finish now</button>
+              <button className="btn btn-secondary" onClick={() => setConfirmEnd(false)}>Keep going</button>
+            </div>
+          </div>
+        ) : (
+          <button className="btn btn-ghost" style={{ width: '100%', marginTop: 8 }} onClick={() => setConfirmEnd(true)}>Finish quiz now</button>
+        )
       )}
     </div>
   )
@@ -563,6 +588,8 @@ function SpellMode({ cards, onDone, onAttempt }) {
   )
 }
 
+// A new quiz waits at most this long for its first AI-written options before it starts without them (the top-up carries on in the background).
+const FIRST_BATCH_WAIT_MS = 4000
 function TestMode({ cards, pool, onDone, uid, timePerQuestion, setId, onAttempt, resume, snapshotRef }) {
   const [qs, setQs]         = useState([])
   const [idx, setIdx]       = useState(resume ? resume.idx : 0)
@@ -575,6 +602,8 @@ function TestMode({ cards, pool, onDone, uid, timePerQuestion, setId, onAttempt,
   const qsRef  = useRef([])
   const idxRef = useRef(resume ? resume.idx : 0)
   const topUp  = useRef(null)
+  const answerRef = useRef(null)                       // the written answer on screen (one question is shown at a time)
+  const [confirmEnd, setConfirmEnd] = useState(false)  // "Finish the quiz now?" is open
   useEffect(() => { qsRef.current = qs }, [qs])
   useEffect(() => { idxRef.current = idx }, [idx])
   // "Continue your quiz": the parent (QuizTab) asks for the quiz as it stands when the student presses Save progress. What the student
@@ -620,15 +649,28 @@ function TestMode({ cards, pool, onDone, uid, timePerQuestion, setId, onAttempt,
       }
       if (cancelled) return
       qsRef.current = deck
+      // A new quiz waits (briefly) for its first AI options, so question 1 starts with them. Nothing to wait for when the quiz is a
+      // continued one, or when the set's options were already cached for every multiple-choice question.
+      let releaseFirst = () => {}
+      const firstBatch = new Promise(resolve => { releaseFirst = resolve })
+      let loadingPhase = !resume && deck.some((q, i) => q.type === 'mc' && status[i] !== 'done')
       topUp.current = createDistractorTopUp({
         getQuestions: () => qsRef.current,
-        getCurrent: () => idxRef.current,
+        getCurrent: () => (loadingPhase ? -1 : idxRef.current),      // while loading no question counts as reached, so question 1 is upgraded too
         fetchBatch: (items) => generateDistractorBatch(items, uid),
-        onUpgrade: (fresh) => { if (!cancelled) setAiOptions(prev => ({ ...prev, ...fresh })) },
+        onUpgrade: (fresh) => { if (!cancelled) setAiOptions(prev => ({ ...prev, ...fresh })); releaseFirst() },
         onComplete: (found) => { if (setId) saveCachedDistractors(setId, found) },
         status, hadCache,
       })
-      setAiOptions(ai); setQs(deck); setBuilding(false)
+      if (loadingPhase) {
+        topUp.current.kick().then(releaseFirst, releaseFirst)        // the loop ended (all done, failed, or today's allowance is used): stop waiting
+        let timer
+        await Promise.race([firstBatch, new Promise(resolve => { timer = setTimeout(resolve, FIRST_BATCH_WAIT_MS) })])
+        clearTimeout(timer)
+        loadingPhase = false
+        if (cancelled) return
+      }
+      setAiOptions(prev => ({ ...ai, ...prev })); setQs(deck); setBuilding(false)
       topUp.current.kick()
     }
     init()
@@ -636,6 +678,24 @@ function TestMode({ cards, pool, onDone, uid, timePerQuestion, setId, onAttempt,
   }, [])
   // Each new question is a chance to top up the ones ahead.
   useEffect(() => { if (topUp.current) topUp.current.kick() }, [idx])
+  // The "Finish the quiz now?" box belongs to one question: moving on closes it.
+  useEffect(() => { setConfirmEnd(false) }, [idx])
+  // Keyboard: 1-4 or A-D choose an option, Enter or the right arrow go to the next question (utils/quizKeys.js). Typing in a box, an open
+  // dialog, or the "Finish the quiz now?" box never triggers it.
+  useEffect(() => {
+    const onKey = (e) => {
+      const cur = qs[idx]
+      if (!cur || finished || confirmEnd || document.querySelector('.modal-overlay, [role="dialog"], [aria-modal="true"]')) return
+      const opts = aiOptions[idx] || cur.opts
+      const act = quizKeyAction(e, { isMc: cur.type === 'mc', answered: cur.checked !== null, optionCount: opts.length, canAdvance: cur.checked !== null && cur.checked !== 'pending' })
+      if (!act) return
+      e.preventDefault()
+      if (act.type === 'option') selectMC(opts[act.index])
+      else next()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   // Timed Challenge mode only — resets the clock every time the question changes.
   useEffect(() => {
@@ -676,6 +736,14 @@ function TestMode({ cards, pool, onDone, uid, timePerQuestion, setId, onAttempt,
     if (correct === null) { u[idx] = { ...u[idx], checked: 'unmarked' }; setQs(u); return }      // the marker could not run: nothing is recorded
     u[idx] = { ...u[idx], checked: correct ? 'correct' : 'wrong' }; setQs(u)
     onAttempt?.(u[idx].card, correct ? 3 : 1)
+  }
+
+  // Finish now: only questions with a final result count (a written answer still being marked does not, nor do unseen ones).
+  function finishEarly() {
+    const r = earlyQuizResult(qs)
+    if (!r.total) return
+    if (topUp.current) topUp.current.stop()
+    setFin(true); onDone(r.got, r.total, r.missed)
   }
 
   function next() {
@@ -744,7 +812,7 @@ function TestMode({ cards, pool, onDone, uid, timePerQuestion, setId, onAttempt,
             {(aiOptions[idx] || q.opts).map((opt, i) => {
               const isC = opt.a === q.card.a, isSel = q.selected?.a === opt.a, ch = q.checked !== null
               return (
-                <button key={i} onClick={() => selectMC(opt)} disabled={ch}
+                <button key={i} onClick={() => selectMC(opt)} disabled={ch} aria-keyshortcuts={String(i + 1)}
                   className={`rf-mc-opt${ch ? ' is-checked' : ''}${ch && isC ? ' is-correct' : ''}${ch && isSel && !isC ? ' is-wrong' : ''}${!ch && isSel ? ' is-selected' : ''}`}>
                   <span className="rf-mc-opt-letter">{['A','B','C','D'][i]}</span>
                   <span style={{ flex: 1 }}>{formatMathSymbols(opt.a)}</span>
@@ -761,7 +829,13 @@ function TestMode({ cards, pool, onDone, uid, timePerQuestion, setId, onAttempt,
               style={{ minHeight: 70, fontSize: '0.9rem', borderColor: q.checked === 'correct' ? 'var(--success)' : q.checked === 'wrong' ? 'var(--danger)' : undefined }}
               value={q.answer}
               onValueChange={v => { const u = [...qs]; u[idx] = { ...u[idx], answer: v }; setQs(u) }}
-              placeholder="Type your answer…" disabled={q.checked !== null} />
+              ref={answerRef}
+              onKeyDown={e => { if (e.ctrlKey && e.key === 'Enter' && q.answer.trim()) submitWrite() }}
+              placeholder="Type your answer… (Ctrl+Enter to check)" disabled={q.checked !== null} />
+            {q.checked === null && (
+              <MathSymbolToolbar fieldRef={answerRef} value={q.answer}
+                onChange={v => { const u = [...qs]; u[idx] = { ...u[idx], answer: v }; setQs(u) }} />
+            )}
             {q.checked && q.checked !== 'idk' && q.checked !== 'timeout' && (
               <div style={{ marginTop: 8 }}>
                 <AIWriteMarker question={q.card.q} correctAnswer={q.card.a} studentAnswer={q.answer} uid={uid}
@@ -791,7 +865,7 @@ function TestMode({ cards, pool, onDone, uid, timePerQuestion, setId, onAttempt,
         )}
       </div>
       {q.checked === null && q.type === 'write' && (
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button className="btn btn-primary" style={{ flex: 1 }} onClick={submitWrite} disabled={!q.answer.trim()}>
             Submit answer
           </button>
@@ -799,8 +873,8 @@ function TestMode({ cards, pool, onDone, uid, timePerQuestion, setId, onAttempt,
             const u = [...qs]
             u[idx] = { ...u[idx], checked: 'idk', answer: u[idx].answer || '(skipped)' }; onAttempt?.(u[idx].card, 1)
             setQs(u)
-          }} title="I don't know">
-            IDK
+          }}>
+            I don't know
           </button>
         </div>
       )}
@@ -808,6 +882,22 @@ function TestMode({ cards, pool, onDone, uid, timePerQuestion, setId, onAttempt,
         <button className="btn btn-primary" style={{ width: '100%' }} onClick={next}>
           {idx >= qs.length - 1 ? 'Finish test' : 'Next'}
         </button>
+      )}
+      {idx < qs.length - 1 && q.checked !== 'pending' && earlyQuizResult(qs).total > 0 && (
+        confirmEnd ? (
+          <div className="card" style={{ padding: 14, marginTop: 12 }}>
+            <div style={{ fontWeight: 700 }}>Finish the quiz now?</div>
+            <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '2px 0 10px' }}>
+              You have answered {earlyQuizResult(qs).total} of {qs.length}. Your score and progress count those only; the rest will not be marked wrong.
+            </div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button className="btn btn-primary" onClick={finishEarly}>Finish now</button>
+              <button className="btn btn-secondary" onClick={() => setConfirmEnd(false)}>Keep going</button>
+            </div>
+          </div>
+        ) : (
+          <button className="btn btn-ghost" style={{ width: '100%', marginTop: 8 }} onClick={() => setConfirmEnd(true)}>Finish quiz now</button>
+        )
       )}
     </div>
   )
@@ -1472,6 +1562,7 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
   const [started,     setStarted]     = useState(false)
   const [draft, setDraft] = useState(null)          // the unfinished quiz saved for the selected set, if any (utils/quizDraft.js)
   const [resuming, setResuming] = useState(null)    // the saved quiz being continued right now
+  const [practise, setPractise] = useState(null)    // the missed cards being practised right now (a second round), or null
   const [savedDrafts, setSavedDrafts] = useState([])  // every saved unfinished quiz, newest first (getQuizDrafts)
   const snapshotRef = useRef(null)                  // TestMode puts a function here that reads the quiz as it stands
   const [results,     setResults]     = useState(null)
@@ -1487,7 +1578,7 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
 
   async function startQuiz() {
     if (starting) return
-    setTimedRefusal(''); setTimedPermit(false); setResuming(null)
+    setTimedRefusal(''); setTimedPermit(false); setResuming(null); setPractise(null)
     if (isFree && timedChallenge && quizMode !== 'write') {
       setStarting(true)
       try {
@@ -1619,6 +1710,7 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
     setSelectedSet(set)
     setQuizMode(d.quizMode === 'mixed' ? 'mixed' : 'mc')
     setQCount(d.deck.length)
+    setPractise(null)
     setResuming(d)
     setStarted(true)
   }
@@ -1663,7 +1755,7 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
       // "Continue your quiz": keep where a multiple-choice or mixed quiz has got to, beside the progress just saved. This comes AFTER the
       // saved answers are cleared from the pending list on purpose: a failure here must never make a retry apply them a second time (each
       // application moves a card's review schedule on). The progress is saved either way.
-      const snap = quizMode === 'write' ? null : snapshotRef.current?.()
+      const snap = (quizMode === 'write' || practise) ? null : snapshotRef.current?.()      // a practise round is never kept as a saved quiz
       if (snap && snap.deck.some(d => d.checked)) {
         try {
           const toSave = { quizMode, questionCount: snap.deck.length, ...snap }
@@ -1707,7 +1799,7 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
     setDraft(null); setResuming(null)
     if (uid && selectedSet) import('../utils/firestore').then(({ deleteQuizDraft }) => deleteQuizDraft(uid, selectedSet.id)).catch(() => {})
     if (isMine && Object.keys(outcomesRef.current).length) saveQuizProgress({ silent: true })
-    if (uid && selectedSet && total > 0) {
+    if (uid && selectedSet && total > 0 && !practise) {      // a practise round is not a quiz on the set: history keeps meaning real ones
       try {
         const { saveQuizResult } = await import('../utils/firestore')
         // Qualification is derived the same way PastPapers.jsx derives it for attempts — from
@@ -1756,10 +1848,15 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
               </p>
               <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
                 {dirty && !isMine && <SaveProgressButton saved={false} saving={savingProgress} onClick={() => saveQuizProgress()} />}
-                <button className="btn btn-primary" onClick={() => leaveWith(() => { setResults(null); setStarted(false) })}>
+                {results.missed && results.missed.length > 0 && (
+                  <button className="btn btn-primary" onClick={() => leaveWith(() => { setPractise(results.missed); setResuming(null); setResults(null) })}>
+                    Practise the {results.missed.length} I missed
+                  </button>
+                )}
+                <button className={'btn ' + (results.missed && results.missed.length > 0 ? 'btn-secondary' : 'btn-primary')} onClick={() => leaveWith(() => { setPractise(null); setResults(null); setStarted(false) })}>
                   <RotateCcw size={14} /> Try again
                 </button>
-                <button className="btn btn-secondary" onClick={() => leaveWith(() => { setResults(null); setStarted(false); setSelectedSet(null) })}>
+                <button className="btn btn-secondary" onClick={() => leaveWith(() => { setPractise(null); setResults(null); setStarted(false); setSelectedSet(null) })}>
                   Change set
                 </button>
               </div>
@@ -1786,7 +1883,7 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
   )
 
   if (started && selectedSet) {
-    const quizCards = resuming ? draftCards(resuming, selectedSet.cards) : [...selectedSet.cards].sort(() => Math.random() - 0.5).slice(0, questionCount)
+    const quizCards = resuming ? draftCards(resuming, selectedSet.cards) : practise ? practise : [...selectedSet.cards].sort(() => Math.random() - 0.5).slice(0, questionCount)
     return (
       <div className="rf-session-shell">
         <div className="rf-session-topbar">
@@ -1799,7 +1896,7 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
         </div>
         {quizExitPromptEl}
         {(quizMode === 'mc' || quizMode === 'mixed') && (
-          <TestMode cards={quizCards} pool={selectedSet.cards} uid={uid} timePerQuestion={(!resuming && timedChallenge && (isPro || isBeta || timedPermit)) ? timePerQ : undefined}
+          <TestMode cards={quizCards} pool={selectedSet.cards} uid={uid} timePerQuestion={(!resuming && !practise && timedChallenge && (isPro || isBeta || timedPermit)) ? timePerQ : undefined}
             setId={selectedSet?.id} onDone={handleQuizDone} onAttempt={recordAttempt} resume={resuming} snapshotRef={snapshotRef} />
         )}
         {quizMode === 'write' && (
@@ -1848,7 +1945,7 @@ function QuizTab({ mySets, uid, profile, onSetsChanged }) {
             {answeredInDraft(draft)} of {draft.deck.length} questions answered on this set.
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button className="btn btn-primary" onClick={() => { setQuizMode(draft.quizMode === 'mixed' ? 'mixed' : 'mc'); setQCount(draft.deck.length); setResuming(draft); setStarted(true) }}>Continue</button>
+            <button className="btn btn-primary" onClick={() => { setQuizMode(draft.quizMode === 'mixed' ? 'mixed' : 'mc'); setQCount(draft.deck.length); setPractise(null); setResuming(draft); setStarted(true) }}>Continue</button>
             <button className="btn btn-secondary" onClick={discardDraft}>Start new</button>
           </div>
         </div>
@@ -2796,6 +2893,7 @@ export default function Study() {
   // already uses. Not persisted — these are scratch attempts against AI-generated practice
   // questions, not saved past-paper data.
   const [eqAttempts, setEqAttempts] = useState({})
+  const eqAnswerRefs = useRef({})    // the exam-question answer boxes by question id, for the symbols toolbar
 
   // Answer marker tab delegates entirely to <AnswerMarkerTab> below, which owns its own state.
 
@@ -3392,7 +3490,9 @@ export default function Study() {
                             <AutoFormatTextarea className="textarea" style={{ minHeight: 70, fontSize: '0.85rem' }}
                               placeholder="Try answering before you check the mark scheme…"
                               value={attempt.answer || ''}
-                              onValueChange={v => setEqAttemptAnswer(q.id, v)} />
+                              onValueChange={v => setEqAttemptAnswer(q.id, v)}
+                              ref={el => { eqAnswerRefs.current[q.id] = el }} />
+                            <MathSymbolToolbar fieldRef={{ current: eqAnswerRefs.current[q.id] }} value={attempt.answer || ''} onChange={v => setEqAttemptAnswer(q.id, v)} />
                             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
                               <button className="btn btn-secondary btn-sm"
                                 onClick={() => markEqAttempt(q.id, qText, q.marks)}
