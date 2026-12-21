@@ -121,3 +121,27 @@ export function unfinishedQuizzes(drafts, mySets, limit = 5) {
   }
   return out
 }
+
+// ── Finishing a quiz early ─────────────────────────────────────────────────────────────────────────────────────────────
+
+// The result of a multiple-choice or mixed quiz (TestMode's `qs`) finished early: only questions with a final result count
+// ('correct', 'wrong', 'timeout', "I don't know"); a written answer still being marked, or whose marking could not run, does not,
+// and neither does a question not yet reached. -> { got, total, missed } for onDone(got, total, missed): total is the number answered.
+export function earlyQuizResult(qs) {
+  const answered = (qs || []).filter(q => q && DRAFT_DONE.includes(q.checked))
+  return {
+    got: answered.filter(q => q.checked === 'correct').length,
+    total: answered.length,
+    missed: answered.filter(q => q.checked !== 'correct').map(q => q.card),
+  }
+}
+
+// The same for the written-only quiz (WriteMode): scores[i] is 1 (right), 0 (wrong, or "I don't know") or undefined (not answered).
+export function earlyWriteResult(deck, scores) {
+  const answered = (deck || []).map((card, i) => i).filter(i => scores && scores[i] !== undefined)
+  return {
+    got: answered.filter(i => scores[i]).length,
+    total: answered.length,
+    missed: answered.filter(i => !scores[i]).map(i => deck[i]),
+  }
+}
