@@ -1,39 +1,63 @@
-import { jsPDF } from 'jspdf'
-import { format } from 'date-fns'
+// src/utils/pdfFlashcards.js
+// A flashcard set as a printable PDF: each card is framed and as tall as its text; a card longer than a page carries on.
+import { createFlow, loadPdfKit, longDate, fileSlug, mm, COLOURS } from './pdfTheme'
 
-const ACCENT=[20,83,45], DARK=[20,28,24], GREY=[100,100,120], WHITE=[255,255,255]
+const PAD = 4
 
-export function generateFlashcardsPDF(set) {
-  const cards = Array.isArray(set?.cards) ? set.cards : []
-  const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' })
-  const W=210, H=297, M=12
-  doc.setFillColor(...ACCENT); doc.rect(0,0,W,24,'F')
-  doc.setTextColor(...WHITE); doc.setFont('helvetica','bold'); doc.setFontSize(15)
-  doc.text((set?.title || 'Flashcard Set').slice(0,70), M, 15)
-  doc.setFont('helvetica','normal'); doc.setFontSize(7)
-  doc.text(`${set?.subject || ''}${set?.topic ? ' · '+set.topic : ''} · ${cards.length} cards`, W-M, 15, {align:'right'})
+export function buildFlashcardsPdf(doc, autoTable, { set, now = new Date() }) {
+  const cards = (Array.isArray(set?.cards) ? set.cards : []).filter((c) => String(c?.q ?? '').trim() || String(c?.a ?? '').trim())
+  const flow = createFlow(doc, autoTable)
+  const { margin: M, width, bottom } = flow
+  const inner = width - PAD * 2
+  const where = [set?.subject, set?.topic].filter(Boolean).join(', ')
+  flow.brand(set?.title || 'Flashcard set', `${where ? where + '. ' : ''}${cards.length} card${cards.length === 1 ? '' : 's'}, printed ${longDate(now)}.`)
 
-  let y=32
-  const gap=7, cardH=42
-  cards.forEach((card,i)=>{
-    if (y+cardH > H-16) { doc.addPage(); y=18 }
-    doc.setFillColor(248,250,249); doc.setDrawColor(210,225,215)
-    doc.roundedRect(M,y,W-M*2,cardH,3,3,'FD')
-    doc.setTextColor(...ACCENT); doc.setFont('helvetica','bold'); doc.setFontSize(7)
-    doc.text(`CARD ${i+1}`,M+5,y+7)
-    doc.setTextColor(...DARK); doc.setFontSize(9); doc.setFont('helvetica','bold')
-    doc.text(doc.splitTextToSize(String(card.q||''),W-M*2-10),M+5,y+14,{maxWidth:W-M*2-10})
-    doc.setTextColor(...GREY); doc.setFont('helvetica','normal'); doc.setFontSize(8)
-    const answerY=y+26
-    doc.text(doc.splitTextToSize('Answer: '+String(card.a||''),W-M*2-10),M+5,answerY,{maxWidth:W-M*2-10})
-    y += cardH+gap
+  cards.forEach((card, i) => {
+    // every line of the card with the height it needs, so a long card can carry on over the page
+    const rows = []
+    const add = (text, size, weight, colour) => {
+      flow.style(size, weight, colour)
+      for (const line of flow.wrap(text, inner)) rows.push({ line, size, weight, colour, h: mm(size) * 1.42 })
+    }
+    add(`Card ${i + 1}`, 8, 'normal', COLOURS.muted)
+    add(card?.q ?? '', 11, 'bold', COLOURS.ink)
+    rows.push({ rule: true, h: 4 })
+    add(card?.a ?? '', 10, 'normal', COLOURS.ink)
+    const total = rows.reduce((sum, r) => sum + r.h, PAD * 2)
+    // keep a card that fits on one page in one piece; a longer one only needs room to start properly
+    flow.room(total <= bottom - M ? total : PAD * 2 + rows.slice(0, 4).reduce((sum, r) => sum + r.h, 0))
+
+    let top = flow.y
+    let y = top + PAD
+    const frame = (end) => { doc.setDrawColor(...COLOURS.line); doc.roundedRect(M, top, width, end - top, 2, 2, 'S') }
+    for (const row of rows) {
+      if (y + row.h > bottom - PAD) {
+        frame(y + PAD)
+        flow.newPage()
+        top = flow.y
+        flow.style(8, 'normal', COLOURS.muted)
+        doc.text(`Card ${i + 1}, continued`, M + PAD, top + PAD + mm(8))
+        y = top + PAD + 5
+      }
+      if (row.rule) flow.fill(COLOURS.line, M + PAD, y + 1.8, inner, 0.3)
+      else {
+        flow.style(row.size, row.weight, row.colour)
+        doc.text(row.line, M + PAD, y + mm(row.size))
+      }
+      y += row.h
+    }
+    frame(y + PAD)
+    flow.y = y + PAD + 5
   })
-  const pages=doc.internal.getNumberOfPages()
-  for(let p=1;p<=pages;p++){
-    doc.setPage(p); doc.setFillColor(...ACCENT); doc.rect(0,H-7,W,7,'F')
-    doc.setTextColor(...WHITE); doc.setFontSize(6)
-    doc.text('RevisionFlow — Flashcards',M,H-2.5)
-    doc.text(`Page ${p} of ${pages} · ${format(new Date(),'d MMM yyyy')}`,W-M,H-2.5,{align:'right'})
-  }
-  doc.save(`flashcards-${(set?.title||'set').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'set'}.pdf`)
+
+  if (!cards.length) flow.paragraph('This set has no cards yet.', { colour: COLOURS.muted })
+  flow.finish(set?.aiGenerated ? 'AI-written cards can contain mistakes: check them against your notes.' : 'Made with RevisionFlow.')
+  return `flashcards-${fileSlug(set?.title, 'set')}.pdf`
+}
+
+export async function generateFlashcardsPDF(set) {
+  const { doc, autoTable } = await loadPdfKit()
+  const name = buildFlashcardsPdf(doc, autoTable, { set })
+  doc.save(name)
+  return name
 }
