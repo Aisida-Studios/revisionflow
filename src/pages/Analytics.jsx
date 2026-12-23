@@ -13,6 +13,8 @@ import { ALL_TIME, resolveAnalyticsStart, earliestRecordDay, inAnalyticsWindow, 
 import { filterToCurrentSubjectInstance } from '../utils/subjectKey'
 import { filterTopicsByOptions } from '../utils/courseOptions'
 import { paperShort } from '../utils/paperLabel'
+import { exportProgressReport } from '../utils/pdfExports'
+import ExportButton from '../components/ExportButton'
 import { format, subDays, eachDayOfInterval, getDay } from 'date-fns'
 import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
@@ -368,10 +370,13 @@ export default function Analytics() {
           <h2 style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Activity size={22} /> Study Insights</h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginTop: 2 }}>Your complete revision analytics</p>
         </div>
-        <select className="select" style={{ width: 'auto' }} value={dateRange} onChange={e => setDateRange(parseInt(e.target.value))}>
-          <option value={0}>Whole period</option>
-          {[7, 14, 30, 60, 90].map(d => <option key={d} value={d}>Last {d} days</option>)}
-        </select>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <select className="select" style={{ width: 'auto' }} value={dateRange} onChange={e => setDateRange(parseInt(e.target.value))}>
+            <option value={0}>Whole period</option>
+            {[7, 14, 30, 60, 90].map(d => <option key={d} value={d}>Last {d} days</option>)}
+          </select>
+          <ExportButton feature="parentReport" label="Progress report" onExport={() => exportProgressReport(user.uid, profile)} />
+        </div>
       </div>
 
       {loadError && <p style={{ color: 'var(--danger)', marginBottom: 12 }}>{loadError}</p>}
