@@ -15,6 +15,7 @@ import { isTiered } from '../data/examDates2026'
 import { SUBJECT_COLOURS, getGradeOptions, getSubjectQualification } from '../data/subjects'
 import { canonicalBoard, boardLabel } from '../data/boards'
 import BoardOptions from '../components/BoardOptions'
+import WeaknessReport from '../components/WeaknessReport'
 import { buildSubjectKey, filterToCurrentSubjectInstance } from '../utils/subjectKey'
 import toast from 'react-hot-toast'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
@@ -317,6 +318,8 @@ export default function PastPapers() {
       )}
 
       {tab==='analyse' && (
+        <>
+        <WeaknessReport attempts={filtered} profile={profile} />
         <div className="card">
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16}}>
             <h4 style={{display:'flex',alignItems:'center',gap:8}}><Brain size={18} color="var(--accent-text)"/> Analysis</h4>
@@ -328,6 +331,7 @@ export default function PastPapers() {
           {aiLoading&&<div className="loading-center"><div className="spinner"/></div>}
           {aiAnalysis&&<div style={{whiteSpace:'pre-wrap',fontSize:'0.875rem',lineHeight:1.8}}>{aiAnalysis}</div>}
         </div>
+        </>
       )}
 
       {showAdd && (
