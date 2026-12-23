@@ -16,6 +16,8 @@ import UpgradeNotice from '../components/UpgradeNotice'
 import { useFreeUses } from '../hooks/useFreeUses'
 import { consumeFeatureUse, isUpgradeCode } from '../utils/entitlementsClient'
 import { getMonthDays, getWeekDays, sessionsForDay, downloadICS, parseICS, parseCSV, hoursBySubject, formatDuration } from '../utils/calendar'
+import { generateTimetablePDF } from '../utils/pdfTimetable'
+import ExportButton from '../components/ExportButton'
 import { filterUpcomingExams, countdownLabel, countdownUrgency } from '../utils/examUtils'
 import { computeTopicRecommendations } from '../utils/recommendations'
 import { subjectIdentityForName } from '../utils/subjectKey'
@@ -458,9 +460,10 @@ export default function Calendar() {
             <Upload size={14}/> {importing ? 'Reading…' : 'Import'}
           </button>
           <input ref={fileRef} type="file" accept=".ics,.csv" style={{display:'none'}} onChange={handleFileSelect}/>
-          <button className="btn btn-secondary btn-sm" onClick={()=>downloadICS(sessions)}>
+          <button className="btn btn-secondary btn-sm" onClick={()=>downloadICS(sessions)} title="Calendar file for Google, Apple or Outlook">
             <Download size={14}/> Export
           </button>
+          <ExportButton label="PDF" onExport={() => generateTimetablePDF(profile, sessions, profile?.examDates || [])} />
           <button className="btn btn-secondary btn-sm" onClick={()=>setShowClear(true)}>
             <Trash2 size={14}/> Clear
           </button>
