@@ -28,6 +28,7 @@ import { subjectIdentityForName } from '../utils/subjectKey'
 import { detectCommandWord } from '../utils/commandWords'
 import { buildDueQueue, nextSchedule, daysOverdue, subjectsNotPracticedThisWeek } from '../utils/spacedRepetition'
 import { generateFlashcardsPDF } from '../utils/pdfFlashcards'
+import ExportButton from '../components/ExportButton'
 import AIOutput from '../components/AIOutput'
 import CommandWordHint from '../components/CommandWordHint'
 import SkillFlashcardSuggestion from '../components/SkillFlashcardSuggestion'
@@ -3255,7 +3256,7 @@ export default function Study() {
                             </div>
                           </div>
                           <div style={{ display: 'flex', gap: 5, flexShrink: 0 }}>
-                            <button className="btn btn-ghost btn-icon btn-sm" title="Export / print PDF" onClick={() => generateFlashcardsPDF(set)}><Download size={13} /></button>
+                            <ExportButton iconOnly label="Download as PDF" className="btn btn-ghost btn-icon btn-sm" onExport={() => generateFlashcardsPDF(set)} />
                             <button className="btn btn-ghost btn-icon btn-sm" title="Edit set" onClick={() => setShowEdit(set)}><Edit3 size={13} /></button>
                             <button className="btn btn-ghost btn-icon btn-sm" title={!set.isPublic && set.aiGenerated ? 'AI-generated sets stay private' : set.isPublic ? 'Make private' : 'Make public'} disabled={!set.isPublic && !!set.aiGenerated} onClick={() => handleTogglePublic(set)}>
                               {set.isPublic ? <Globe size={13} style={{ color: 'var(--success)' }} /> : <Lock size={13} />}
