@@ -1,0 +1,19 @@
+/* src/components/WeaknessReport.css */
+.weak { margin-bottom: 16px; }
+.weak-title { margin: 0 0 4px; }
+.weak-note { color: var(--text-muted); font-size: 0.82rem; line-height: 1.6; margin: 0 0 8px; overflow-wrap: anywhere; }
+.weak-after { margin: 14px 0 0; }
+.weak-subject { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 14px; }
+.weak-subject-name { margin: 0; font-size: 1rem; }
+.weak-headline { color: var(--text-primary); font-size: 0.9rem; line-height: 1.6; margin: 0 0 6px; overflow-wrap: anywhere; }
+.weak-heading { color: var(--text-secondary); font-size: 0.85rem; font-weight: 700; letter-spacing: 0; margin: 14px 0 8px; text-transform: none; }
+.weak-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px 24px; list-style: none; margin: 0 0 8px; padding: 0; }
+.weak-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 10px; min-width: 0; }
+.weak-name { font-size: 0.88rem; overflow-wrap: anywhere; }
+.weak-score { color: var(--text-primary); font-size: 0.88rem; font-weight: 700; }
+.weak-low { color: var(--danger-text); }
+.weak-bar { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: var(--bg-surface); overflow: hidden; }
+.weak-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.weak-detail { grid-column: 1 / -1; color: var(--text-muted); font-size: 0.75rem; }
+.weak-row-quiet .weak-name, .weak-row-quiet .weak-score { color: var(--text-muted); }
+.weak-row-quiet .weak-bar > span { background: var(--border-strong); }
