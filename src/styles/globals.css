@@ -58,6 +58,7 @@
   --gold:           #f59e0b;
   --gold-pale:      #fffbeb;
   --gold-border:    #fcd34d;
+  --gold-text:      #92400e;
 
   /* Light theme (DEFAULT) */
   --bg-base:        #fafafa;
@@ -147,6 +148,7 @@
   --danger-pale:    rgba(220,38,38,0.15);
   --info-pale:      rgba(37,99,235,0.15);
   --gold-pale:      rgba(245,158,11,0.12);
+  --gold-text:      #f59e0b;
 
   --success-border: rgba(134,239,172,0.3);
   --warning-border: rgba(252,211,77,0.3);
@@ -290,7 +292,7 @@ code {
 
 .btn-gold {
   background: var(--gold);
-  color: #fff;
+  color: #451a03;
   box-shadow: var(--shadow-sm);
 }
 .btn-gold:hover {
@@ -416,7 +418,7 @@ code {
 .badge-red    { background: var(--danger-pale); color: var(--danger-text); border-color: var(--danger-border); }
 .badge-blue   { background: var(--info-pale); color: var(--info); border-color: rgba(37,99,235,0.3); }
 .badge-grey   { background: var(--bg-muted); color: var(--text-muted); border-color: var(--border); }
-.badge-gold   { background: var(--gold-pale); color: var(--gold); border-color: var(--gold-border); }
+.badge-gold   { background: var(--gold-pale); color: var(--gold-text); border-color: var(--gold-border); }
 
 /* ── Progress bars — fat (14px), shimmer kept per project rule ──────────── */
 .progress-bar {
@@ -981,7 +983,7 @@ tr:hover td { background:var(--bg-hover); }
 .nav-pro-flag {
   display: inline-flex; align-items: center; gap: 3px;
   margin-left: auto; padding: 2px 6px; border-radius: var(--r-full);
-  background: var(--gold-pale); border: 1px solid var(--gold-border); color: var(--gold);
+  background: var(--gold-pale); border: 1px solid var(--gold-border); color: var(--gold-text);
   font-size: 0.65rem; font-weight: 800; flex-shrink: 0;
 }
 
@@ -989,7 +991,7 @@ tr:hover td { background:var(--bg-hover); }
 .sidebar-upgrade {
   display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
   padding: 9px 10px; border-radius: var(--r-md);
-  background: var(--gold-pale); border: 1.5px solid var(--gold-border); color: var(--gold);
+  background: var(--gold-pale); border: 1.5px solid var(--gold-border); color: var(--gold-text);
   font-weight: 700; font-size: 0.86rem; white-space: nowrap; overflow: hidden;
   transition: transform var(--dur) var(--ease-bounce);
 }
