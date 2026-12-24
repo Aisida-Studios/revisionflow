@@ -78,6 +78,8 @@ describe('a free student', () => {
     const tree = render()
     assert.equal(made, 0)
     assert.equal(notice(tree).props.message, 'PDF download is a Pro feature.')
+    const close = all(tree, (n) => n.type === 'button' && n.props['aria-label'] === 'Close')[0]
+    assert.deepEqual(close.props.style, { minWidth: 44, minHeight: 44 }, 'a finger-sized close button: the dialog sits outside the page’s 44px rule')
     h.effects.forEach((effect) => effect())
     listeners.forEach((fn) => fn({ key: 'Escape' }))
     assert.equal(notice(render()), undefined)
