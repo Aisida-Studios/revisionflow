@@ -1287,6 +1287,29 @@ ok('theme contrast: primary, secondary and muted text and the green text colour 
     }
   }
 })
+ok('gold text: --gold-text reaches 4.5:1 on every surface and on the pale-gold ones, and solid gold carries dark text', () => {
+  const css = readFileSync(new URL('../src/styles/globals.css', import.meta.url), 'utf8')
+  const toRgb = (hex) => [0, 2, 4].map(i => parseInt(hex.replace('#', '').slice(i, i + 2), 16))
+  const over = (fg, alpha, bg) => '#' + fg.map((v, i) => Math.round(v * alpha + bg[i] * (1 - alpha)).toString(16).padStart(2, '0')).join('')
+  for (const [name, head] of [['light', /^:root\s*\{/], ['dark', /^\[data-theme="dark"\]\s*\{/]]) {
+    const t = themeTokens(css, head)
+    const text = resolveToken(t, '--gold-text')
+    assert.match(text || '', /^#[0-9a-f]{6}$/i, name + ' --gold-text is not a plain colour: ' + text)
+    const pale = t['--gold-pale'] || '', rgba = pale.match(/^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/)
+    for (const surface of ['--bg-base', '--bg-surface', '--bg-card']) {
+      const bg = resolveToken(t, surface)
+      for (const hex of [bg, rgba ? over([+rgba[1], +rgba[2], +rgba[3]], +rgba[4], toRgb(bg)) : pale]) {
+        assert.ok(contrast(text, hex) >= 4.5, `${name}: --gold-text ${text} over ${surface} ${hex} is only ${contrast(text, hex).toFixed(2)}:1`)
+      }
+    }
+  }
+  assert.doesNotMatch(css, /[;{\s]color:\s*var\(--gold\)/, 'the bright gold fill colour is used for text')
+  assert.match(css, /\.badge-gold\s*\{[^}]*color:\s*var\(--gold-text\)/)
+  // the PRO chip and gold buttons are solid gold, so their text is dark
+  assert.ok(contrast('#451a03', '#f59e0b') >= 4.5)
+  assert.match(css, /\.btn-gold\s*\{[^}]*color:\s*#451a03/)
+  assert.match(readFileSync(new URL('../src/components/ProGate.jsx', import.meta.url), 'utf8'), /background: 'var\(--gold\)',\s*color: '#451a03'/)
+})
 ok('form controls are touch targets: the shared input rule keeps them at least 44px tall, and nothing later shrinks them', () => {
   const css = readFileSync(new URL('../src/styles/globals.css', import.meta.url), 'utf8')
   const rule = css.match(/\.input, \.select, \.textarea \{([^}]*)\}/)
