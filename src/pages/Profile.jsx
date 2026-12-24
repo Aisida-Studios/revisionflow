@@ -2,11 +2,9 @@
 import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { collection, getDocs } from 'firebase/firestore'
-import { db, auth, getAppCheckHeader } from '../firebase'
-import { getPaperAttempts, getMistakes } from '../utils/firestore'
-import { generateProgressReport } from '../utils/pdfReport'
-import { generateTimetablePDF } from '../utils/pdfTimetable'
+import { auth, getAppCheckHeader } from '../firebase'
+import ExportButton from '../components/ExportButton'
+import { exportProgressReport, exportTimetable } from '../utils/pdfExports'
 import { LEVELS, getSubjectQualification } from '../data/subjects'
 import { BADGE_LIST } from '../data/badges'
 import ProfileIcon from '../components/ProfileIcon'
@@ -62,8 +60,6 @@ export default function Profile() {
   const { isPro, isBeta } = useIsPro()
   usePageMeta({ title: 'Your profile | RevisionFlow' })
   const [copied,      setCopied]      = useState(false)
-  const [exporting,   setExporting]   = useState(false)
-  const [timetabling, setTimetabling] = useState(false)
   const [showCard,        setShowCard]        = useState(false)
   const [optionsFor, setOptionsFor] = useState(null)
   const [savingOptions, setSavingOptions] = useState(false)
@@ -175,40 +171,6 @@ export default function Profile() {
     toast.success('Card saved to your device')
   }
 
-  async function handleExportPDF() {
-    if (!user) return
-    setExporting(true)
-    try {
-      const [papers, mistakes, topicsSnap] = await Promise.all([
-        getPaperAttempts(user.uid, null),
-        getMistakes(user.uid, null),
-        getDocs(collection(db, 'users', user.uid, 'topics')),
-      ])
-      const topics    = topicsSnap.docs.map(d => ({ id: d.id, ...d.data() }))
-      const examDates = profile?.examDates || []
-      const filename  = await generateProgressReport(profile, papers, topics, mistakes, examDates)
-      toast.success(`Report exported: ${filename}`)
-    } catch (err) {
-      console.error(err)
-      toast.error('Export failed — try again')
-    } finally { setExporting(false) }
-  }
-
-  async function handleTimetablePDF() {
-    setTimetabling(true)
-    try {
-      const { collection: col, getDocs: gd } = await import('firebase/firestore')
-      const { db: fdb } = await import('../firebase')
-      const sessSnap = await gd(col(fdb, 'users', user.uid, 'sessions'))
-      const sessions = sessSnap.docs.map(d => ({ id: d.id, ...d.data() }))
-      await generateTimetablePDF(profile, sessions, profile?.examDates || [])
-      toast.success('Timetable PDF exported!')
-    } catch (err) {
-      console.error(err)
-      toast.error('Export failed — try again')
-    } finally { setTimetabling(false) }
-  }
-
   return (
     <div className="fade-in ap-page ap-page--md touch-44">
 
@@ -318,16 +280,8 @@ export default function Profile() {
           <button className="btn btn-secondary btn-sm" onClick={copyLink}>
             {copied ? <><Check size={13} /> Copied!</> : <><Copy size={13} /> Share profile</>}
           </button>
-          <button className="btn btn-primary btn-sm" onClick={handleExportPDF} disabled={exporting}>
-            {exporting
-              ? <><Loader size={13} style={{ animation: 'spin 0.7s linear infinite' }} /> Generating…</>
-              : <><Download size={13} /> Progress report</>}
-          </button>
-          <button className="btn btn-secondary btn-sm" onClick={handleTimetablePDF} disabled={timetabling}>
-            {timetabling
-              ? <><Loader size={13} style={{ animation: 'spin 0.7s linear infinite' }} /> Generating…</>
-              : <><Download size={13} /> Timetable PDF</>}
-          </button>
+          <ExportButton feature="parentReport" label="Progress report" className="btn btn-primary btn-sm" onExport={() => exportProgressReport(user.uid, profile)} />
+          <ExportButton label="Timetable PDF" onExport={() => exportTimetable(user.uid, profile)} />
         </div>
       </div>
 
