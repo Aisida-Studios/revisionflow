@@ -6,6 +6,8 @@ import UpgradeNotice from './UpgradeNotice'
 import { entitlementMessage } from '../utils/entitlementsCore'
 import { buildWeaknessReport, SHOWN_TOPICS } from '../utils/weaknessReport'
 
+const listed = (names) => (names.length > 6 ? `${names.slice(0, 6).join(', ')} and ${names.length - 6} more` : names.join(', '))
+
 function Row({ name, percent, detail, quiet = false }) {
   return (
     <li className={quiet ? 'weak-row weak-row-quiet' : 'weak-row'}>
@@ -43,7 +45,7 @@ function Subject({ group }) {
         ))}
       </ul>
       {untagged.lost > 0 && <p className="weak-note">{`${untagged.lost} lost mark${untagged.lost === 1 ? ' is' : 's are'} on questions with no topic.`}</p>}
-      {thin.length > 0 && <p className="weak-note">{`Not enough questions yet to judge: ${thin.join(', ')}.`}</p>}
+      {thin.length > 0 && <p className="weak-note">{`Not enough questions yet to judge: ${listed(thin)}.`}</p>}
     </div>
   )
 }
