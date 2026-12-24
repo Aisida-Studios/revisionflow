@@ -29,6 +29,7 @@ const PRO_FEATURES = [
   { label: 'AI Tutor beyond the free allowance — Maths solver, English essay feedback, photo-scan marking', highlight: true },
   { label: 'Predicted grade for every subject', highlight: true },
   { label: 'PDF downloads: a progress report for a parent or teacher, your revision timetable and flashcards', highlight: true },
+  { label: 'Past-paper weakness report: the topics and question sizes that cost you the most marks', highlight: true },
   { label: 'Higher AI limits', highlight: true },
   { label: 'Up to 50 flashcards per generation', highlight: true },
   { label: 'Timed challenges, recommended topics and timetable generation, as often as you like', highlight: true },
