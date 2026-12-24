@@ -318,7 +318,7 @@ export default function Profile() {
             )}
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 14 }}>
-            {['Higher AI limits', '50-card flashcard sets', 'Timed quiz mode', 'PDF downloads', 'All 10 themes', 'All 12 icons'].map(f => (
+            {['Higher AI limits', '50-card flashcard sets', 'Timed quiz mode', 'PDF downloads', 'Neon and Minimal themes', 'Robot and Gem icons'].map(f => (
               <span key={f} className="badge badge-gold">
                 <Check size={10} /> {f}
               </span>
