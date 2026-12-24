@@ -27,7 +27,7 @@ function readQuestion(raw) {
 
 function headlines(topics, sizes) {
   const lines = []
-  if (topics.length) lines.push(`Most marks lost: ${topics.slice(0, 3).map((t) => `${t.name} (${t.lost} of ${t.marks})`).join(', ')}.`)
+  if (topics.length) lines.push(`Most marks lost on ${topics.slice(0, 3).map((t) => `${t.name} (${t.lost} of ${t.marks})`).join(', ')}.`)
   const judged = sizes.filter((b) => b.enough)
   if (judged.length > 1) {
     const worst = judged.reduce((a, b) => (b.percent < a.percent ? b : a))
