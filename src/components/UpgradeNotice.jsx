@@ -15,7 +15,7 @@ export default function UpgradeNotice({ message, compact = false }) {
       }}>
         <Crown size={13} color="var(--gold)" />
         <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', minWidth: 0 }}>{message}</span>
-        <Link to="/pro" style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--gold)' }}>See Pro →</Link>
+        <Link to="/pro" style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--gold-text)' }}>See Pro →</Link>
       </div>
     )
   }
