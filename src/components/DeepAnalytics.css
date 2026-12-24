@@ -1,0 +1,25 @@
+/* src/components/DeepAnalytics.css */
+.deep { margin-bottom: 16px; min-width: 0; }
+.deep-title { margin: 0 0 4px; }
+.deep-note { color: var(--text-muted); font-size: 0.82rem; line-height: 1.6; margin: 0 0 10px; }
+.deep-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 12px; list-style: none; margin: 12px 0 0; padding: 0; }
+.deep-subject { min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: var(--r-md); }
+.deep-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
+.deep-name { font-weight: 700; overflow-wrap: anywhere; }
+.deep-status { font-size: 0.8rem; font-weight: 700; }
+.deep-good { color: var(--accent-text); }
+.deep-warn { color: var(--gold-text); }
+.deep-bad { color: var(--danger-text); }
+.deep-quiet { color: var(--text-muted); }
+.deep-reasons { margin: 8px 0; padding-left: 18px; color: var(--text-secondary); font-size: 0.83rem; line-height: 1.6; }
+.deep-next { margin: 0; font-size: 0.85rem; font-weight: 600; overflow-wrap: anywhere; }
+.deep-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.deep-toggle { display: flex; flex-wrap: wrap; gap: 4px; }
+.deep-controls .btn, .deep-controls .select { min-height: 44px; }
+.deep-controls .select { width: auto; max-width: 100%; }
+.deep-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 10px; margin-bottom: 14px; }
+.deep-figure { display: flex; flex-direction: column; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-md); }
+.deep-figure-value { font-size: 1.15rem; font-weight: 700; }
+.deep-figure-label { color: var(--text-muted); font-size: 0.75rem; }
+.deep-figure-change { color: var(--text-secondary); font-size: 0.75rem; margin-top: 2px; }
+.deep-chart { min-width: 0; }
