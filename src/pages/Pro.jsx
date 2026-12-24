@@ -212,7 +212,7 @@ export default function Pro() {
                 <Crown size={15} color="var(--gold)" />
               </div>
               <div className="ap-plan-price">
-                <span className="ap-plan-price-num" style={{ color: 'var(--gold)' }}>
+                <span className="ap-plan-price-num" style={{ color: 'var(--gold-text)' }}>
                   £{plan === 'annual' ? annualMonthly : monthlyPrice.toFixed(2)}
                 </span>
                 <span className="ap-plan-price-period">/mo</span>
