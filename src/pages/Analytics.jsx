@@ -15,6 +15,7 @@ import { filterTopicsByOptions } from '../utils/courseOptions'
 import { paperShort } from '../utils/paperLabel'
 import { exportProgressReport } from '../utils/pdfExports'
 import ExportButton from '../components/ExportButton'
+import DeepAnalytics from '../components/DeepAnalytics'
 import { format, subDays, eachDayOfInterval, getDay } from 'date-fns'
 import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
@@ -333,7 +334,7 @@ export default function Analytics() {
 
   const fmtMins = (m) => m >= 60 ? `${Math.floor(m/60)}h ${m%60}m` : `${m}m`
 
-  const TABS = ['overview','subjects','topics','grades','insights']
+  const TABS = ['overview','subjects','topics','grades','insights','readiness']
 
   if (loading) return (
     <div className="fade-in">
@@ -410,6 +411,11 @@ export default function Analytics() {
             style={{ textTransform: 'capitalize' }}>{t}</button>
         ))}
       </div>
+
+      {activeTab === 'readiness' && (
+        <DeepAnalytics profile={profile} sessions={completedSessions} attempts={currentAttempts} topics={topics}
+          rangeStart={rangeStart} dateRange={dateRange} analyticsStart={analyticsStart} />
+      )}
 
       {/* ══ OVERVIEW TAB ══ */}
       {activeTab === 'overview' && (<>
