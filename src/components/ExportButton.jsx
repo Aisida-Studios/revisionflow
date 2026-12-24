@@ -63,7 +63,7 @@ export default function ExportButton({ onExport, feature = 'exports', label = 'P
           <div className="modal" role="dialog" aria-modal="true" aria-labelledby={titleId} style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <span className="modal-title" id={titleId}>{feature === 'parentReport' ? 'Progress report' : 'PDF download'}</span>
-              <button type="button" className="btn btn-ghost btn-icon btn-sm" aria-label="Close" autoFocus onClick={close}><X size={16} /></button>
+              <button type="button" className="btn btn-ghost btn-icon btn-sm" aria-label="Close" style={{ minWidth: 44, minHeight: 44 }} autoFocus onClick={close}><X size={16} /></button>
             </div>
             <UpgradeNotice message={entitlementMessage('PRO_REQUIRED', feature)} />
           </div>
