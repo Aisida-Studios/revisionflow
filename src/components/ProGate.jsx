@@ -32,7 +32,7 @@ export function ProBadge({ style = {} }) {
       display: 'inline-flex', alignItems: 'center', gap: 3,
       padding: '1px 7px', borderRadius: 999,
       background: 'var(--gold)',
-      color: '#fff', fontSize: '0.65rem', fontWeight: 800,
+      color: '#451a03', fontSize: '0.65rem', fontWeight: 800,
       letterSpacing: '0.04em', verticalAlign: 'middle',
       ...style,
     }}>
@@ -57,7 +57,7 @@ export default function ProGate({ children, feature = 'this feature', compact = 
         <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
           {feature} is Pro-only.
         </span>
-        <Link to="/pro" style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--gold)' }}>
+        <Link to="/pro" style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--gold-text)' }}>
           Upgrade →
         </Link>
       </div>
