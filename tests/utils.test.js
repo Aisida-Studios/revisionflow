@@ -1,5 +1,6 @@
 // tests/utils.test.js
 import assert from 'node:assert/strict'
+import scheduleCore from '../netlify/functions/lib/scheduleCore.js'
 import { readFileSync } from 'node:fs'
 import { toLocalDateStr, parseLocalDate, localWeekStartStr, localMonthStartStr, addLocalDays, diffLocalDays } from '../src/utils/localDate.js'
 import { currentWeekStart as srvWeek, currentMonthStart as srvMonth, xpPeriodPatch as srvPatch, effectivePeriodXP as srvEffective, periodFields as srvPeriodFields } from '../netlify/functions/lib/periods.js'
@@ -1285,6 +1286,17 @@ ok('theme contrast: primary, secondary and muted text and the green text colour 
       assert.match(text || '', /^#[0-9a-f]{6}$/i, name + ' ' + textToken + ' is not a plain colour: ' + text)
       for (const [surface, bg] of surfaces) assert.ok(contrast(text, bg) >= 4.5, `${name}: ${textToken} ${text} on ${surface} ${bg} is only ${contrast(text, bg).toFixed(2)}:1`)
     }
+  }
+})
+ok('every field the generator puts on a session is kept by the save function (netlify/functions/lib/scheduleCore.js)', () => {
+  const sessions = generateSchedule({ ...gBase, subjects: [gSubj('History'), gSubj('Geography')], availability: gAvail() })
+  assert.ok(sessions.length > 0)
+  for (const s of sessions) {
+    const kept = scheduleCore.cleanSession(s)
+    assert.ok(kept, 'refused: ' + JSON.stringify(s))
+    const lost = Object.keys(s).filter(k => s[k] != null && s[k] !== '' && !(k in kept))
+    assert.deepEqual(lost, [], 'dropped: ' + lost.join(', '))
+    assert.deepEqual([kept.start, kept.end, kept.duration], [s.start, s.end, s.duration])
   }
 })
 ok('gold text: --gold-text reaches 4.5:1 on every surface and on the pale-gold ones, and solid gold carries dark text', () => {
