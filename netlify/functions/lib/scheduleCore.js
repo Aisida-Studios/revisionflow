@@ -3,7 +3,7 @@
 // from the request.
 const MAX_SESSIONS = 1500
 const PLAN_ID = /^[A-Za-z0-9_-]{8,40}$/
-const TEXT = { id: 80, type: 40, title: 200, focusTopic: 200, board: 60, qualification: 40, tier: 40, subjectKey: 200, startTime: 40 }
+const TEXT = { id: 80, type: 40, title: 200, focusTopic: 200, board: 60, qualification: 40, tier: 40, subjectKey: 200, startTime: 40, endTime: 40 }
 
 function isDay(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
@@ -17,17 +17,19 @@ function cleanSession(raw) {
   if (!raw || typeof raw !== 'object') return null
   const subject = typeof raw.subject === 'string' ? raw.subject.trim() : ''
   if (!subject || subject.length > 120 || !isDay(raw.date)) return null
-  if (!Number.isInteger(raw.duration) || raw.duration < 5 || raw.duration > 600) return null
-  const out = { subject, date: raw.date, duration: raw.duration, source: 'generated', completed: false }
+  const duration = Math.round(Number(raw.duration))
+  if (!(duration >= 1 && duration <= 600)) return null
+  const out = { subject, date: raw.date, duration, source: 'generated', completed: false }
   for (const [key, max] of Object.entries(TEXT)) {
     const v = raw[key]
     if (v == null || v === '') continue
-    if (typeof v !== 'string' || v.length > max) return null
-    out[key] = v
+    if (typeof v !== 'string') return null
+    out[key] = v.slice(0, max) // an over-long title must not stop the whole timetable saving
   }
-  if (raw.start != null && raw.start !== '') {
-    if (typeof raw.start !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(raw.start)) return null
-    out.start = raw.start
+  for (const key of ['start', 'end']) {
+    if (raw[key] == null || raw[key] === '') continue
+    if (typeof raw[key] !== 'string' || !/^([01]?\d|2[0-4]):[0-5]\d$/.test(raw[key])) return null
+    out[key] = raw[key]
   }
   if (raw.paper != null && raw.paper !== '') {
     if (!['string', 'number'].includes(typeof raw.paper) || String(raw.paper).length > 60) return null
