@@ -2,14 +2,15 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { collection, serverTimestamp, getDocs, query, where, doc, getDoc, setDoc, writeBatch } from 'firebase/firestore'
+import { collection, getDocs, query, where, doc, getDoc, setDoc } from 'firebase/firestore'
 import { db } from '../firebase'
 import { generateSchedule, buildSubjectsFromProfile, scheduleFreePeriods, weekLabelForDate, longPaperWarnings } from '../utils/scheduler'
 import { weakTopicFocus } from '../utils/fairShare'
 import { useIsPro } from './ProGate'
 import UpgradeNotice from './UpgradeNotice'
-import { fetchEntitlementStatus, consumeFeatureUse, refundFeatureUse, isUpgradeCode, entitlementMessage } from '../utils/entitlementsClient'
+import { fetchEntitlementStatus, isUpgradeCode, entitlementMessage } from '../utils/entitlementsClient'
 import { getUserTimetable } from '../utils/firestore'
+import { claimTimetable, saveTimetable, newPlanId } from '../utils/scheduleClient'
 import { downloadICS, hoursBySubject, formatDuration } from '../utils/calendar'
 import { parseLocalDate } from '../utils/examUtils'
 import { format, addMonths, addWeeks } from 'date-fns'
@@ -61,6 +62,8 @@ export default function CalendarGenerator({ onClose, onGenerated, onOpenTimetabl
   const [freeSpent, setFreeSpent] = useState(false)      // this dialog has used the free timetable (by saving or exporting)
   const [upgradeMessage, setUpgradeMessage] = useState('')
   const spentRef = useRef(false)
+  const planRef = useRef(null)
+  if (!planRef.current) planRef.current = newPlanId()
   useEffect(() => {
     if (isPro) { setFreeTimetable('pro'); return undefined }
     let live = true
@@ -315,13 +318,12 @@ export default function CalendarGenerator({ onClose, onGenerated, onOpenTimetabl
   // exporting both count, so exporting a preview is not a way round the limit. Pro and beta accounts are never counted.
   async function spendFreeTimetable() {
     if (isPro || spentRef.current) return { ok: true, spent: false }
-    const r = await consumeFeatureUse('timetable')
+    const r = await claimTimetable(planRef.current)
     if (!r.ok) {
       if (isUpgradeCode(r.code)) { setUpgradeMessage(r.message || entitlementMessage('LIFETIME_EXHAUSTED', 'timetable')); setFreeTimetable('used') }
       else toast.error(r.message || 'Could not check your plan just now. Please try again.')
       return { ok: false }
     }
-    if (r.pro) return { ok: true, spent: false }           // the server says this account is Pro after all: nothing is counted
     spentRef.current = true
     setFreeSpent(true)
     return { ok: true, spent: true }
@@ -329,48 +331,29 @@ export default function CalendarGenerator({ onClose, onGenerated, onOpenTimetabl
 
   async function saveToCalendar() {
     setLoading(true)
-    let spentHere = false   // this save is what used the free timetable, so it is given back if the save fails
     try {
-      const spend = await spendFreeTimetable()
-      if (!spend.ok) return                                // refused: the message is on screen, and `finally` stops the spinner
-      spentHere = spend.spent
-      const BATCH_SIZE = 400 // Firestore caps a single batch at 500 ops — chunk well under that
-
       let keptSlots = new Set()   // date|start of generated sessions that stay, so new ones are not stacked on top of them
       if (replaceChoice === 'replace') {
-        const snap = await getDocs(
-          query(collection(db,'users',user.uid,'sessions'), where('source','==','generated'))
-        )
-        // Only within this generation's date range — not every generated session ever
-        // created. Filtered client-side (rather than a date range where() clause) to avoid
-        // needing a new composite index on source+date for this collection.
-        const toDelete = snap.docs.filter(d => {
-          const data = d.data()
-          // A session already ticked off is the student's record of work done (study time, XP), so it is never replaced.
-          return data.date && data.date >= startDate && data.date <= endDate && data.completed !== true
-        })
-        for (let i = 0; i < toDelete.length; i += BATCH_SIZE) {
-          const delBatch = writeBatch(db)
-          toDelete.slice(i, i + BATCH_SIZE).forEach(d => delBatch.delete(doc(db,'users',user.uid,'sessions',d.id)))
-          await delBatch.commit()
-        }
-        // Completed sessions that were kept hold their slot: a new session is never stacked on top of one.
-        const deleting = new Set(toDelete.map(d => d.id))
-        keptSlots = new Set(snap.docs.filter(d => !deleting.has(d.id)).map(d => `${d.data().date}|${d.data().start}`))
+        const snap = await getDocs(query(collection(db,'users',user.uid,'sessions'), where('source','==','generated')))
+        // Replaced: unfinished generated sessions inside this generation's dates. A ticked-off session is the student's
+        // record of work done, so it stays and keeps its slot, as does anything outside the dates.
+        const stays = snap.docs.map(d => d.data()).filter(x => !(x.date >= startDate && x.date <= endDate && x.completed !== true))
+        keptSlots = new Set(stays.map(x => `${x.date}|${x.start}`))
       }
-
-      // Was `preview.slice(0, 500)` — silently dropped anything past the first 500 generated
-      // sessions with no error and no warning (a full term's worth, multiple sessions a day,
-      // easily clears that). Chunking through writeBatch instead saves everything and is fewer
-      // network round-trips than the old one-addDoc-at-a-time loop besides.
       const toSave = preview.filter(s => !keptSlots.has(`${s.date}|${s.start}`))
-      for (let i = 0; i < toSave.length; i += BATCH_SIZE) {
-        const addBatch = writeBatch(db)
-        toSave.slice(i, i + BATCH_SIZE).forEach(s => {
-          addBatch.set(doc(collection(db,'users',user.uid,'sessions')), { ...s, createdAt: serverTimestamp() })
-        })
-        await addBatch.commit()
+      if (!toSave.length) {
+        toast.success('Your calendar already has all of these sessions.')
+        onClose()
+        return
       }
+      // The server saves them (and clears the replaced ones), counting the free plan's one timetable.
+      const result = await saveTimetable(planRef.current, toSave, replaceChoice === 'replace' ? { from: startDate, to: endDate } : null)
+      if (!result.ok) {
+        if (isUpgradeCode(result.code)) { setUpgradeMessage(result.message || entitlementMessage('LIFETIME_EXHAUSTED', 'timetable')); setFreeTimetable('used') }
+        else toast.error(result.message)
+        return
+      }
+      if (!isPro) { spentRef.current = true; setFreeSpent(true) }
 
       try {
         await setDoc(doc(db, 'users', user.uid, 'settings', 'calendarPrefs'), {
@@ -386,8 +369,6 @@ export default function CalendarGenerator({ onClose, onGenerated, onOpenTimetabl
       onGenerated?.()
       onClose()
     } catch(err) {
-      // A student must never lose their free timetable to a failed save. The server only agrees if nothing was saved.
-      if (spentHere) refundFeatureUse('timetable').then(r => { if (r.ok) { spentRef.current = false; setFreeSpent(false) } })
       toast.error('Failed to save: ' + err.message)
     }
     finally { setLoading(false) }
