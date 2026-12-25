@@ -68,6 +68,9 @@ module.exports.handler = route('entitlements', async (event) => {
       // Only the timetable can be given back by the browser, and only when the schedule really was not saved: if the
       // account has generated sessions, the use was spent.
       if (feature !== 'timetable') return respond(400, { error: 'That cannot be given back here.', code: 'NOT_REFUNDABLE' }, event)
+      // A use spent through /api/schedule (saved or exported there) is settled by that function, never by the browser.
+      const lifetime = (await db.collection('users').doc(uid).collection('usage').doc('lifetime').get()).data()
+      if (lifetime && lifetime.timetablePlanId) return respond(409, { error: 'That cannot be given back here.', code: 'NOT_REFUNDABLE' }, event)
       if (await generatedScheduleCount(db, uid) > 0) return respond(409, { error: 'Your timetable was saved, so there is nothing to give back.', code: 'NOT_REFUNDABLE' }, event)
       return respond(200, { ok: true, ...(await ent.refundLifetimeUse(db, uid, 'timetable')) }, event)
     }
