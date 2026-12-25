@@ -44,10 +44,9 @@ async function commit(db, refs, apply) {
   }
 }
 
-async function save(db, uid, { planId, sessions, replace }) {
+async function save(db, uid, { planId, sessions, replace }, createdAt) {
   const col = userRef(db, uid).collection('sessions')
   const writes = sessions.map((data, i) => ({ ref: col.doc(`${planId}-${String(i).padStart(4, '0')}`), data }))
-  const createdAt = new Date().toISOString()
   // Look up what "replace" removes before writing, so the new sessions are never among them.
   let old = []
   if (replace) {
@@ -96,7 +95,7 @@ async function handle(event) {
 
   let result
   try {
-    result = await save(db, uid, request)
+    result = await save(db, uid, request, getAdmin().firestore.FieldValue.serverTimestamp()) // as the app's own sessions have
   } catch (err) {
     console.error(`[schedule] save failed: ${scrub(err && err.message)}`)
     // A student never loses the free timetable to a save that failed: remove what was written, then give it back.
