@@ -90,6 +90,11 @@
   status = 200
 
 [[redirects]]
+  from   = "/api/schedule"
+  to     = "/.netlify/functions/schedule"
+  status = 200
+
+[[redirects]]
   from   = "/api/admin"
   to     = "/.netlify/functions/admin"
   status = 200
