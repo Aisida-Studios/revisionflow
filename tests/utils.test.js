@@ -1,6 +1,7 @@
 // tests/utils.test.js
 import assert from 'node:assert/strict'
 import scheduleCore from '../netlify/functions/lib/scheduleCore.js'
+import { shouldFire, dispatch, keyLabels } from '../src/utils/shortcutKeys.js'
 import { planReschedule } from '../src/utils/reschedule.js'
 import { readFileSync } from 'node:fs'
 import { toLocalDateStr, parseLocalDate, localWeekStartStr, localMonthStartStr, addLocalDays, diffLocalDays } from '../src/utils/localDate.js'
@@ -1312,6 +1313,23 @@ ok('reschedule: missed sessions move into free study time before the exam; done,
   assert.equal(unplaced.length, 0)
   const tight = planReschedule({ sessions, availability: hours('17:30'), examDates, now })
   assert.deepEqual([tight.moves.length, tight.unplaced.length], [0, 2])
+})
+ok('shortcuts: not while typing, never doubling a focused button, Ctrl or Cmd only where asked, two-key jumps within a second', () => {
+  const body = { tagName: 'BODY' }, input = { tagName: 'INPUT', type: 'text' }, button = { tagName: 'BUTTON' }
+  const ev = (key, more = {}) => ({ key, target: body, ...more })
+  assert.ok(shouldFire({ keys: 'r' }, ev('r')) && shouldFire({ keys: 'Space' }, ev(' ')) && shouldFire({ keys: '?' }, ev('?', { shiftKey: true })))
+  for (const e of [ev('r', { target: input }), ev('r', { ctrlKey: true }), ev('r', { repeat: true }), ev('r', { isComposing: true }), ev('R', { shiftKey: true }), ev('r', { defaultPrevented: true })]) assert.ok(!shouldFire({ keys: 'r' }, e))
+  assert.ok(!shouldFire({ keys: 'Space' }, ev(' ', { target: button })))
+  assert.ok(shouldFire({ keys: 'Mod+Enter', whileTyping: true }, ev('Enter', { ctrlKey: true, target: input }), false))
+  assert.ok(shouldFire({ keys: 'Mod+Enter', whileTyping: true }, ev('Enter', { metaKey: true, target: input }), true))
+  assert.ok(!shouldFire({ keys: 'Mod+Enter' }, ev('Enter', { metaKey: true }), false))
+  const bindings = [{ keys: 'g d', label: 'd' }, { keys: 't', label: 't' }, { keys: 'g t', label: 'gt' }]
+  const first = dispatch(bindings, ev('g'), null, 1000)
+  assert.deepEqual([first.binding, first.pending.key], [null, 'g'])
+  assert.equal(dispatch(bindings, ev('t'), first.pending, 1500).binding.label, 'gt')
+  assert.equal(dispatch(bindings, ev('t'), first.pending, 2500).binding.label, 't')
+  assert.equal(dispatch(bindings, ev('g', { target: input }), null, 0).pending, null)
+  assert.deepEqual([keyLabels('g d'), keyLabels('Mod+Enter', true)], [['G', 'then', 'D'], ['⌘', 'Enter']])
 })
 ok('gold text: --gold-text reaches 4.5:1 on every surface and on the pale-gold ones, and solid gold carries dark text', () => {
   const css = readFileSync(new URL('../src/styles/globals.css', import.meta.url), 'utf8')
