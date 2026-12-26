@@ -11,6 +11,7 @@ import {
 import { doc, getDoc } from 'firebase/firestore'
 import { db } from '../firebase'
 import { useTimer } from '../context/TimerContext'
+import { useShortcuts } from '../hooks/useShortcuts'
 import { startSound, stopSound, setVolume as setSoundVolume } from '../utils/timerSounds'
 import { awardTimerXP, recordActivityStreak } from '../utils/firestore'
 import { useAuth } from '../context/AuthContext'
@@ -423,6 +424,21 @@ export default function Timer() {
   const alarmStatus = timer.alarmFired
     ? 'Ringing'
     : timer.alarmTarget ? timer.alarmTarget.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Off'
+
+  useShortcuts([
+    { keys: 'Space', label: 'Start or pause', group: 'Timer', run: () => {
+      if (tab === 'countdown') return timer.cdRunning ? timer.cdPause() : timer.cdStart()
+      if (tab === 'stopwatch') return timer.swRunning ? timer.swPause() : timer.swStart()
+      return false
+    } },
+    { keys: 'r', label: 'Reset', group: 'Timer', run: () => {
+      if (tab === 'stopwatch') return timer.swReset()
+      if (tab !== 'countdown') return false
+      timer.cdReset(); stopSound(); clearInterval(alertLoopRef.current)
+      return true
+    } },
+    { keys: 'l', label: 'Lap (stopwatch)', group: 'Timer', run: () => (tab === 'stopwatch' && timer.swRunning ? timer.swLap() : false) },
+  ])
 
   return (
     <div className="timer-page fade-in">
