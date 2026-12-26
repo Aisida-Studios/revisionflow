@@ -1,6 +1,7 @@
 // tests/utils.test.js
 import assert from 'node:assert/strict'
 import scheduleCore from '../netlify/functions/lib/scheduleCore.js'
+import { planReschedule } from '../src/utils/reschedule.js'
 import { readFileSync } from 'node:fs'
 import { toLocalDateStr, parseLocalDate, localWeekStartStr, localMonthStartStr, addLocalDays, diffLocalDays } from '../src/utils/localDate.js'
 import { currentWeekStart as srvWeek, currentMonthStart as srvMonth, xpPeriodPatch as srvPatch, effectivePeriodXP as srvEffective, periodFields as srvPeriodFields } from '../netlify/functions/lib/periods.js'
@@ -1298,6 +1299,19 @@ ok('every field the generator puts on a session is kept by the save function (ne
     assert.deepEqual(lost, [], 'dropped: ' + lost.join(', '))
     assert.deepEqual([kept.start, kept.end, kept.duration], [s.start, s.end, s.duration])
   }
+})
+ok('reschedule: missed sessions move into free study time before the exam; done, manual and old ones are left alone', () => {
+  const hours = (end) => Object.fromEntries(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(d => [d, { enabled: d !== 'Sunday', ranges: [{ start: '17:00', end }] }]))
+  const s = (id, date, start, more = {}) => ({ _docId: id, subject: 'History', source: 'generated', date, start, duration: 60, ...more })
+  const sessions = [s('m1', '2026-12-18', '17:00'), s('m2', '2026-12-19', '17:00', { subject: 'Maths' }), s('done', '2026-12-18', '18:00', { completed: true }),
+    s('manual', '2026-12-18', '18:00', { source: 'manual' }), s('old', '2026-11-01', '17:00'), s('busy', '2026-12-22', '17:00')]
+  const now = new Date(2026, 11, 22, 12, 0)
+  const examDates = [{ subject: 'Maths', examDate: '2026-12-24' }]
+  const { moves, unplaced } = planReschedule({ sessions, availability: hours('19:00'), examDates, now })
+  assert.deepEqual(moves.map(m => [m.id, m.to.date, m.to.start, m.to.end]), [['m2', '2026-12-23', '17:00', '18:00'], ['m1', '2026-12-24', '17:00', '18:00']])
+  assert.equal(unplaced.length, 0)
+  const tight = planReschedule({ sessions, availability: hours('17:30'), examDates, now })
+  assert.deepEqual([tight.moves.length, tight.unplaced.length], [0, 2])
 })
 ok('gold text: --gold-text reaches 4.5:1 on every surface and on the pale-gold ones, and solid gold carries dark text', () => {
   const css = readFileSync(new URL('../src/styles/globals.css', import.meta.url), 'utf8')
