@@ -1,0 +1,10 @@
+/* src/components/ShortcutsHelp.css */
+.shortcuts { max-width: 420px; max-height: 80vh; overflow-y: auto; }
+.shortcuts-close { min-width: 44px; min-height: 44px; }
+.shortcuts-group { color: var(--text-muted); font-size: 0.8rem; font-weight: 700; letter-spacing: 0; margin: 12px 0 4px; text-transform: none; }
+.shortcuts-list { list-style: none; margin: 0; padding: 0; }
+.shortcuts-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
+.shortcuts-keys { display: inline-flex; flex-shrink: 0; align-items: center; gap: 4px; color: var(--text-muted); font-size: 0.75rem; }
+.shortcuts kbd { min-width: 24px; padding: 2px 7px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-surface); color: var(--text-primary); font-family: inherit; font-size: 0.78rem; text-align: center; }
+/* a phone has no keyboard to hint at */
+@media (hover: none) and (pointer: coarse) { .profile-menu-shortcuts { display: none !important; } }
