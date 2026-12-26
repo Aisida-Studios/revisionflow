@@ -603,10 +603,10 @@ export async function generatePredictedQuestions(subject, board, level, topic, t
     : '- Questions should be appropriate for GCSE exam conditions\n' +
       '- Lower mark questions (1-2) test pure recall; higher (4-6) test understanding\n'
 
-  const sysPrompt = 'You are a CHIEF EXAMINER for ' + board + ' ' + level + ' ' + subject + ' with 20 years of experience writing official exam papers. ' +
-    'You have complete knowledge of the current ' + board + ' ' + level + ' ' + subject + ' specification. ' +
-    'You write questions that are indistinguishable from real past paper questions. ' +
-    'Every question must be spec-accurate, use the exact command words for the board, and include a fully worked mark scheme.'
+  // Students see these as AI practice questions: nothing here may claim they are real, checked or predicted.
+  const sysPrompt = 'You are an experienced UK ' + level + ' ' + subject + ' teacher writing ORIGINAL practice questions in the style ' + board + ' uses. ' +
+    'You never say or imply that a question comes from a real paper or is likely to appear in one. ' +
+    'Keep to the ' + board + ' ' + level + ' ' + subject + ' specification as you understand it, and give a worked mark scheme for each question.'
 
   const prompt =
     'Write EXACTLY ' + n + ' exam question' + (n > 1 ? 's' : '') + ' for ' + board + ' ' + level + ' ' + subject + ' on the topic: "' + topic + '"\n\n' +
@@ -620,14 +620,14 @@ export async function generatePredictedQuestions(subject, board, level, topic, t
     specExtra +
     '- Every question MUST be specifically and exclusively about the topic: "' + topic + '"\n' +
     '- Do NOT include any question outside the ' + board + ' ' + level + ' ' + subject + ' specification\n' +
-    '- Use the exact phrasing and command words used on real ' + board + ' papers\n' +
+    '- Use the command words ' + board + ' uses\n' +
     mathsExtra + '\n\n' +
 
     'OUTPUT FORMAT — copy this structure exactly for each question:\n\n' +
     '---QUESTION 1--- [X marks]\n' +
-    '[The question text here, written exactly as it would appear on the exam paper. Include any stimulus, figures, or data if appropriate for this mark value and command word.]\n\n' +
+    '[The question text, worded clearly, with any data or stimulus it needs]\n\n' +
     'MARK SCHEME:\n' +
-    '[Full mark scheme as it would appear in the official mark scheme booklet:\n' +
+    '[Marking points:\n' +
     '- For point-mark: bullet each creditworthy point. State max marks clearly.\n' +
     '- For level-based: give full level descriptors (L1/L2/L3) with mark ranges + indicative content bullets.\n' +
     '- For maths: show full worked solution with M/A/B marks on each line.]\n\n' +
@@ -641,7 +641,7 @@ export async function generatePredictedQuestions(subject, board, level, topic, t
     '2. Each block MUST start with ---QUESTION N--- on its own line\n' +
     '3. Each block MUST contain: question text, MARK SCHEME section, EXAMINER TIP section\n' +
     '4. Do NOT include any text before ---QUESTION 1--- or after the last EXAMINER TIP\n' +
-    '5. Questions must read as genuine exam questions — not as AI-generated placeholders'
+    '5. Write new questions: never copy or closely paraphrase a real past paper question'
 
   return callAI(prompt, sysPrompt, 4500, uid)
 }
@@ -793,7 +793,7 @@ export function parseMathsSteps(text) {
 // checked against one specific mark scheme. ROUGH BAND is explicitly framed as
 // approximate — this is feedback, not an official grade.
 export async function getEssayFeedback(essayText, essayType, level, uid) {
-  const sys = `You are an experienced UK English ${level || 'GCSE'} teacher and examiner giving feedback on a student's ${essayType || 'essay'}. Be specific and honest — quote directly from their own writing when praising or critiquing a point, don't give vague generic feedback. Be encouraging but do not inflate the quality of weak work.`
+  const sys = `You are an experienced UK English ${level || 'GCSE'} teacher giving feedback on a student's ${essayType || 'essay'}. Be specific and honest — quote directly from their own writing when praising or critiquing a point, don't give vague generic feedback. Be encouraging but do not inflate the quality of weak work.`
 
   const prompt = `ESSAY TYPE: ${essayType || 'General essay'}
 LEVEL: ${level || 'GCSE'}
