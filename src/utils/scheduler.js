@@ -149,7 +149,7 @@ function rangeToMinutes(range) {
   return { start: sh * 60 + sm, end: eh * 60 + em }
 }
 
-function getBaseWindows(date, availability, useExtended) {
+export function getBaseWindows(date, availability, useExtended) {
   const dow     = date.getDay()
   const dayName = DAY_NAMES[dow]
   const avail   = availability[dayName]
