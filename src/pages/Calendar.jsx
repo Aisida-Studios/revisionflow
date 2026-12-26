@@ -18,6 +18,7 @@ import { consumeFeatureUse, isUpgradeCode } from '../utils/entitlementsClient'
 import { getMonthDays, getWeekDays, sessionsForDay, downloadICS, parseICS, parseCSV, hoursBySubject, formatDuration } from '../utils/calendar'
 import { generateTimetablePDF } from '../utils/pdfTimetable'
 import ExportButton from '../components/ExportButton'
+import ReschedulePanel from '../components/ReschedulePanel'
 import { filterUpcomingExams, countdownLabel, countdownUrgency } from '../utils/examUtils'
 import { computeTopicRecommendations } from '../utils/recommendations'
 import { subjectIdentityForName } from '../utils/subjectKey'
@@ -477,6 +478,9 @@ export default function Calendar() {
       </div>
 
       {/* Toolbar: month/week nav + view toggle */}
+      <ReschedulePanel uid={user.uid} profile={profile} sessions={sessions}
+        onMoved={(moves) => setSessions(list => list.map(x => { const m = moves.find(v => v.id === (x._docId || x.id)); return m ? { ...x, ...m.to } : x }))} />
+
       <div className="rf-cal-toolbar">
         {view !== 'timetable' && (
           <div className="rf-cal-nav-group">
