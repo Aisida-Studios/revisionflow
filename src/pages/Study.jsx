@@ -1,5 +1,6 @@
 // src/pages/Study.jsx
 import ProvenanceBadge, { AiContentNotice } from '../components/ProvenanceBadge'
+import { getPastPaperSourceUrl } from '../data/paperDatabase'
 import { useShortcuts } from '../hooks/useShortcuts'
 import { flashcardSetSource, isOfficialSet, isCommunitySet } from '../utils/provenance'
 import { setBoardLevel } from '../utils/flashcardMeta'
@@ -2439,14 +2440,14 @@ function ExamMarkScheme({ text }) {
           className="btn btn-secondary btn-sm"
           style={{ width: '100%', padding: '10px', fontSize: '0.85rem', letterSpacing: '0.01em', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
           onClick={() => setRevealed(true)}>
-          <Lock size={13} /> Reveal mark scheme
+          <Lock size={13} /> Show marking points
         </button>
       ) : (
         <div style={{ padding: '14px 16px', borderRadius: 'var(--radius-xl)',
           background: 'var(--success-pale)', border: '1px solid var(--success-border)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
             <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--success)',
-              letterSpacing: '0.08em', textTransform: 'uppercase' }}>Mark scheme</div>
+              letterSpacing: '0.08em', textTransform: 'uppercase' }}>Marking points</div>
             <button onClick={() => setRevealed(false)} style={{ background: 'none', border: 'none',
               color: 'var(--text-muted)', cursor: 'pointer', fontSize: '0.75rem', padding: 0 }}>Hide</button>
           </div>
@@ -2613,7 +2614,7 @@ function AnswerMarkerTab({ subjects, profile, uid }) {
             background: 'var(--bg-card)', border: '2px solid var(--border)' }}>
             <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent-light)',
               letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>
-              Examiner annotation
+              Notes on your answer
             </div>
             <AIOutput text={r.annotation} compact />
           </div>
@@ -2817,7 +2818,7 @@ function AnswerMarkerTab({ subjects, profile, uid }) {
               className="card"
               art="emptyMistakes"
               title="Your marked result appears here"
-              body="Fill in the form, paste your answer, and hit Mark. You get awarded marks, what was missing, examiner annotation, and how to improve."
+              body="Fill in the form, paste your answer, and hit Mark. You get awarded marks, what was missing, notes on your answer, and how to improve."
               style={{ padding: '48px 24px' }}
             />
           )}
@@ -3385,10 +3386,14 @@ export default function Study() {
         <div>
           <div className="card" style={{ marginBottom: 20 }}>
             <h4 style={{ marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <ClipboardList size={18} color="var(--accent-light)" /> Generate Exam Questions
+              <ClipboardList size={18} color="var(--accent-light)" /> Practice questions
             </h4>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 16 }}>
-              Board-accurate questions with real mark schemes. Specify board, topic and marks.
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 8, lineHeight: 1.6 }}>
+              Written by AI for practice, in the style of your board. They are not from {eqBoard}, not checked by an examiner and not predictions.
+            </p>
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: 16, lineHeight: 1.6 }}>
+              There are no verified {eqBoard} questions here yet.{getPastPaperSourceUrl(eqBoard, eqLevel) && <> For real ones, use the{' '}
+              <a href={getPastPaperSourceUrl(eqBoard, eqLevel)} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-text)', fontWeight: 700 }}>official {eqBoard} past papers</a>.</>}
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(160px,1fr))', gap: 10 }}>
               <div>
@@ -3435,15 +3440,15 @@ export default function Study() {
             </div>
             <button className="btn btn-primary" style={{ marginTop: 14 }}
               onClick={handleGenEQ} disabled={eqLoading || !eqSubject || !eqTopic}>
-              {eqLoading ? 'Generating...' : 'Generate ' + eqCount + ' question' + (eqCount > 1 ? 's' : '') + ' (' + eqMarks + ' marks)'}
+              {eqLoading ? 'Writing...' : 'Write ' + eqCount + ' practice question' + (eqCount > 1 ? 's' : '') + ' (' + eqMarks + ' marks)'}
             </button>
           </div>
 
           {eqLoading && (
             <div style={{ textAlign: 'center', padding: 48, color: 'var(--text-muted)' }}>
               <div className="spinner" style={{ margin: '0 auto 16px' }} />
-              <p style={{ fontWeight: 600, marginBottom: 4 }}>Writing {eqBoard} {eqLevel} questions...</p>
-              <p style={{ fontSize: '0.8rem' }}>Generating spec-accurate questions on {eqTopic}</p>
+              <p style={{ fontWeight: 600, marginBottom: 4 }}>Writing practice questions...</p>
+              <p style={{ fontSize: '0.8rem' }}>On {eqTopic}</p>
             </div>
           )}
 
@@ -3451,9 +3456,9 @@ export default function Study() {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
                 <div>
-                  <h4 style={{ marginBottom: 2 }}>{eqParsed.length} question{eqParsed.length !== 1 ? 's' : ''}</h4>
+                  <h4 style={{ marginBottom: 2 }}>{eqParsed.length} AI practice question{eqParsed.length !== 1 ? 's' : ''}</h4>
                   <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: 0 }}>
-                    {eqBoard} {eqLevel} {eqSubject} — {eqTopic}
+                    {eqBoard} {eqLevel} {eqSubject}, {eqTopic}. Written by AI, not from the exam board.
                   </p>
                 </div>
                 <button className="btn btn-ghost btn-sm" onClick={() => { navigator.clipboard.writeText(eqResult); toast.success('Copied') }}>
@@ -3519,7 +3524,7 @@ export default function Study() {
                           {tipText && (
                             <div className="rf-eq-tip-box">
                               <div className="rf-eq-section-label" style={{ color: 'var(--warning)', marginBottom: 6 }}>
-                                Examiner tip
+                                Tip
                               </div>
                               <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.55 }}>
                                 {tipText.replace(/^EXAMINER TIP:\s*/i, '')}
@@ -3541,7 +3546,7 @@ export default function Study() {
           {!eqResult && !eqLoading && (
             <EmptyState
               art="emptyPapers"
-              title="Generate exam-style questions"
+              title="Write practice questions"
               body="Select your subject, board, and topic above. Try answering each one yourself, then reveal the mark scheme when you're ready."
             />
           )}
