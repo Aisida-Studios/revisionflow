@@ -4,7 +4,7 @@
 // Closes on outside click, Escape, and navigation; the button reports its state to assistive tech.
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { User, Settings as SettingsIcon, HelpCircle, LogOut, Zap } from 'lucide-react'
+import { Keyboard, User, Settings as SettingsIcon, HelpCircle, LogOut, Zap } from 'lucide-react'
 
 export default function ProfileMenu({ user, profile, isPro, onLogout, avatar }) {
   const [open, setOpen] = useState(false)
@@ -50,6 +50,7 @@ export default function ProfileMenu({ user, profile, isPro, onLogout, avatar }) 
           <Link to="/profile" className="quick-jump-item" role="menuitem"><User size={15} />Profile</Link>
           <Link to="/settings" className="quick-jump-item" role="menuitem"><SettingsIcon size={15} />Settings</Link>
           <Link to="/help" className="quick-jump-item" role="menuitem"><HelpCircle size={15} />Help</Link>
+          <button type="button" className="quick-jump-item profile-menu-shortcuts" role="menuitem" onClick={() => { setOpen(false); window.dispatchEvent(new Event('rf:shortcuts')) }}><Keyboard size={15} />Keyboard shortcuts</button>
           {!isPro && <Link to="/pro" className="quick-jump-item" role="menuitem"><Zap size={15} />Upgrade to Pro</Link>}
           <button type="button" className="quick-jump-item profile-menu-logout" role="menuitem" onClick={onLogout}>
             <LogOut size={15} />Log out
