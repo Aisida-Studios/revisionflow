@@ -23,6 +23,22 @@ function onKey(e) {
 
 export const currentShortcuts = () => layers.flatMap((l) => l.current)
 
+// Keys for a dialog: Escape closes, Ctrl or Cmd with Enter saves (submitting its form unless onSave is given), and with
+// enterSaves, Enter in a one-line box saves too (not in a box with suggestions, where Enter picks one).
+export function useDialogKeys(onClose, { onSave, enterSaves = false, enabled = true } = {}) {
+  const save = (e) => {
+    if (onSave) return onSave()
+    const form = e.target?.closest?.('form') || document.querySelector('.modal-overlay form')
+    return form ? form.requestSubmit() : false
+  }
+  const dialog = { group: 'In a form', inModal: true, whileTyping: true }
+  useShortcuts([
+    { ...dialog, keys: 'Escape', label: 'Close', run: onClose },
+    { ...dialog, keys: 'Mod+Enter', label: 'Save', run: save },
+    ...(enterSaves ? [{ ...dialog, keys: 'Enter', run: (e) => (e.target?.tagName === 'INPUT' && !e.target.getAttribute('list') ? save(e) : false) }] : []),
+  ], enabled)
+}
+
 export function useShortcuts(bindings, enabled = true) {
   const ref = useRef(bindings)
   ref.current = bindings
