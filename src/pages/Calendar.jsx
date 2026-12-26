@@ -19,6 +19,7 @@ import { getMonthDays, getWeekDays, sessionsForDay, downloadICS, parseICS, parse
 import { generateTimetablePDF } from '../utils/pdfTimetable'
 import ExportButton from '../components/ExportButton'
 import ReschedulePanel from '../components/ReschedulePanel'
+import { useShortcuts } from '../hooks/useShortcuts'
 import { filterUpcomingExams, countdownLabel, countdownUrgency } from '../utils/examUtils'
 import { computeTopicRecommendations } from '../utils/recommendations'
 import { subjectIdentityForName } from '../utils/subjectKey'
@@ -447,6 +448,14 @@ export default function Calendar() {
   const missedSessions = sessions
     .filter(s => !s.isTask && !s.completed && s.date && s.date < todayStr)
     .sort((a, b) => a.date.localeCompare(b.date))
+
+  useShortcuts([
+    { keys: 't', label: 'Go to today', group: 'Calendar', run: () => setCurrent(new Date()) },
+    { keys: 'ArrowLeft', label: 'Previous', group: 'Calendar', run: () => navigate(-1) },
+    { keys: 'ArrowRight', label: 'Next', group: 'Calendar', run: () => navigate(1) },
+    { keys: 'n', label: 'New session', group: 'Calendar', run: () => { setSelected((d) => d || new Date()); setAddPrefill(null); setShowAdd(true) } },
+    { keys: 'Escape', label: 'Close the form', group: 'Calendar', inModal: true, whileTyping: true, run: () => (showAdd ? setShowAdd(false) : false) },
+  ])
 
   return (
     <div className="fade-in">
