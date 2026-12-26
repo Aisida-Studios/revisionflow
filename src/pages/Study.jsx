@@ -1,5 +1,6 @@
 // src/pages/Study.jsx
 import ProvenanceBadge, { AiContentNotice } from '../components/ProvenanceBadge'
+import { useShortcuts } from '../hooks/useShortcuts'
 import { flashcardSetSource, isOfficialSet, isCommunitySet } from '../utils/provenance'
 import { setBoardLevel } from '../utils/flashcardMeta'
 import { persistSetOutcomes, loadSetProgress } from '../utils/studyProgress'
@@ -150,6 +151,8 @@ function FlipCard({ card, index, total, onRate, showRate, uid, subject, struggli
   // Keyboard: Space or Enter flips, Left and Right move between cards, 1 / 2 / 3 rate once the card is flipped (utils/flashcardKeys.js
   // decides what a key means). The handler reads the latest props through a ref, so it is attached once rather than on every render,
   // and it stands down while any dialog is open.
+  // listed in the shortcut list; the keys themselves are handled below (utils/flashcardKeys.js)
+  useShortcuts([{ keys: 'Space', label: 'Flip the card', group: 'Flashcards', info: true }, { keys: 'ArrowLeft', label: 'Previous card', group: 'Flashcards', info: true }, { keys: 'ArrowRight', label: 'Next card', group: 'Flashcards', info: true }, { keys: '1', label: 'Rate the card (1, 2 or 3), once flipped', group: 'Flashcards', info: true }])
   const keysRef = useRef(null)
   keysRef.current = { flipped, canRate: !!(showRate && onRate), hasPrev: !!onPrev, hasNext: !!onNext, flip, onPrev, onNext, onRate }
   useEffect(() => {
@@ -683,6 +686,8 @@ function TestMode({ cards, pool, onDone, uid, timePerQuestion, setId, onAttempt,
   useEffect(() => { setConfirmEnd(false) }, [idx])
   // Keyboard: 1-4 or A-D choose an option, Enter or the right arrow go to the next question (utils/quizKeys.js). Typing in a box, an open
   // dialog, or the "Finish the quiz now?" box never triggers it.
+  // listed in the shortcut list; handled below (utils/quizKeys.js)
+  useShortcuts([{ keys: '1', label: 'Choose an answer (1 to 4, or A to D)', group: 'Quiz', info: true }, { keys: 'ArrowRight', label: 'Next question', group: 'Quiz', info: true }])
   useEffect(() => {
     const onKey = (e) => {
       const cur = qs[idx]
@@ -2485,6 +2490,8 @@ function AnswerMarkerTab({ subjects, profile, uid }) {
       setMkLevel(getSubjectQualification(s, profile))
     }
   }, [subjects.length])
+
+  useShortcuts([{ keys: 'Mod+Enter', label: 'Mark my answer', group: 'Answer Marker', whileTyping: true, run: () => (mkLoading || !canMark ? false : handleMark()) }])
 
   async function handleMark() {
     // The mark scheme is optional: without one the result is a labelled estimate (see markAnswer in utils/ai.js).
