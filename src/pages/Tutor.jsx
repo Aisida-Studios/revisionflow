@@ -1,5 +1,6 @@
 // src/pages/Tutor.jsx
 import React, { useState, useRef } from 'react'
+import { useShortcuts } from '../hooks/useShortcuts'
 import { useAuth } from '../context/AuthContext'
 import { useIsPro } from '../components/ProGate'
 import UpgradeNotice from '../components/UpgradeNotice'
@@ -68,6 +69,8 @@ function MathsSolver({ uid, profile }) {
   const { isPro, isBeta } = useIsPro()
   const uses = useFreeUses('mathsSolver', { enabled: !(isPro || isBeta) })
   const [refusal, setRefusal] = useState('')          // set when the server says the free solves are used up
+
+  useShortcuts([{ keys: 'Mod+Enter', label: 'Solve', group: 'Tutor', whileTyping: true, run: () => (loading || !problem.trim() ? false : handleSolve()) }])
 
   async function handleSolve() {
     if (!problem.trim()) return
@@ -174,6 +177,9 @@ function EssayFeedback({ uid, profile }) {
   const [refusal, setRefusal] = useState('')
 
   const overLimit = essay.length > MAX_ESSAY_CHARS
+
+  // the button's own disabled state is the rule for when the key may send
+  useShortcuts([{ keys: 'Mod+Enter', label: 'Get feedback', group: 'Tutor', whileTyping: true, run: () => (loading || !essay.trim() || overLimit ? false : handleGetFeedback()) }])
 
   async function handleGetFeedback() {
     if (!essay.trim() || overLimit) return
