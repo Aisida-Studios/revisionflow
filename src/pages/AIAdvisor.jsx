@@ -1,5 +1,6 @@
 // src/pages/AIAdvisor.jsx
 import React, { useState, useRef, useEffect, lazy, Suspense } from 'react'
+import { useShortcuts } from '../hooks/useShortcuts'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { collection, getDocs, doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore'
@@ -59,6 +60,10 @@ export default function AIAdvisor() {
   const [messages,    setMessages]    = useState([])
   const [input,       setInput]       = useState('')
   const inputFieldRef = useRef(null)
+  useShortcuts([
+    { keys: '/', label: 'Write a message', group: 'AI Advisor', run: () => { inputFieldRef.current?.focus() } },
+    { keys: 'Enter', label: 'Send (Shift+Enter for a new line)', group: 'AI Advisor', info: true },
+  ])
   const [loading,     setLoading]     = useState(false)
   const [searchParams] = useSearchParams()
   const VALID_TABS = ['chat', 'predict', 'next', 'resources', 'plan', 'techniques', 'tutor']
