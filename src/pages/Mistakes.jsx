@@ -1,5 +1,6 @@
 // src/pages/Mistakes.jsx
 import React, { useState, useEffect, useMemo, useRef } from 'react'
+import { useDialogKeys } from '../hooks/useShortcuts'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { addMistake, getMistakes, getPaperAttempts, resolveMistake } from '../utils/firestore'
@@ -82,6 +83,11 @@ export default function Mistakes() {
       .filter(a => a.subject === form.subject)
       .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0))
   }, [paperAttempts, form.subject])
+
+  useDialogKeys(() => setShowAdd(false), {
+    enabled: showAdd, enterSaves: true,
+    onSave: () => (saving || !form.subject || !form.description ? false : handleAdd()),
+  })
 
   async function handleAdd() {
     if (!form.subject||!form.description||saving) return
