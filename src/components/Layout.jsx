@@ -1,6 +1,8 @@
 // src/components/Layout.jsx
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { NavLink, Link, Outlet, useLocation } from 'react-router-dom'
+import { NavLink, Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import ShortcutsHelp from './ShortcutsHelp'
+import { useShortcuts } from '../hooks/useShortcuts'
 import ProfileMenu from './ProfileMenu'
 import MiniTimer from './MiniTimer'
 import ProfileIcon from './ProfileIcon'
@@ -313,6 +315,10 @@ export default function Layout() {
   const { user, profile, logout } = useAuth()
   const { isPro } = useIsPro()
   const location = useLocation()
+  const goTo = useNavigate()
+  useShortcuts([['g d', 'Dashboard', '/dashboard'], ['g s', 'Study', '/study'], ['g c', 'Calendar', '/calendar'],
+    ['g t', 'Timer', '/timer'], ['g p', 'Past papers', '/papers'], ['g a', 'Analytics', '/analytics']]
+    .map(([keys, label, path]) => ({ keys, label, group: 'Go to', run: () => goTo(path) })))
 
   const [collapsed, setCollapsed] = useState(
     () => typeof window !== 'undefined' && localStorage.getItem('rf_sidebar_collapsed') === '1'
@@ -462,6 +468,7 @@ export default function Layout() {
         </header>
       )}
 
+      <ShortcutsHelp />
       <main className="main-content" style={!isMobile && collapsed ? { marginLeft: 64 } : undefined}>
         {!isMobile && (
           <div className="desktop-utility-bar">
