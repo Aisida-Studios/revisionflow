@@ -31,6 +31,7 @@ const PRO_FEATURES = [
   { label: 'PDF downloads: a progress report for a parent or teacher, your revision timetable and flashcards', highlight: true },
   { label: 'Past-paper weakness report: the topics and question sizes that cost you the most marks', highlight: true },
   { label: 'Exam readiness for each subject, and charts of how your study time and paper scores change', highlight: true },
+  { label: 'Find new times for all your missed sessions in one go', highlight: true },
   { label: 'Higher AI limits', highlight: true },
   { label: 'Up to 50 flashcards per generation', highlight: true },
   { label: 'Timed challenges, recommended topics and timetable generation, as often as you like', highlight: true },
