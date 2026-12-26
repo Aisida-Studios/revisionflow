@@ -1,5 +1,6 @@
 // src/pages/PastPapers.jsx
 import React, { useState, useEffect, useRef } from 'react'
+import { useDialogKeys } from '../hooks/useShortcuts'
 import { useAuth } from '../context/AuthContext'
 import { Link } from 'react-router-dom'
 import { savePaperAttempt, getPaperAttempts, getPaperStructures, deletePaperAttempt, updatePaperAttempt, getTopicsWithConfidence } from '../utils/firestore'
@@ -381,6 +382,7 @@ export default function PastPapers() {
 }
 
 function AddAttemptModal({ user, profile, structures, onClose, onSave }) {
+  useDialogKeys(onClose)
   const subjects = profile?.subjects || []
   // 'official' is a past paper of an exam board (a year and a paper number). 'unofficial' is a mock, a practice paper or one a
   // teacher set: it has a name the student gives it and no year, and no paper spec is looked up for it.
@@ -784,6 +786,8 @@ function QuestionMarksModal({ attempt, user, profile, onClose, onSave }) {
     setStep('scores')
   }
 
+  useDialogKeys(onClose, { onSave: () => (saving ? false : save()) })
+
   async function save() {
     const v = validateScores(questions, { score: attempt.score })
     setErrors(v.errors)
@@ -875,6 +879,7 @@ function QuestionMarksModal({ attempt, user, profile, onClose, onSave }) {
 }
 
 function BoundaryEditorModal({ profile, onClose }) {
+  useDialogKeys(onClose)
   const subjects = profile?.subjects || []
   const [selSubj, setSelSubj] = useState(subjects[0]?.name||'')
   const [selBoard, setSelBoard] = useState(subjects[0]?.board||'AQA')
@@ -955,6 +960,7 @@ function BoundaryEditorModal({ profile, onClose }) {
 
 // ── Edit Entry Modal ──────────────────────────────────────────────────────────
 function EditEntryModal({ attempt, onClose, onSave }) {
+  useDialogKeys(onClose)
   const unofficial = isUnofficial(attempt)
   const [form, setForm] = useState({
     score:       attempt.score || 0,
