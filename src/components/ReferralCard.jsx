@@ -59,7 +59,9 @@ export default function ReferralCard() {
             fontSize: '0.8rem',
             fontFamily: 'monospace',
             color: 'var(--text-muted)',
-            wordBreak: 'break-all',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
             marginBottom: 10,
           }}>
             {referralUrl}
