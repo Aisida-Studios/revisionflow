@@ -288,3 +288,9 @@
   .ap-chat-shell { height: min(560px, 72vh); }
   .ap-chat-msg { max-width: 94%; }
 }
+/* Person name text: one line on wide screens, up to two lines on phones */
+.ap-person-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 520px) {
+  .ap-person-row { gap: 10px; }
+  .ap-person-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+}
