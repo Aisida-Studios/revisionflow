@@ -80,6 +80,9 @@ function XPPill({ xp }) {
 }
 
 export default function Onboarding() {
+  // tighter header, card and art on short screens, so the step's controls are not pushed out of view
+  const short = window.innerHeight < 750
+  const artWidth = short ? 120 : 200
   const { user, profile, refreshProfile } = useAuth()
   const navigate  = useNavigate()
   usePageMeta({ title: 'Set up your account | RevisionFlow' })
@@ -239,17 +242,17 @@ export default function Onboarding() {
   return (
     <div style={{
       minHeight:'100vh', display:'flex', alignItems:'center', justifyContent:'center',
-      padding:24, background:'var(--bg-base)',
+      padding: short ? 12 : 24, background:'var(--bg-base)',
     }}>
       {showReferredReward && <ReferralRewardPopup variant="referred" onClose={() => setShowReferredReward(false)} />}
       <div style={{ width:'100%', maxWidth:580 }}>
 
         {/* Logo */}
-        <div style={{ textAlign:'center', marginBottom:20 }}>
+        <div style={{ textAlign:'center', marginBottom: short ? 8 : 20 }}>
           <div style={{
             width:44, height:44, borderRadius:12,
             background:'var(--brand-gradient)',
-            display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 8px',
+            display: short ? 'none' : 'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 8px',
           }}>
             <Zap size={22} color="#fff"/>
           </div>
@@ -277,18 +280,18 @@ export default function Onboarding() {
         </div>
 
         {/* Card */}
-        <div className="card" style={{ padding:28, minHeight:420, position:'relative', overflow:'hidden' }}>
+        <div className="card" style={{ padding: short ? 16 : 28, minHeight: short ? 0 : 420, position:'relative', overflow:'hidden' }}>
 
           {/* Step 0 — Welcome */}
           {step===0 && (
             <div className="fade-in" style={{ textAlign:'center' }}>
-              <div style={{ display:'flex', justifyContent:'center', marginBottom:8 }}><Illustration name="welcome" width={200} /></div>
+              <div style={{ display:'flex', justifyContent:'center', marginBottom:8 }}><Illustration name="welcome" width={artWidth} /></div>
               <h2 style={{ marginBottom:8 }}>Let&apos;s set you up</h2>
-              <p style={{ marginBottom:6, color:'var(--text-secondary)', lineHeight:1.7 }}>
+              <p style={{ marginBottom:6, color:'var(--text-secondary)', lineHeight: short ? 1.45 : 1.7, fontSize: short ? '0.9rem' : undefined }}>
                 5 minutes. We&apos;ll pre-load all your spec topics, auto-fill your exam dates,
                 and generate a personalised revision plan.
               </p>
-              <div style={{ display:'flex', justifyContent:'center', gap:16, margin:'20px 0', flexWrap:'wrap' }}>
+              <div style={{ display:'flex', justifyContent:'center', gap: short ? 10 : 16, margin: short ? '8px 0' : '20px 0', flexWrap:'wrap' }}>
                 {[[BookOpen,'Topics pre-loaded'],[CalendarDays,'Exam dates auto-filled'],[ListChecks,'Study plan'],[Trophy,'Start earning XP']].map(([Icon,t]) => (
                   <div key={t} style={{ display:'flex', alignItems:'center', gap:6, fontSize:'0.82rem', fontWeight:600, color:'var(--text-secondary)' }}>
                     <Icon size={16} style={{ color:'var(--accent-light)', flexShrink:0 }} /> {t}
@@ -626,7 +629,7 @@ export default function Onboarding() {
           {/* Step 6 — Friends */}
           {step===6 && (
             <div className="fade-in" style={{ textAlign:'center' }}>
-              <div style={{ display:'flex', justifyContent:'center', marginBottom:8 }}><Illustration name="friends" width={200} /></div>
+              <div style={{ display:'flex', justifyContent:'center', marginBottom:8 }}><Illustration name="friends" width={artWidth} /></div>
               <h3 style={{ marginBottom:8 }}>RevisionFlow is better with friends</h3>
               <p style={{ marginBottom:20, color:'var(--text-secondary)', fontSize:'0.9rem' }}>
                 Compete on leaderboards, share streaks, and stay accountable together.
@@ -658,7 +661,7 @@ export default function Onboarding() {
           {step===7 && (
             <div className="fade-in" style={{ textAlign:'center', position:'relative' }}>
               <Confetti />
-              <div style={{ display:'flex', justifyContent:'center', marginBottom:8, position:'relative', zIndex:1 }}><Illustration name="success" width={200} /></div>
+              <div style={{ display:'flex', justifyContent:'center', marginBottom:8, position:'relative', zIndex:1 }}><Illustration name="success" width={artWidth} /></div>
               <h2 style={{ marginBottom:8, position:'relative', zIndex:1 }}>You&apos;re all set!</h2>
               <div style={{ display:'inline-flex', alignItems:'center', gap:6, padding:'6px 16px', borderRadius:999, background:'rgba(34,197,94,0.12)', border:'1px solid rgba(34,197,94,0.3)', marginBottom:20, position:'relative', zIndex:1 }}>
                 <Zap size={15} color="var(--accent-light)" />
