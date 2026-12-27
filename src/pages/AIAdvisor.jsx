@@ -2,6 +2,7 @@
 import React, { useState, useRef, useEffect, lazy, Suspense } from 'react'
 import { useShortcuts } from '../hooks/useShortcuts'
 import { useSearchParams } from 'react-router-dom'
+import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext'
 import { collection, getDocs, doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore'
 import { db } from '../firebase'
@@ -27,6 +28,7 @@ import { Compass, MessageSquare, Send, Zap, BookOpen, TrendingUp, X, Brain, Targ
 import EmptyState from '../components/illustrations/EmptyState'
 import Illustration from '../components/illustrations/Illustration'
 import { buildAdvisorContext, advisorWeakTopics } from '../utils/advisorContext'
+import { earlierPlanSessions } from '../utils/studyPlan'
 import './AccountPages.css'
 import { toLocalDateStr } from '../utils/localDate'
 
@@ -147,10 +149,11 @@ export default function AIAdvisor() {
     try {
       // Topics come through getTopicsWithConfidence, so only the course the student is on now and the course options they
       // chose are described to the AI (a topic from an option they did not choose is never called weak).
-      const [papersSnap, topics, mistakesSnap] = await Promise.all([
+      const [papersSnap, topics, mistakesSnap, sessions] = await Promise.all([
         getDocs(collection(db,'users',user.uid,'paperAttempts')),
         getTopicsWithConfidence(user.uid, profile),
         getDocs(collection(db,'users',user.uid,'mistakes')),
+        getSessions(user.uid),
       ])
       const papers   = papersSnap.docs.map(d=>d.data())
       const mistakes = mistakesSnap.docs.map(d=>d.data())
@@ -158,7 +161,7 @@ export default function AIAdvisor() {
       // What the model is told is built by buildAdvisorContext (src/utils/advisorContext.js): subjects, exam dates, weak topics,
       // recent papers and the topics of open mistakes, for the course the student is on now. Never their name, XP, level or
       // streak, and never anything they typed as free text. chatWithAI passes it on; it used to be dropped there.
-      setUserContext(buildAdvisorContext(profile, { topics, papers, mistakes }))
+      setUserContext(buildAdvisorContext(profile, { topics, papers, mistakes, sessions }))
 
       const weakTopics = advisorWeakTopics(profile, topics, 3)
       const firstName  = String(profile.displayName || '').trim().split(/\s+/)[0]
@@ -706,20 +709,23 @@ function AddPlanToCalendarModal({ studyPlan, profile, user, onClose, onDone }) {
     if (!user || !preview) return
     setLoading(true)
     try {
-      const { collection: col, addDoc: aDoc, getDocs, writeBatch, doc: fdoc, serverTimestamp: sTs } = await import('firebase/firestore')
+      const { collection: col, addDoc: aDoc, writeBatch, doc: fdoc, serverTimestamp: sTs } = await import('firebase/firestore')
       const { db: fdb } = await import('../firebase')
-      if (mode === 'replace') {
-        const snap  = await getDocs(col(fdb, 'users', user.uid, 'sessions'))
-        const batch = writeBatch(fdb)
-        snap.docs.forEach(d => batch.delete(fdoc(fdb, 'users', user.uid, 'sessions', d.id)))
-        await batch.commit()
-      }
+      // Look up what "replace" removes before adding, so the new sessions are never among them.
+      const old = mode === 'replace' ? earlierPlanSessions(await getSessions(user.uid)) : []
       for (const s of preview) {
         await aDoc(col(fdb, 'users', user.uid, 'sessions'), { ...s, createdAt: sTs() })
       }
+      // Only once the new plan is in: a failure part-way can leave extra sessions, never fewer.
+      for (let i = 0; i < old.length; i += 400) {
+        const batch = writeBatch(fdb)
+        old.slice(i, i + 400).forEach(s => batch.delete(fdoc(fdb, 'users', user.uid, 'sessions', s._docId || s.id)))
+        await batch.commit()
+      }
       onDone()
     } catch(err) {
-      alert('Failed: ' + err.message)
+      console.error(err)
+      toast.error('The plan could not be added. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -761,7 +767,7 @@ function AddPlanToCalendarModal({ studyPlan, profile, user, onClose, onDone }) {
           <label className="label">What to do with existing sessions?</label>
           {[
             {val:'add',     label:'Add to existing calendar', desc:'Keeps current sessions'},
-            {val:'replace', label:'Replace existing calendar', desc:'Deletes all current sessions first'},
+            {val:'replace', label:'Replace my earlier study plan', desc:'Removes its unfinished sessions. Completed and other sessions stay.'},
           ].map(opt=>(
             <button key={opt.val} onClick={()=>setMode(opt.val)}
               style={{display:'block',width:'100%',padding:'8px 12px',marginBottom:6,borderRadius:'var(--r-md)',cursor:'pointer',textAlign:'left',
