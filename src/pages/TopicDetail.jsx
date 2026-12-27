@@ -21,6 +21,7 @@ import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore'
 import { db } from '../firebase'
 import { useAuth } from '../context/AuthContext'
 import { getTopicAdvice, generatePredictedQuestions } from '../utils/ai'
+import { getPastPaperSourceUrl } from '../data/paperDatabase'
 import { isTopicHidden } from '../utils/courseOptions'
 import {
   getNotes, saveNote, deleteNote, getPaperAttempts, getMistakes, autoCompleteQuest, awardXP,
@@ -648,6 +649,11 @@ export default function TopicDetail() {
                 <Brain size={13} /> {loadingQuestions ? 'Generating…' : 'Generate practice questions'}
               </button>
             </div>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: '10px 0 0', lineHeight: 1.6 }}>
+              Written by AI for practice, not from {topic.board || 'your exam board'}, not checked and not predictions.
+              {getPastPaperSourceUrl(topic.board || 'AQA', topic.qualification || 'GCSE') && <> For real questions, use the{' '}
+              <a href={getPastPaperSourceUrl(topic.board || 'AQA', topic.qualification || 'GCSE')} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-text)', fontWeight: 700 }}>official past papers</a>.</>}
+            </p>
           </div>
           {questions && <AiContentNotice />}
           {questions ? (
@@ -660,7 +666,7 @@ export default function TopicDetail() {
               <AIOutput text={questions} label={`Practice questions — ${displayName}`} />
             )
           ) : (
-            <EmptyState art="emptyPapers" size="sm" as="p" title="Generate exam-style questions for exactly this topic" />
+            <EmptyState art="emptyPapers" size="sm" as="p" title="Write practice questions for exactly this topic" />
           )}
         </div>
       )}
@@ -759,7 +765,7 @@ function QuestionCard({ block }) {
               )}
               {block.tip && (
                 <div style={{ padding: '8px 10px', background: 'var(--accent-pale)', borderRadius: 8, fontSize: '0.8rem', lineHeight: 1.5 }}>
-                  <strong>Examiner tip:</strong> {block.tip}
+                  <strong>Tip:</strong> {block.tip}
                 </div>
               )}
             </div>
