@@ -168,7 +168,7 @@ const FAQ = [
   },
   {
     q: 'How do exam questions work?',
-    a: 'Go to Study Tools → Exam Questions. Pick your subject, board, level, topic, number of questions, and total marks. The AI generates board-accurate questions using the correct command words and mark allocations for your board (e.g. AQA uses Evaluate for 6-mark questions). The mark scheme is hidden by default — click "Reveal mark scheme" to see it after you\'ve attempted the question.'
+    a: 'Go to Study Tools → Exam Questions. Pick your subject, board, level, topic, number of questions and total marks. AI writes original practice questions in the style of your board, with marking points hidden until you show them. They are not from the exam board or predictions, so use your board’s official past papers for real questions.',
   },
   {
     q: 'How do I find resources for a topic?',
