@@ -18,32 +18,11 @@
         "src/utils/streakCard.js", "src/utils/subjectIcons.js"
       ]
     },
-    "C": {
-      "name": "Learning content",
-      "patterns": [
-        "src/pages/Topics.*", "src/pages/TopicDetail.*", "src/pages/ExamDates.*", "src/pages/Help.*", "src/pages/Landing.*",
-        "src/components/CourseOptionsModal.*", "src/components/TopicUpdateBanner.*", "src/components/UpdatePrompt.*",
-        "src/components/MemoryAidButton.*", "src/components/RichText.*", "src/components/AutoFormatTextarea.*",
-        "src/data/subjects.js", "src/data/resourceLinks.js", "src/data/curriculumSupport.js", "src/data/topics.js",
-        "src/utils/courseOptions.js", "src/utils/courseOptionsCore.js", "src/utils/richText.js", "src/utils/paperLabel.js", "src/utils/topicDisplay.js",
-        "tools/check-links.mjs"
-      ]
-    },
     "topics": {
       "name": "Topics chat: curriculum data and pipeline",
       "note": "Reconstructed from the owner's message ('the topics chat owns the curriculum data and pipeline'); the exact file list was not given. src/data/topicsData.js says so in its own header. UK_Exam_Reference_Spreadsheet.xlsx is an inference that made the owner's counts add up on the first zip (A 40, C 26, B 185, frozen 36, topics 5 = 292). Confirm or correct.",
       "patterns": ["src/data/curriculum/**", "src/data/topicsData.js", "src/data/manifest.json", "src/data/provenance.json", "UK_Exam_Reference_Spreadsheet.xlsx", "scripts/curriculum/**", "tests/curriculum/**"],
       "reserved": ["scripts/curriculum/**", "tests/curriculum/**"]
-    },
-    "classes": {
-      "name": "Classes chat (not started)",
-      "note": "No file exists yet. These patterns reserve the class names so nothing else collides. Anything the classes chat needs outside this list (rules, routes, nav, firestore.js exports, package scripts, an Admin tab) is a REQUEST to B.",
-      "patterns": [
-        "netlify/functions/classes.js", "netlify/functions/lib/class*", "src/utils/class*.js",
-        "src/pages/Class*", "src/pages/Teacher*", "src/components/Class*", "src/components/Teacher*", "src/components/AdminTeachers*",
-        "tests/class*.test.js", "tests/helpers/class*"
-      ],
-      "reserved": ["netlify/functions/classes.js", "netlify/functions/lib/class*", "src/utils/class*.js", "src/pages/Class*", "src/pages/Teacher*", "src/components/Class*", "src/components/Teacher*", "src/components/AdminTeachers*", "tests/class*.test.js", "tests/helpers/class*"]
     }
   },
   "frozen": {
