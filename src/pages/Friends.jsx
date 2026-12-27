@@ -140,11 +140,6 @@ export default function Friends() {
         <span className="badge badge-accent"><Users size={12} /> {friends.length} friend{friends.length === 1 ? '' : 's'}</span>
       </div>
 
-      {/* ── Referral card — invite friends ── */}
-      <div style={{ marginBottom: 20 }}>
-        <ReferralCard />
-      </div>
-
       {/* ── Search ── */}
       <div className="card" style={{ marginBottom: 20 }}>
         <h4 className="card-eyebrow" style={{ marginBottom: 2 }}>Find a friend</h4>
@@ -171,7 +166,7 @@ export default function Friends() {
               <div key={u.uid} className="ap-person-row">
                 <PersonAvatar name={u.displayName} avatarUrl={u.avatarUrl} size="sm" />
                 <div className="ap-person-main">
-                  <div className="ap-person-name"><span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.displayName || 'Anonymous'}</span></div>
+                  <div className="ap-person-name"><span className="ap-person-text">{u.displayName || 'Anonymous'}</span></div>
                   <div className="ap-person-meta">Level {u.level || 1}</div>
                 </div>
                 {isAlreadyFriend(u.uid) ? (
@@ -228,7 +223,7 @@ export default function Friends() {
                   <div key={f.uid} className="ap-person-row">
                     <PersonAvatar name={f.displayName} avatarUrl={f.avatarUrl} />
                     <div className="ap-person-main">
-                      <div className="ap-person-name"><span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.displayName}</span></div>
+                      <div className="ap-person-name"><span className="ap-person-text">{f.displayName}</span></div>
                       <div className="ap-person-meta">
                         Level {f.level || 1}{lvl ? ` · ${lvl.title}` : ''} · {f.streak || 0} day streak · {(f.xp || 0).toLocaleString()} XP
                       </div>
@@ -254,7 +249,7 @@ export default function Friends() {
                 <div key={req.id} className="ap-person-row">
                   <PersonAvatar name={req.fromName || req.from} avatarUrl={req.fromAvatarUrl} />
                   <div className="ap-person-main">
-                    <div className="ap-person-name"><span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{req.fromName || 'RevisionFlow user'}</span></div>
+                    <div className="ap-person-name"><span className="ap-person-text">{req.fromName || 'RevisionFlow user'}</span></div>
                     <div className="ap-person-meta">Wants to be your study buddy</div>
                   </div>
                   <div className="ap-person-actions">
@@ -271,6 +266,11 @@ export default function Friends() {
           </div>
         )
       )}
+
+      {/* ── Referral card — invite friends ── */}
+      <div style={{ marginTop: 20 }}>
+        <ReferralCard />
+      </div>
     </div>
   )
 }
