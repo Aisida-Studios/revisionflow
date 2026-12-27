@@ -18,6 +18,10 @@ test('no claim of board accuracy, real mark schemes or examiner authorship', () 
   assert.match(page, /There are no verified \{eqBoard\} questions here yet\./)
   assert.match(page, /getPastPaperSourceUrl\(eqBoard, eqLevel\)/)
 })
+test('Help and the topic page make no such claim either', () => {
+  for (const path of ['src/pages/Help.jsx', 'src/pages/TopicDetail.jsx']) assert.doesNotMatch(read(path), /board-accurate|Examiner tip|exam-style questions for exactly/, path) // EXAMINER TIP: stays, as the marker the page splits on
+  assert.match(read('src/pages/TopicDetail.jsx'), /not from \{topic\.board \|\| 'your exam board'\}/)
+})
 test('marking and feedback never claim to be an examiner’s', () => {
   assert.doesNotMatch(page, /Examiner annotation|examiner annotation/)
   assert.doesNotMatch(ai, /teacher and examiner/)
