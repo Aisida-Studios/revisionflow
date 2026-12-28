@@ -104,3 +104,34 @@
 .qmarks-row { display: grid; grid-template-columns: 28px 1fr 70px 70px; gap: 8px; align-items: center; }
 .qmarks-row span { font-size: 0.78rem; color: var(--text-muted); text-align: center; }
 @media (max-width: 480px) { .qmarks-row { grid-template-columns: 22px 1fr 56px 56px; gap: 6px; } }
+
+/* Phones: subject averages three across, and each attempt as a card instead of a sideways table */
+@media (max-width: 640px) {
+  .grid-3.papers-summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .papers-summary-grid > .card { padding: 9px; min-width: 0; }
+
+  .papers-table { overflow: visible; border: none; }
+  .papers-table table, .papers-table thead, .papers-table tbody { display: block; background: none; }
+  .papers-table thead tr { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .papers-table th { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.66rem; }
+  .papers-table th:last-child { display: none; }
+  .papers-table tbody tr {
+    display: grid; grid-template-columns: 22px auto auto auto minmax(0, 1fr) auto auto; column-gap: 8px; row-gap: 3px; align-items: center;
+    grid-template-areas: "chk sub sub sub sub pct grd" "chk lvl pap brd yr yr yr" "chk scr dat dat act act act";
+    padding: 10px 12px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--bg-card);
+  }
+  .papers-table td { display: block; padding: 0; border: 0; min-width: 0; font-size: 0.8rem; }
+  .papers-table td:nth-child(1) { grid-area: chk; align-self: start; }
+  .papers-table td:nth-child(2) { grid-area: sub; font-weight: 700; font-size: 0.9rem; }
+  .papers-table td:nth-child(3) { grid-area: lvl; }
+  .papers-table td:nth-child(4) { grid-area: pap; }
+  .papers-table td:nth-child(5) { grid-area: brd; }
+  .papers-table td:nth-child(6) { grid-area: yr; }
+  .papers-table td:nth-child(7) { grid-area: scr; }
+  .papers-table td:nth-child(8) { grid-area: pct; font-weight: 800; font-size: 1.05rem; }
+  .papers-table td:nth-child(9) { grid-area: grd; }
+  .papers-table td:nth-child(10) { grid-area: dat; white-space: nowrap; }
+  .papers-table td:nth-child(11) { grid-area: act; justify-content: flex-end; flex-wrap: nowrap; }
+  .papers-table tbody tr:has(> td[colspan]) { display: block; }
+  .papers-table tbody tr > td[colspan] { display: block; }
+}
