@@ -691,29 +691,28 @@ export const saveDailyBriefing = async (uid, text) => {
   }
 }
 
-// AI-written quiz options for a saved set, shared by everyone who quizzes on it: whoever needs them first stores them,
-// once (flashcardCache is already creatable by any signed-in user, so there is no rules change; a document cannot be
-// updated afterwards, which is why a quiz saves only when every one of its multiple-choice questions got AI options).
-// Keyed by a hash of each card's own text (cardKey in distractors.js), so the options stay right for any part of the
-// set, in any order, and a card that has since been edited simply misses. Version 1 of this cache was keyed by a card's
-// POSITION in the quiz, which a quiz of part of a set (or in shuffled order, as the Quiz tab's is) did not keep, so
-// repeat quizzes could get another card's options. Those documents ('distractors_{setId}') are no longer read.
+// AI-written quiz options for a saved set, kept for each student (users/{uid}/quizOptions/{setId}). Keyed by a hash of
+// each card's own text (cardKey in distractors.js), so they stay right for any part of the set, in any order. Options that
+// were stored in the shared flashcardCache before are still read; only the server may write there now.
 export const getCachedDistractors = async (setId) => {
-  try {
-    const snap = await getDoc(doc(db, 'flashcardCache', 'distractors2_' + setId))
-    if (!snap.exists()) return null
-    const byCard = snap.data().byCard
-    return byCard && typeof byCard === 'object' ? byCard : null
-  } catch {
-    return null
+  const read = async (ref) => {
+    try {
+      const snap = await getDoc(ref)
+      const byCard = snap.exists() ? snap.data().byCard : null
+      return byCard && typeof byCard === 'object' ? byCard : null
+    } catch { return null }
   }
+  const uid = auth.currentUser?.uid
+  return (uid && await read(doc(db, 'users', uid, 'quizOptions', setId))) || read(doc(db, 'flashcardCache', 'distractors2_' + setId))
 }
 
 export const saveCachedDistractors = async (setId, byCard) => {
+  const uid = auth.currentUser?.uid
+  if (!uid) return
   try {
-    await setDoc(doc(db, 'flashcardCache', 'distractors2_' + setId), { version: 2, byCard, generatedAt: serverTimestamp() })
+    await setDoc(doc(db, 'users', uid, 'quizOptions', setId), { version: 2, byCard, generatedAt: serverTimestamp() }, { merge: true })
   } catch {
-    // Non-fatal: the quiz already has its options; the next person simply generates them again.
+    // Non-fatal: the quiz already has its options; they are simply written again another time.
   }
 }
 
