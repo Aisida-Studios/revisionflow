@@ -168,3 +168,34 @@
    of its card. Let the label wrap (left-aligned) and let the chip shrink inside the card. */
 .rf-weak-chips { display: flex; gap: 7px; flex-wrap: wrap; min-width: 0; }
 .btn.rf-weak-chip { white-space: normal; text-align: left; height: auto; min-height: 36px; max-width: 100%; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+
+/* Phones: all tool tabs visible, and a question on screen gets the whole page (its Back button stays) */
+@media (max-width: 640px) {
+  .rf-tabs-scroll .tabs { flex-wrap: wrap; overflow: visible; }
+  .rf-tabs-scroll .tab { flex: 1 1 30%; justify-content: center; }
+  .fade-in:has(.rf-q-card) > .rf-study-head,
+  .fade-in:has(.rf-q-card) > .rf-study-head + .card,
+  .fade-in:has(.rf-q-card) > .rf-tabs-scroll { display: none !important; }
+
+  .rf-session-shell:has(.rf-q-card) > .rf-session-topbar { flex-wrap: nowrap; justify-content: space-between; margin-bottom: 8px; }
+  .rf-session-shell:has(.rf-q-card) > .rf-session-topbar > .rf-session-title,
+  .rf-session-shell:has(.rf-q-card) > .rf-session-topbar > .badge { display: none; }
+
+  /* progress ring and scores on one line */
+  .rf-session-shell div:has(> div > .rf-hero-timer) { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 10px; }
+  .rf-session-shell div:has(> div > .rf-hero-timer) > * { flex-basis: 100%; }
+  .rf-session-shell div:has(> div > .rf-hero-timer) > div:has(> .rf-hero-timer),
+  .rf-session-shell div:has(> div > .rf-hero-timer) > .rf-results-stats { flex-basis: auto; margin: 0 0 8px !important; }
+  .rf-hero-timer, .rf-hero-timer svg { width: 52px; height: 52px; }
+  .rf-hero-timer-num { font-size: 0.95rem; }
+  .rf-hero-timer-sub { font-size: 0.55rem; }
+  .rf-results-stats { gap: 8px; }
+  .rf-results-stat { display: flex; align-items: baseline; gap: 5px; padding: 4px 10px; min-width: 0; }
+  .rf-results-stat-num { font-size: 0.95rem; }
+
+  .rf-q-card { padding: 12px; margin-bottom: 10px; }
+  .rf-q-eyebrow-row { margin-bottom: 4px; }
+  .rf-q-text { font-size: 0.95rem; line-height: 1.4; margin-bottom: 8px !important; }
+  .rf-mc-list { gap: 6px; }
+  .rf-mc-opt { padding: 7px 10px; font-size: 0.82rem; line-height: 1.35; min-height: 44px; }
+}
