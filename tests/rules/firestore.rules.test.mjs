@@ -64,7 +64,7 @@ describe('anonymous visitors', () => {
 })
 
 describe('cross-user isolation', () => {
-  const OWNED = ['topics', 'sessions', 'paperAttempts', 'paperStructures', 'quizResults', 'quizDrafts', 'mistakes', 'tasks', 'notes',
+  const OWNED = ['topics', 'sessions', 'paperAttempts', 'paperStructures', 'quizResults', 'quizDrafts', 'quizOptions', 'mistakes', 'tasks', 'notes',
     'flashcardSets', 'notifications', 'settings', 'meta', 'aiData', 'quests', 'priorities', 'dailyBriefing', 'setProgress', 'xpEvents', 'usage']
 
   test("bob cannot read, create, update or delete alice's root document", async () => {
@@ -118,7 +118,7 @@ describe('legitimate student workflows', () => {
   test('every student-owned subcollection can be read, written and deleted by its owner', async () => {
     await seedUser('alice')
     const db = as('alice')
-    for (const sub of ['topics', 'sessions', 'paperAttempts', 'paperStructures', 'quizResults', 'quizDrafts', 'mistakes', 'tasks', 'notes',
+    for (const sub of ['topics', 'sessions', 'paperAttempts', 'paperStructures', 'quizResults', 'quizDrafts', 'quizOptions', 'mistakes', 'tasks', 'notes',
       'flashcardSets', 'notifications', 'settings', 'meta', 'aiData', 'quests', 'priorities', 'dailyBriefing', 'setProgress']) {
       await assertSucceeds(setDoc(doc(db, `users/alice/${sub}/d1`), { x: 1 }))
       await assertSucceeds(getDoc(doc(db, `users/alice/${sub}/d1`)))
@@ -357,58 +357,13 @@ describe('community flashcards', () => {
 })
 
 describe('shared flashcard cache', () => {
-  test('a signed-in student can store a generated set and quiz distractors once', async () => {
-    const db = as('alice')
-    await assertSucceeds(setDoc(doc(db, 'flashcardCache/aqa_gcse_biology_cells_10'), generatedCache()))
-    await assertSucceeds(setDoc(doc(db, 'flashcardCache/distractors_abc123'), { cardCount: 5, distractors: [{ card: 0, wrong: ['a', 'b', 'c'] }], generatedAt: serverTimestamp() }))
-    await assertSucceeds(setDoc(doc(db, 'flashcardCache/with_provenance'), generatedCache({ createdBy: 'alice' })))
-  })
-  test('quiz answer options are stored the way saveCachedDistractors writes them: { version: 2, byCard, generatedAt } under distractors2_<set id>', async () => {
-    const db = as('alice')
-    await assertSucceeds(setDoc(doc(db, 'flashcardCache/distractors2_s1'), {
-      version: 2, byCard: { k1: ['a', 'b', 'c'], k2: ['d', 'e', 'f'] }, generatedAt: serverTimestamp(),
-    }))
-    // Nothing else may ride along, the shape stays bounded, and the entry still has to look unreviewed and fresh.
-    await assertFails(setDoc(doc(db, 'flashcardCache/distractors2_s2'), { version: 2, byCard: {}, generatedAt: serverTimestamp(), extraField: 'x' }))
-    await assertFails(setDoc(doc(db, 'flashcardCache/distractors2_s3'), { version: 2, byCard: { k: ['a'] }, generatedAt: Timestamp.fromDate(new Date('2020-01-01')) }))
-    await assertFails(setDoc(doc(db, 'flashcardCache/distractors2_s4'), { version: 2, byCard: { k: ['a'] }, generatedAt: serverTimestamp(), verified: true }))
-    await assertFails(setDoc(doc(db, 'flashcardCache/distractors2_s5'), { version: 2, byCard: { k: ['a'] }, generatedAt: serverTimestamp(), createdBy: 'bob' }))
-    await assertFails(setDoc(doc(db, 'flashcardCache/distractors2_s6'), { version: 0, byCard: { k: ['a'] }, generatedAt: serverTimestamp() }))
-    await assertFails(setDoc(doc(db, 'flashcardCache/distractors2_s7'), { version: '2', byCard: { k: ['a'] }, generatedAt: serverTimestamp() }))
-    await assertFails(setDoc(doc(db, 'flashcardCache/distractors2_s8'), { version: 2, byCard: ['not', 'a', 'map'], generatedAt: serverTimestamp() }))
-    const tooMany = Object.fromEntries(Array.from({ length: 1001 }, (_, i) => ['k' + i, ['a']]))
-    await assertFails(setDoc(doc(db, 'flashcardCache/distractors2_s9'), { version: 2, byCard: tooMany, generatedAt: serverTimestamp() }))
-    // The largest allowed map is accepted, so the limit is a limit and not a refusal of everything big.
-    const most = Object.fromEntries(Array.from({ length: 1000 }, (_, i) => ['k' + i, ['a']]))
-    await assertSucceeds(setDoc(doc(db, 'flashcardCache/distractors2_s10'), { version: 2, byCard: most, generatedAt: serverTimestamp() }))
-  })
-  test('everyone signed in can read it; anonymous visitors cannot', async () => {
+  test('students read it but never write it: a browser could otherwise put anything into what others see', async () => {
     await seed((db) => setDoc(doc(db, 'flashcardCache/c1'), { ...generatedCache(), generatedAt: Timestamp.now() }))
     await assertSucceeds(getDoc(doc(as('bob'), 'flashcardCache/c1')))
     await assertFails(getDoc(doc(anon(), 'flashcardCache/c1')))
-  })
-  test('provenance cannot be forged, reviewed status cannot be claimed, and shapes are bounded', async () => {
-    const db = as('alice')
-    await assertFails(setDoc(doc(db, 'flashcardCache/a1'), generatedCache({ createdBy: 'bob' })))
-    await assertFails(setDoc(doc(db, 'flashcardCache/a2'), generatedCache({ verified: true })))
-    await assertFails(setDoc(doc(db, 'flashcardCache/a3'), generatedCache({ views: 9999 })))
-    await assertFails(setDoc(doc(db, 'flashcardCache/a4'), generatedCache({ cards: Array.from({ length: 121 }, () => ({ q: 'q', a: 'a' })) })))
-    await assertFails(setDoc(doc(db, 'flashcardCache/a5'), generatedCache({ extraField: 'x' })))
-    await assertFails(setDoc(doc(db, 'flashcardCache/bad id!'), generatedCache()))
-    await assertFails(setDoc(doc(db, 'flashcardCache/' + 'x'.repeat(221)), generatedCache()))
-    await assertFails(setDoc(doc(db, 'flashcardCache/a6'), generatedCache({ generatedAt: Timestamp.fromDate(new Date('2020-01-01')) })))
-    await assertFails(setDoc(doc(db, 'flashcardCache/a7'), generatedCache({ subject: 'x'.repeat(121) })))
-  })
-  test('an entry can only have its view count raised by one; nobody can rewrite or delete it', async () => {
-    await seed((db) => setDoc(doc(db, 'flashcardCache/c1'), { ...generatedCache(), generatedAt: Timestamp.now() }))
-    const ref = doc(as('bob'), 'flashcardCache/c1')
-    await assertSucceeds(updateDoc(ref, { views: 2 }))
-    await assertFails(updateDoc(ref, { views: 100 }))
-    await assertFails(updateDoc(ref, { views: 1 }))
-    await assertFails(updateDoc(ref, { cards: [{ q: 'poison', a: 'poison' }] }))
-    await assertFails(updateDoc(ref, { views: 3, cards: [] }))
-    await assertFails(setDoc(ref, generatedCache({ cards: [{ q: 'poison', a: 'poison' }] })))
-    await assertFails(deleteDoc(ref))
+    await assertFails(setDoc(doc(as('alice'), 'flashcardCache/aqa_gcse_biology_cells_10'), generatedCache()))
+    await assertFails(updateDoc(doc(as('bob'), 'flashcardCache/c1'), { views: 2 }))
+    await assertFails(setDoc(doc(as('bob'), 'flashcardCache/c1'), generatedCache()))
   })
 })
 
