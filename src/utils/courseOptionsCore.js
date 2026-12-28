@@ -183,21 +183,27 @@ export function toggleOption(slot, ids, id) {
 export function hiddenTopicNames(subject, profile) {
   const hidden = new Set()
   const shown = new Set()
+  const excluded = new Set()
+  const open = new Set()
   const slots = slotsForSubject(subject, profile)
   const chosen = chosenMap(subject, slots)
   for (const slot of slots) {
     const state = slotState(slots, slot, chosen)
-    if (state === 'pending') continue
     if (state === 'excluded') {
-      for (const o of slot.options) for (const t of o.topics || []) hidden.add(norm(t))
+      for (const o of slot.options) for (const t of o.topics || []) excluded.add(norm(t))
       continue
     }
-    if (!isSlotComplete(slot, chosen[slot.id])) continue
+    if (state === 'pending' || !isSlotComplete(slot, chosen[slot.id])) {
+      for (const o of slot.options) for (const t of o.topics || []) open.add(norm(t))
+      continue
+    }
     for (const o of slot.options) {
       const target = chosen[slot.id].includes(o.id) ? shown : hidden
       for (const t of o.topics || []) target.add(norm(t))
     }
   }
+  // A topic that is still up for choice in a question the student has not answered stays visible.
+  excluded.forEach(n => { if (!open.has(n)) hidden.add(n) })
   shown.forEach(n => hidden.delete(n))
   return hidden
 }
