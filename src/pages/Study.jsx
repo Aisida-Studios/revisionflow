@@ -3169,8 +3169,8 @@ export default function Study() {
                 <button key={t.k} className={'btn btn-sm ' + (flashTab === t.k ? 'btn-primary' : 'btn-secondary')} onClick={() => setFlashTab(t.k)}>{t.label}</button>
               ))}
             </div>
-            <button className="btn btn-primary btn-sm" onClick={() => setShowCreate(true)}><Plus size={14} /> Create set</button>
-            <button className="btn btn-secondary btn-sm" onClick={() => setShowPaste(true)}><ClipboardList size={14}/> Import</button>
+            {flashTab !== 'my-sets' && <button className="btn btn-primary btn-sm" onClick={() => setShowCreate(true)}><Plus size={14} /> Create set</button>}
+            {flashTab !== 'my-sets' && <button className="btn btn-secondary btn-sm" onClick={() => setShowPaste(true)}><ClipboardList size={14}/> Import</button>}
           </div>
 
           {flashTab === 'generate' && (
