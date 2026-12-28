@@ -1155,3 +1155,15 @@ a.notif-item { cursor: pointer; }
 .rf-sym-btn { min-width: 28px; height: 28px; padding: 0 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-secondary); font-size: 0.8rem; line-height: 1; cursor: pointer; }
 .rf-sym-btn:hover { background: var(--bg-card); color: var(--text-primary); }
 @media (pointer: coarse) { .rf-sym-btn { min-width: 40px; height: 40px; font-size: 0.95rem; } }
+
+/* Phones: compact grids, full topic names, one-row symbol bar */
+@media (max-width: 768px) {
+  .grid-3.quick-actions, .grid-3.stat-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px !important; }
+  .quick-action { padding: 10px 4px; gap: 4px; font-size: 0.72rem; }
+  .stat-trio > .card { padding: 10px 6px; text-align: center; }
+  .progress-row-top > span:first-child { white-space: normal; overflow: visible; }
+}
+@media (max-width: 600px) {
+  div:has(> .rf-sym-btn) { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
+  div:has(> .rf-sym-btn) > .rf-sym-btn { flex-shrink: 0; }
+}
