@@ -63,6 +63,7 @@ export default function Profile() {
   const [showCard,        setShowCard]        = useState(false)
   const [optionsFor, setOptionsFor] = useState(null)
   const [savingOptions, setSavingOptions] = useState(false)
+  const [showAllBadges, setShowAllBadges] = useState(false)
 
   async function handleSaveOptions(options) {
     setSavingOptions(true)
@@ -243,7 +244,7 @@ export default function Profile() {
       )}
 
       {/* ── Header card ── */}
-      <div className="card accent-card" style={{ marginBottom: 20, padding: 28, textAlign: 'center' }}>
+      <div className="card accent-card pf-hero" style={{ marginBottom: 20, padding: 28, textAlign: 'center' }}>
         <div className="ap-avatar ap-avatar--xl" style={{ margin: '0 auto 14px' }}>
           {hasRealAvatar
             ? <img src={profile.avatarUrl} alt="" onError={() => setAvatarError(true)} />
@@ -273,7 +274,7 @@ export default function Profile() {
         </div>
 
         {/* Action buttons */}
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
+        <div className="pf-actions" style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
           <button className="btn btn-primary btn-sm" onClick={generateCard} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <Share2 size={14} /> Share streak card
           </button>
@@ -390,11 +391,11 @@ export default function Profile() {
           <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{BADGE_LIST.length - unlockedBadges.length} remaining</span>
         </div>
         <p className="card-sub-line">Complete sessions, maintain streaks, and hit milestones to earn badges and XP.</p>
-        <div className="ap-badge-tile-grid">
+        <div className={'ap-badge-tile-grid pf-badges' + (showAllBadges || !unlockedBadges.length ? ' is-open' : '')}>
           {BADGE_LIST.map(b => {
             const unlocked = earnedIds.includes(b.id)
             return (
-              <div key={b.id} title={b.desc} className={`ap-badge-tile${unlocked ? ' ap-badge-tile--earned' : ''}`}>
+              <div key={b.id} title={b.desc} className={`ap-badge-tile${unlocked ? ' ap-badge-tile--earned' : ' pf-locked'}`}>
                 <div className="ap-badge-tile-icon">
                   <BadgeArt id={b.id} size={56} earned={unlocked} />
                 </div>
@@ -407,6 +408,11 @@ export default function Profile() {
             )
           })}
         </div>
+        {unlockedBadges.length > 0 && (
+          <button type="button" className="btn btn-secondary btn-sm pf-badges-toggle" aria-expanded={showAllBadges} onClick={() => setShowAllBadges(v => !v)}>
+            {showAllBadges ? 'Hide locked badges' : 'Show locked badges (' + (BADGE_LIST.length - unlockedBadges.length) + ')'}
+          </button>
+        )}
       </div>
     </div>
   )
