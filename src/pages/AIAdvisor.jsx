@@ -184,7 +184,7 @@ export default function AIAdvisor() {
     const newMessages = [...messages,{role:'user',content:msg}]
     setMessages(newMessages)
     setLoading(true)
-    const res = await chatWithAI(newMessages, { subjects: profile?.subjects, context: userContext }, user?.uid)
+    const res = await chatWithAI(newMessages[0]?.role === 'assistant' ? newMessages.slice(1) : newMessages, { subjects: profile?.subjects, context: userContext }, user?.uid)
     if (res.error) {
       setMessages(ms=>[...ms,{role:'assistant', isError:true, failedInput: msg, content: res.error}])
     } else {
