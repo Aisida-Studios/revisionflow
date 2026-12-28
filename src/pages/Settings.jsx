@@ -467,7 +467,7 @@ export default function Settings() {
           <div className="ap-settings-group">
             {[
               { key: 'profilePublic',       label: 'Public profile',           desc: 'Anyone can view your profile at your public URL' },
-              { key: 'friendsCanSeeGrades', label: 'Friends can see grades',   desc: 'Friends can see your subject grades on the leaderboard' },
+              { key: 'friendsCanSeeGrades', label: 'Show my subjects',   desc: 'Others can see which subjects you take. Grades are never shared.' },
             ].map(setting => (
               <div key={setting.key} className="ap-settings-row">
                 <div className="ap-settings-row-main">
