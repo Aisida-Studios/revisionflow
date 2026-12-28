@@ -23,6 +23,7 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianG
 import { Plus, X, Brain, Trash2, Edit2, Check } from 'lucide-react'
 import EmptyState from '../components/illustrations/EmptyState'
 import { todayLocalStr } from '../utils/localDate'
+import './PastPapers.css'
 
 export default function PastPapers() {
   const { user, profile } = useAuth()
@@ -207,7 +208,7 @@ export default function PastPapers() {
 
       {tab==='attempts' && (
         <>
-          <div className="grid-3" style={{marginBottom:16}}>
+          <div className="grid-3 papers-summary-grid" style={{marginBottom:16}}>
             {subjectAverages.filter(s=>s.count>0).map(s=>(
               <div key={s.subject} className="card stat-card" style={{cursor:'pointer'}} onClick={()=>setSelSubject(s.subject)}>
                 <div style={{display:'flex',alignItems:'center',gap:5,marginBottom:6}}>
@@ -223,7 +224,7 @@ export default function PastPapers() {
           {filtered.length===0 ? (
             <EmptyState art="emptyPapers" title="No papers logged" body="Log a paper to see your grade, your trend and where marks were lost." action={<button className="btn btn-primary" onClick={()=>setShowAdd(true)}>Log your first paper</button>} />
           ) : (
-            <div className="table-wrapper">
+            <div className="table-wrapper papers-table">
               <table>
                 <thead><tr>
                   <th><input type="checkbox" checked={selected.length===filtered.length&&filtered.length>0} onChange={e=>setSelected(e.target.checked?filtered.map(x=>x.id):[])} style={{accentColor:'var(--accent)'}}/></th>
