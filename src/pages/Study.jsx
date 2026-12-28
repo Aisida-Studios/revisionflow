@@ -18,7 +18,7 @@ import {
   getPublicFlashcardSets, updateFlashcardSetVisibility, updateFlashcardSet, updateUserProfile,
   getCachedDistractors, saveCachedDistractors,
 } from '../utils/firestore'
-import { generateFlashcards, generateFlashcardsChunked, generatePredictedQuestions, markAnswer, parseFlashcards, getFlashcardSetFromCache, saveFlashcardSetToCache, generateDistractorBatch } from '../utils/ai'
+import { generateFlashcards, generateFlashcardsChunked, generatePredictedQuestions, markAnswer, parseFlashcards, getFlashcardSetFromCache, generateDistractorBatch } from '../utils/ai'
 import { shuffled, pickLocalDistractors, buildOptions, cleanProposed, cardKey, createDistractorTopUp } from '../utils/distractors'
 import { snapshotQuiz, deckFromDraft, usableDraft, draftCards, answeredInDraft, newestFirst, unfinishedQuizzes, earlyQuizResult, earlyWriteResult } from '../utils/quizDraft'
 import { flashcardKeyAction } from '../utils/flashcardKeys'
@@ -2960,10 +2960,8 @@ export default function Study() {
         parsed = parseFlashcards(res.text || '')
         if (!parsed.length) { toast.error('Could not parse flashcards — try again'); return }
         if (res.partial) {
-          // Don't cache a short set under the full-size key; tell the student what they actually got.
+          // tell the student what they actually got
           toast('Made ' + parsed.length + ' of ' + fcCount + ' cards' + (res.warning ? ' (' + res.warning + ')' : '') + '.')
-        } else {
-          saveFlashcardSetToCache(board, level, fcSubject, fcTopic, fcCount, parsed).catch(() => {})
         }
       }
       setStudyAI(true)
