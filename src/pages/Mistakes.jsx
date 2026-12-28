@@ -179,7 +179,7 @@ export default function Mistakes() {
         </label>
       </div>
 
-      <div className="grid-3" style={{marginBottom:16}}>
+      <div className="grid-3 stat-trio" style={{marginBottom:16}}>
         {[{l:'Total',v:mistakes.length,c:'var(--accent-light)'},{l:'Unresolved',v:mistakes.filter(m=>!m.resolved).length,c:'var(--danger)'},{l:'Resolved',v:mistakes.filter(m=>m.resolved).length,c:'var(--success)'}].map(s=>(
           <div key={s.l} className="card stat-card">
             <div style={{fontSize:'0.72rem',color:'var(--text-muted)',fontWeight:600,textTransform:'uppercase'}}>{s.l}</div>
