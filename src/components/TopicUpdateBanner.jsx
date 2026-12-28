@@ -55,9 +55,9 @@ export default function TopicUpdateBanner() {
   if (!show) return null
 
   return (
-    <div style={{
+    <div className="above-mobile-nav" style={{
       position: 'fixed',
-      bottom: '1.25rem',
+      '--fixed-bottom-offset': '1.25rem',
       left: '50%',
       transform: 'translateX(-50%)',
       zIndex: 9999,
@@ -90,10 +90,11 @@ export default function TopicUpdateBanner() {
 
       {/* Text */}
       <div style={{ flex: 1 }}>
-        <p style={{ margin: 0, fontWeight: 600, fontSize: '0.95rem', lineHeight: 1.3 }}>
+        <p style={{ color: 'inherit', margin: 0, fontWeight: 600, fontSize: '0.95rem', lineHeight: 1.3 }}>
           AS-Level is here
         </p>
         <p style={{
+          color: 'inherit',
           margin: '0.3rem 0 0',
           fontSize: '0.82rem',
           opacity: 0.88,
