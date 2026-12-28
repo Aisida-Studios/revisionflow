@@ -654,7 +654,7 @@ export async function generatePredictedQuestions(subject, board, level, topic, t
 // on a fresh AI call every single time. Deliberately includes `level` in the key — a subject
 // name alone (e.g. "Biology") isn't unique across GCSE/AS-Level/A-Level, and reusing another
 // qualification's flashcards would be exactly the kind of mixing bug fixed elsewhere this
-// session. Requires a Firestore rule for the new `flashcardCache` collection (see chat).
+// session. Only the server may write it (firestore.rules): the browser just reads it.
 export async function getFlashcardSetFromCache(board, level, subject, topic, count) {
   const { doc, getDoc } = await import('firebase/firestore')
   const { db } = await import('../firebase')
@@ -664,19 +664,6 @@ export async function getFlashcardSetFromCache(board, level, subject, topic, cou
     if (snap.exists()) return { cached: true, ...snap.data() }
     return null
   } catch (e) { return null }
-}
-
-export async function saveFlashcardSetToCache(board, level, subject, topic, count, cards) {
-  const { doc, setDoc, serverTimestamp } = await import('firebase/firestore')
-  const { db } = await import('../firebase')
-  const slug = slugify(board + '_' + level + '_' + subject + '_' + (topic || 'general') + '_' + count)
-  await setDoc(doc(db, 'flashcardCache', slug), {
-    board, level, subject, topic: topic || '', count,
-    cards, slug,
-    generatedAt: serverTimestamp(),
-    views: 1,
-  })
-  return slug
 }
 
 function slugify(str) {
