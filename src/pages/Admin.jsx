@@ -88,7 +88,7 @@ function ContentTab({ email }) {
     addFcLog('Starting bulk flashcard generation: ' + topics.length + ' topics for ' + board + ' ' + level + ' ' + subject)
 
     try {
-      const { generateFlashcardsChunked, parseFlashcards, getFlashcardSetFromCache, saveFlashcardSetToCache } = await import('../utils/ai')
+      const { generateFlashcardsChunked, parseFlashcards, getFlashcardSetFromCache } = await import('../utils/ai')
       const { getOfficialFlashcardSet, saveOfficialFlashcardSet, migrateLegacyOfficialFlashcardSets } = await import('../utils/firestore')
 
       const migResult = await migrateLegacyOfficialFlashcardSets()
@@ -122,7 +122,6 @@ function ContentTab({ email }) {
               if (parsed.length < 5) { addFcLog('  attempt ' + attempt + '/3 invalid: only ' + parsed.length + ' cards parsed', 'error'); continue }
               cards = parsed
             }
-            if (cards) saveFlashcardSetToCache(board, level, subject, topic, 50, cards).catch(() => {})
           }
           if (!cards) throw new Error('Gave up after 3 attempts')
 
