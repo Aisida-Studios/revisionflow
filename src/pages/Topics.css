@@ -238,3 +238,12 @@
   padding: 10px 14px; margin-bottom: 14px; border: 1px solid var(--border); border-radius: var(--r-md);
   background: var(--bg-surface); font-size: 0.8rem; line-height: 1.5; color: var(--text-secondary);
 }
+
+/* Phones: full topic names on up to two lines, no row icon, rating on one line */
+@media (max-width: 560px) {
+  .topic-row { padding: 9px 10px; gap: 8px; }
+  .topic-row-icon { display: none; }
+  .topic-row-sub { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .topic-row-right { margin-left: 23px; width: calc(100% - 23px); }
+  .topic-row-conf { flex-direction: row; align-items: center; gap: 8px; }
+}
