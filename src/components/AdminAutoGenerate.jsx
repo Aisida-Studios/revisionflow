@@ -153,7 +153,6 @@ export default function AdminAutoGenerate() {
           continue
         }
         await fs.saveOfficialFlashcardSet(item.board, item.level, item.subject, item.topic, cards)
-        ai.saveFlashcardSetToCache(item.board, item.level, item.subject, item.topic, 50, cards).catch(() => {})
         return { status: 'generated' }
       }
       return { status: 'failed', reason: lastReason }
