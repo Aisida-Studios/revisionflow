@@ -11,7 +11,6 @@ import { useIsPro } from '../components/ProGate'
 import Skeleton from '../components/Skeleton'
 import DailyQuests from '../components/DailyQuests'
 import EmergencyBanner from '../components/EmergencyBanner'
-import TopicUpdateBanner from '../components/TopicUpdateBanner'
 import ReferralCard from '../components/ReferralCard'
 import ReferralRewardPopup from '../components/ReferralRewardPopup'
 import { componentForSubject } from '../components/illustrations/SubjectIllustration'
@@ -438,7 +437,6 @@ export default function Dashboard() {
       {refReward && <ReferralRewardPopup reward={refReward} onClose={() => setRefReward(null)} />}
 
       <EmergencyBanner />
-      <TopicUpdateBanner />
       {profile?.betaUser && !betaThanksDismissed && <BetaThanks onDismiss={dismissBetaThanks} />}
       <SetupChecklist profile={profile} />
       <EmailVerifyBanner />
