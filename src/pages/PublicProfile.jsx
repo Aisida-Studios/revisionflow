@@ -87,7 +87,7 @@ export default function PublicProfile() {
         </div>
 
         {/* Hero card */}
-        <div className="card accent-card" style={{ padding:'28px 20px', textAlign:'center', marginBottom:20 }}>
+        <div className="card accent-card pp-hero" style={{ padding:'28px 20px', textAlign:'center', marginBottom:20 }}>
           <div className="ap-avatar ap-avatar--xl" style={{ margin:'0 auto 16px' }}>
             <ProfileIcon id={p.profileIcon} size={44} />
           </div>
@@ -125,7 +125,7 @@ export default function PublicProfile() {
             <h4 className="card-eyebrow" style={{ marginBottom:12, fontSize:'0.9rem' }}>
               Badges <span style={{ color:'var(--text-muted)', fontWeight:400 }}>({unlockedBadges.length})</span>
             </h4>
-            <div className="ap-badge-tile-grid">
+            <div className="ap-badge-tile-grid pf-badges is-open">
               {unlockedBadges.map(b => (
                 <div key={b.id} className="ap-badge-tile ap-badge-tile--earned">
                   <div className="ap-badge-tile-icon"><BadgeArt id={b.id} size={56} /></div>
