@@ -294,3 +294,17 @@
   .ap-person-row { gap: 10px; }
   .ap-person-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
 }
+
+/* A row that ends in a button: the button moves to its own line when the name would be squeezed */
+.ap-person-row--action { flex-wrap: wrap; }
+.ap-person-row--action .ap-person-main { flex: 1 1 140px; }
+.ap-person-row--action > :last-child { margin-left: auto; }
+
+/* Cards that hold a list of people: narrow sides on small phones so names have room */
+.card.ap-list-card { padding: 4px 16px; }
+@media (max-width: 400px) {
+  .card.ap-list-card { padding: 4px 8px; }
+  .ap-board-row { gap: 8px; padding-left: 4px; padding-right: 4px; }
+  .ap-board-row .ap-rank { width: 26px; height: 26px; font-size: 0.78rem; }
+  .ap-board-row .ap-avatar--md { width: 36px; height: 36px; font-size: 0.85rem; }
+}
