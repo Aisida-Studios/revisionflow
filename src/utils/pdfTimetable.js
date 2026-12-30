@@ -4,6 +4,7 @@ import { createFlow, loadPdfKit, longDate, mediumDate, shortDate, dayDate, COLOU
 import { toLocalDateStr, parseLocalDate, addLocalDays, diffLocalDays, localWeekStartStr } from './localDate'
 import { sessionMinutes } from './sessionTime'
 import { resolveTargetGrade } from './gradeTargets'
+import { getSubjectQualification } from '../data/subjects'
 
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -35,6 +36,13 @@ export function upcomingExams(examDates, todayStr) {
     .sort((a, b) => a.days - b.days)
 }
 
+// The target saved with the exam date, otherwise the subject's own target. Never a made-up one.
+function examTarget(exam, profile) {
+  const subject = (profile?.subjects || []).find((s) => s.name === exam.subject && (!exam.qualification || getSubjectQualification(s, profile) === exam.qualification))
+  const own = { name: exam.subject, qualification: exam.qualification || subject?.qualification, tier: exam.tier || subject?.tier, targetGrade: exam.targetGrade }
+  return resolveTargetGrade(own, profile) || (subject && resolveTargetGrade(subject, profile)) || 'Not set'
+}
+
 export function examTable(flow, exams, profile) {
   flow.table({
     head: ['Subject', 'Paper', 'Date', 'In', 'Target'],
@@ -43,7 +51,7 @@ export function examTable(flow, exams, profile) {
       [e.paper ? `Paper ${e.paper}` : 'Paper', e.paperName].filter(Boolean).join(', '),
       mediumDate(parseLocalDate(e.examDate)),
       e.days === 0 ? 'Today' : e.days === 1 ? '1 day' : `${e.days} days`,
-      resolveTargetGrade({ name: e.subject, qualification: e.qualification, tier: e.tier, targetGrade: e.targetGrade }, profile) || 'Not set',
+      examTarget(e, profile),
     ]),
     columnStyles: { 0: { cellWidth: 48 }, 2: { cellWidth: 28 }, 3: { cellWidth: 20 }, 4: { cellWidth: 18 } },
     didParseCell: (d) => {
