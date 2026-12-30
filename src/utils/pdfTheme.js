@@ -57,7 +57,7 @@ export function pdfText(value) {
     const ch = chars[i]
     const word = REPLACE.get(ch)
     if (word !== undefined) {
-      if (/^[A-Za-z]/.test(word)) {
+      if (/^[A-Za-z]{2}/.test(word)) {
         // keep names apart from the letters around them: "sinθ" is "sin theta", "2πr" is "2pi r", but "kΩ" stays "kohm"
         if (word !== 'ohm' && /[A-Za-z\u00C0-\u00FF]$/.test(out)) out += ' '
         out += word
