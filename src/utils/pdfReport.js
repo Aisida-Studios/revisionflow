@@ -78,7 +78,7 @@ export function buildProgressReportPdf(doc, autoTable, { profile, paperAttempts,
           profile?.startingGrades?.[s.name] || 'Not given',
           s.currentGrade || 'Not given',
           resolveTargetGrade(s, profile) || 'Not set',
-          p ? `Grade ${p.grade}${p.range.low !== p.range.high ? `, likely ${p.range.low} to ${p.range.high}` : ''}\n${p.evidenceSummary}` : 'No quiz or paper results yet',
+          p ? `Grade ${p.grade}${p.range.low !== p.range.high ? `, likely between ${p.range.low} and ${p.range.high}` : ''}\n${p.evidenceSummary}` : 'No quiz or paper results yet',
         ]
       }),
       columnStyles: { 0: { cellWidth: 48 }, 1: { cellWidth: 20 }, 2: { cellWidth: 18 }, 3: { cellWidth: 18 } },
@@ -175,11 +175,12 @@ export function buildProgressReportPdf(doc, autoTable, { profile, paperAttempts,
     const done = sessions.filter((s) => s && !s.isTask && s.completed)
       .map((s) => ({ s, date: sessionWhen(s).date }))
       .filter((x) => x.date && x.date >= from && x.date <= todayStr)
+    const days = new Set(done.map((x) => x.date)).size
     flow.heading('Study in the last four weeks', 40)
     flow.facts([
       { value: done.length, label: done.length === 1 ? 'session completed' : 'sessions completed' },
       { value: minutesText(done.reduce((sum, x) => sum + sessionMinutes(x.s), 0)), label: 'time studied' },
-      { value: new Set(done.map((x) => x.date)).size, label: 'days with a session' },
+      { value: days, label: days === 1 ? 'day with a session' : 'days with a session' },
       { value: liveStreak(profile, now), label: 'day streak now' },
     ])
     flow.paragraph('Time is what the timer measured where it was used, otherwise the planned length of the session.', small)
