@@ -42,14 +42,16 @@ function RankBadge({ rank }) {
 function BoardRow({ entry, rank, isMe, xp }) {
   const name = entry.hideNameFromLeaderboard ? 'Anonymous' : (entry.displayName || 'Anonymous')
   return (
-    <div className={`ap-person-row${isMe ? ' ap-row--me' : ''}`}>
+    <div className={`ap-person-row ap-board-row${isMe ? ' ap-row--me' : ''}`}>
       <RankBadge rank={rank} />
       <Avatar icon={entry.profileIcon} name={name} avatarUrl={entry.hideNameFromLeaderboard ? '' : entry.avatarUrl} />
       <div className="ap-person-main">
         <div className="ap-person-name" style={{ fontWeight: isMe ? 800 : 700 }}>
-          <span className="ap-person-text">{name}</span> {isMe && <span style={{ fontSize: '0.7rem', color: 'var(--accent-text)', fontWeight: 700, flexShrink: 0 }}>(you)</span>}
+          <span className="ap-person-text">{name}</span>
         </div>
-        <div className="ap-person-meta">{entry.streak || 0} day streak</div>
+        <div className="ap-person-meta">
+          {isMe && <span style={{ color: 'var(--accent-text)', fontWeight: 700 }}>You · </span>}{entry.streak || 0} day streak
+        </div>
       </div>
       <div style={{ textAlign: 'right', flexShrink: 0 }}>
         <div style={{ fontWeight: 800, fontSize: '0.95rem', color: 'var(--accent-text)' }}>
@@ -185,7 +187,7 @@ export default function Leaderboard() {
 
       {/* Board */}
       {loading ? (
-        <div className="card" style={{ padding: '4px 16px' }}>
+        <div className="card ap-list-card">
           <div className="ap-person-list">
             {[1, 2, 3, 4, 5].map(i => (
               <div key={i} className="ap-person-row">
@@ -220,7 +222,7 @@ export default function Leaderboard() {
             : <Link to="/study" className="btn btn-primary btn-sm">Start revising</Link>}
         />
       ) : (
-        <div className="card" style={{ padding: '4px 16px' }}>
+        <div className="card ap-list-card">
           <div className="ap-person-list">
             {topBoard.map((entry, idx) => (
               <BoardRow
