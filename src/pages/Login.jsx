@@ -123,7 +123,7 @@ export default function Login() {
             <div className="form-group" style={{marginBottom:0}}>
               <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end'}}>
                 <label className="label">Password</label>
-                <button type="button" style={{fontSize:'0.78rem',color:'var(--accent-text)',background:'none',border:'none',cursor:'pointer',minHeight:44,padding:'12px 12px 0',margin:'-16px -12px -2px 0'}} onClick={() => setResetMode(true)}>Forgot password?</button>
+                <button type="button" style={{fontFamily:'var(--font)',fontSize:'0.78rem',fontWeight:600,color:'var(--accent-text)',background:'none',border:'none',cursor:'pointer',minHeight:44,padding:'12px 12px 0',margin:'-16px -12px -2px 0'}} onClick={() => setResetMode(true)}>Forgot password?</button>
               </div>
               <div style={{position:'relative'}}>
                 <Lock size={16} style={{position:'absolute',left:12,top:'50%',transform:'translateY(-50%)',color:'var(--text-muted)'}}/>
