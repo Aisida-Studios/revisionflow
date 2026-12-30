@@ -151,7 +151,8 @@ export default function Friends() {
               className="input"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search by username or name…"
+              placeholder="Username or name"
+              aria-label="Search by username or display name"
               ref={searchRef}
             />
           </div>
@@ -163,7 +164,7 @@ export default function Friends() {
         {searchResults.length > 0 && (
           <div className="ap-person-list" style={{ borderTop: '1.5px solid var(--border)', marginTop: 4 }}>
             {searchResults.map(u => (
-              <div key={u.uid} className="ap-person-row">
+              <div key={u.uid} className="ap-person-row ap-person-row--action">
                 <PersonAvatar name={u.displayName} avatarUrl={u.avatarUrl} size="sm" />
                 <div className="ap-person-main">
                   <div className="ap-person-name"><span className="ap-person-text">{u.displayName || 'Anonymous'}</span></div>
@@ -215,7 +216,7 @@ export default function Friends() {
             action={<button className="btn btn-primary btn-sm" onClick={() => searchRef.current && searchRef.current.focus()}>Search by username</button>}
           />
         ) : (
-          <div className="card" style={{ padding: '4px 16px' }}>
+          <div className="card ap-list-card">
             <div className="ap-person-list">
               {friends.map(f => {
                 const lvl = LEVELS[Math.min((f.level || 1) - 1, LEVELS.length - 1)]
@@ -243,10 +244,10 @@ export default function Friends() {
         requests.length === 0 ? (
           <EmptyState art="friends" size="sm" as="p" title="No pending friend requests" />
         ) : (
-          <div className="card" style={{ padding: '4px 16px' }}>
+          <div className="card ap-list-card">
             <div className="ap-person-list">
               {requests.map(req => (
-                <div key={req.id} className="ap-person-row">
+                <div key={req.id} className="ap-person-row ap-person-row--action">
                   <PersonAvatar name={req.fromName || req.from} avatarUrl={req.fromAvatarUrl} />
                   <div className="ap-person-main">
                     <div className="ap-person-name"><span className="ap-person-text">{req.fromName || 'RevisionFlow user'}</span></div>
