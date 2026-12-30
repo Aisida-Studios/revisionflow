@@ -1,8 +1,11 @@
 // src/utils/pdfFlashcards.js
 // A flashcard set as a printable PDF: each card is framed and as tall as its text; a card longer than a page carries on.
 import { createFlow, loadPdfKit, longDate, fileSlug, mm, COLOURS } from './pdfTheme'
+import { formatMathSymbols, stripMarkers } from './richText'
 
 const PAD = 4
+// Cards are shown on screen with the shared formatter, so the printed card reads the same: maths converted, ** and ` removed.
+const plain = (text) => stripMarkers(formatMathSymbols(String(text ?? '')))
 
 export function buildFlashcardsPdf(doc, autoTable, { set, now = new Date() }) {
   const cards = (Array.isArray(set?.cards) ? set.cards : []).filter((c) => String(c?.q ?? '').trim() || String(c?.a ?? '').trim())
@@ -20,9 +23,9 @@ export function buildFlashcardsPdf(doc, autoTable, { set, now = new Date() }) {
       for (const line of flow.wrap(text, inner)) rows.push({ line, size, weight, colour, h: mm(size) * 1.42 })
     }
     add(`Card ${i + 1}`, 8, 'normal', COLOURS.muted)
-    add(card?.q ?? '', 11, 'bold', COLOURS.ink)
+    add(plain(card?.q), 11, 'bold', COLOURS.ink)
     rows.push({ rule: true, h: 4 })
-    add(card?.a ?? '', 10, 'normal', COLOURS.ink)
+    add(plain(card?.a), 10, 'normal', COLOURS.ink)
     const total = rows.reduce((sum, r) => sum + r.h, PAD * 2)
     // keep a card that fits on one page in one piece; a longer one only needs room to start properly
     flow.room(total <= bottom - M ? total : PAD * 2 + rows.slice(0, 4).reduce((sum, r) => sum + r.h, 0))
