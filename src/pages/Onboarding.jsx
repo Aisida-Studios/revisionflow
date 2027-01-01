@@ -335,7 +335,7 @@ export default function Onboarding() {
                 { id:'GCSE',    label:'GCSE',                       desc:'Grades 9–1 · Most common UK qualification at 16' },
               ].map(({ id:q, label, desc }) => (
                 <button key={q} onClick={() => setQual(q)} style={{
-                  width:'100%', textAlign:'left', cursor:'pointer', marginBottom:8,
+                  width:'100%', textAlign:'left', cursor:'pointer', marginBottom:8, fontFamily:'var(--font)', color:'var(--text-primary)',
                   border:`2px solid ${qual===q ? 'var(--accent)' : 'var(--border)'}`,
                   background: qual===q ? 'rgba(34,197,94,0.08)' : 'var(--bg-card)',
                   borderRadius:'var(--radius-md)', padding:'14px 16px',
@@ -358,7 +358,7 @@ export default function Onboarding() {
                 { id:'A-Level', label:'A-Level',                    desc:'Grades A*–E · Two-year, university entrance qualification' },
               ].map(({ id:q, label, desc }) => (
                 <button key={q} onClick={() => setQual(q)} style={{
-                  width:'100%', textAlign:'left', cursor:'pointer', marginBottom:8,
+                  width:'100%', textAlign:'left', cursor:'pointer', marginBottom:8, fontFamily:'var(--font)', color:'var(--text-primary)',
                   border:`2px solid ${qual===q ? 'var(--accent)' : 'var(--border)'}`,
                   background: qual===q ? 'rgba(34,197,94,0.08)' : 'var(--bg-card)',
                   borderRadius:'var(--radius-md)', padding:'14px 16px',
@@ -563,16 +563,14 @@ export default function Onboarding() {
                       style={{ width:15, height:15, accentColor:'var(--accent)', flexShrink:0 }} />
                     <label htmlFor={'avail-' + day} style={{ width:92, fontWeight:600, fontSize:'0.85rem', flexShrink:0, cursor:'pointer', padding:'12px 0', margin:'-12px 0' }}>{day}</label>
                     {availability[day].enabled ? (
-                      <div style={{ display:'flex', flexWrap:'wrap', alignItems:'center', gap:8, flex:'1 1 200px', minWidth:0 }}>
-                        <input type="time" className="input" aria-label={day + ' start time'} style={{ flex:'1 1 112px', minWidth:0, minHeight:44, padding:'4px 7px', fontSize:'0.84rem' }}
+                      <div style={{ display:'flex', alignItems:'center', gap:6, flex:'1 1 200px', minWidth:0 }}>
+                        <input type="time" className="input" aria-label={day + ' start time'} style={{ flex:'1 1 0', minWidth:0, minHeight:44, padding:'4px 7px', fontSize:'0.84rem' }}
                           value={availability[day].startTime}
                           onChange={e => setAvailability(a => ({ ...a, [day]:{ ...a[day], startTime:e.target.value } }))} />
-                        <div style={{ display:'flex', alignItems:'center', gap:8, flex:'1 1 130px', minWidth:0 }}>
-                          <span style={{ color:'var(--text-muted)', fontSize:'0.78rem' }}>–</span>
-                          <input type="time" className="input" aria-label={day + ' end time'} style={{ flex:'1 1 112px', minWidth:0, minHeight:44, padding:'4px 7px', fontSize:'0.84rem' }}
-                            value={availability[day].endTime}
-                            onChange={e => setAvailability(a => ({ ...a, [day]:{ ...a[day], endTime:e.target.value } }))} />
-                        </div>
+                        <span style={{ color:'var(--text-muted)', fontSize:'0.78rem' }}>–</span>
+                        <input type="time" className="input" aria-label={day + ' end time'} style={{ flex:'1 1 0', minWidth:0, minHeight:44, padding:'4px 7px', fontSize:'0.84rem' }}
+                          value={availability[day].endTime}
+                          onChange={e => setAvailability(a => ({ ...a, [day]:{ ...a[day], endTime:e.target.value } }))} />
                       </div>
                     ) : (
                       <span style={{ fontSize:'0.78rem', color:'var(--text-muted)' }}>Rest day</span>
