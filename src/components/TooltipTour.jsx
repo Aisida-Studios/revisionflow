@@ -158,13 +158,14 @@ export default function TooltipTour({ onComplete, profile }) {
             background: 'transparent', border: '1px solid var(--border)',
             color: 'var(--text-muted)', borderRadius: 8,
             padding: '0.5rem 1rem', cursor: 'pointer', fontSize: '0.875rem',
+            fontFamily: 'var(--font)', minHeight: 44,
           }}>
             Skip tour
           </button>
           <button onClick={next} style={{
             background: 'var(--accent)', color: 'white', border: 'none',
             borderRadius: 8, padding: '0.5rem 1.25rem', cursor: 'pointer',
-            fontSize: '0.875rem', fontWeight: 700,
+            fontSize: '0.875rem', fontWeight: 700, fontFamily: 'var(--font)', minHeight: 44,
           }}>
             {step === TOUR_STEPS.length - 1 ? 'Get started!' : 'Next →'}
           </button>
