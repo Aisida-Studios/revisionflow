@@ -62,9 +62,10 @@
   width: 30px; height: 30px; border-radius: 50%;
   font-weight: 800; font-size: 0.85rem; color: var(--text-muted); background: var(--bg-hover);
 }
-.ap-rank--1 { background: var(--gold-pale); color: var(--gold); border: 1.5px solid var(--gold-border); }
+.ap-rank--1 { background: var(--gold-pale); color: var(--gold-text); border: 1.5px solid var(--gold-border); }
 .ap-rank--2 { background: var(--bg-muted); color: var(--text-secondary); border: 1.5px solid var(--border-strong); }
-.ap-rank--3 { background: var(--warning-pale); color: var(--warning); border: 1.5px solid var(--warning-border); }
+.ap-rank--3 { background: var(--warning-pale); color: #b45309; border: 1.5px solid var(--warning-border); }
+[data-theme="dark"] .ap-rank--3 { color: var(--warning); }
 .ap-row--me { background: var(--accent-pale); border-radius: var(--r-md); }
 .ap-row--me:hover { background: var(--accent-pale); }
 
@@ -307,4 +308,11 @@
   .ap-board-row { gap: 8px; padding-left: 4px; padding-right: 4px; }
   .ap-board-row .ap-rank { width: 26px; height: 26px; font-size: 0.78rem; }
   .ap-board-row .ap-avatar--md { width: 36px; height: 36px; font-size: 0.85rem; }
+}
+
+/* Theme picker: on phones the badges not earned yet fold away, as they do on the Profile page */
+.ap-reveal { display: none !important; }
+@media (max-width: 520px) {
+  .ap-reveal { display: inline-flex !important; width: 100%; justify-content: center; margin-top: 10px; min-height: 44px; }
+  .ap-folded:not(.is-open) .ap-unearned { display: none !important; }
 }
