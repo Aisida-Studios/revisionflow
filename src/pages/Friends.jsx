@@ -196,7 +196,7 @@ export default function Friends() {
         </button>
         <button className={`tab${tab === 'requests' ? ' active' : ''}`} onClick={() => setTab('requests')}>
           Requests
-          {requests.length > 0 && <span className="badge badge-red" style={{ marginLeft: 4, padding: '1px 6px' }}>{requests.length}</span>}
+          {requests.length > 0 && <span className="badge badge-red" style={{ marginLeft: 4, padding: '1px 6px', background: 'var(--danger)', color: '#fff', borderColor: 'transparent' }}>{requests.length}</span>}
         </button>
       </div>
 
