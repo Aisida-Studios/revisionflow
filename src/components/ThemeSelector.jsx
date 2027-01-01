@@ -8,13 +8,14 @@ import { db } from '../firebase'
 import { THEMES, PROFILE_ICONS, isUnlocked, applyTheme, eligibleBadgeIcons } from '../data/themes'
 import { Lock } from 'lucide-react'
 import ProfileIcon from './ProfileIcon'
+import '../pages/AccountPages.css'
 
 const tileStyle = (active, enabled) => ({
   width: 76, minHeight: 76, padding: '10px 4px 8px', gap: 6, borderRadius: 12,
   border: `2px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
   background: active ? 'var(--accent-bg, rgba(34,197,94,0.08))' : 'var(--bg-surface)',
   display: 'flex', flexDirection: 'column', alignItems: 'center',
-  cursor: enabled ? 'pointer' : 'not-allowed', transition: 'border-color 0.15s',
+  cursor: enabled ? 'pointer' : 'not-allowed', transition: 'border-color 0.15s', fontFamily: 'var(--font)',
 })
 const captionStyle = (enabled) => ({
   fontSize: '0.68rem', lineHeight: 1.25, textAlign: 'center',
@@ -28,6 +29,8 @@ export default function ThemeSelector() {
   )
   const [activeIcon, setActiveIcon] = useState(profile?.profileIcon || 'lightning')
   const [saving, setSaving] = useState(false)
+  const [showAllBadges, setShowAllBadges] = useState(false)
+  const lockedBadges = eligibleBadgeIcons().filter(b => !(profile?.badges || []).includes(b.id)).length
 
   async function selectTheme(themeId) {
     const theme = THEMES[themeId]
@@ -67,7 +70,7 @@ export default function ThemeSelector() {
         <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 14 }}>
           Changes your accent colour. Earn themes by gaining XP and badges.
         </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(150px, calc(50% - 5px)), 1fr))', gap: 10 }}>
           {Object.entries(THEMES).map(([id, theme]) => {
             const unlocked = isUnlocked(theme.unlock, profile)
             const active = activeTheme === id
@@ -78,6 +81,8 @@ export default function ThemeSelector() {
                 disabled={!unlocked}
                 style={{
                   textAlign: 'left',
+                  fontFamily: 'var(--font)',
+                  color: 'var(--text-primary)',
                   padding: 12,
                   borderRadius: 'var(--radius-md)',
                   border: `2px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
@@ -152,13 +157,14 @@ export default function ThemeSelector() {
         <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 14 }}>
           Use an earned badge as your icon instead. Earn a badge to unlock it here.
         </p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <div className={'ap-folded' + (showAllBadges ? ' is-open' : '')} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {eligibleBadgeIcons().map(badge => {
             const earned = (profile?.badges || []).includes(badge.id)
             const active = activeIcon === `badge:${badge.id}`
             return (
               <button
                 key={badge.id}
+                className={earned ? undefined : 'ap-unearned'}
                 onClick={() => selectBadgeIcon(badge.id)}
                 disabled={!earned}
                 title={badge.desc}
@@ -173,6 +179,11 @@ export default function ThemeSelector() {
             )
           })}
         </div>
+        {lockedBadges > 0 && (
+          <button type="button" className="btn btn-secondary btn-sm ap-reveal" aria-expanded={showAllBadges} onClick={() => setShowAllBadges(v => !v)}>
+            {showAllBadges ? 'Hide locked badges' : 'Show locked badges (' + lockedBadges + ')'}
+          </button>
+        )}
       </div>
 
       {saving && (
